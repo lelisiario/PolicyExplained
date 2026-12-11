@@ -31,6 +31,7 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
           color: '#252D30',
           width: '240px',
           top: '64px',
+          height: 'calc(100% - 64px)',
           opacity: 0.7,
         },
       }}

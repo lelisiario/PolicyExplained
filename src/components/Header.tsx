@@ -34,7 +34,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
 
   return (
     <AppBar position="fixed" style={{ backgroundColor: '#003049' }}>
-      <Toolbar sx={{ gap: 1 }}>
+      <Toolbar sx={{ gap: 1, height: 64 }}>
         <IconButton edge="start" color="inherit" aria-label="Open menu" onClick={handleDrawerToggle}>
           <MenuIcon />
         </IconButton>
