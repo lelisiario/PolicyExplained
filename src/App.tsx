@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 
 // MVP Pages
 import ComingSoon from './pages/ComingSoonPage';
+import BillDetail from './pages/BillDetailPage';
 import Dashboard from './pages/DashboardPage';
 import ElectedOfficials from './pages/ElectedOfficialsPage';
 import ErrorPage from './pages/error';
@@ -42,6 +43,7 @@ function App() {
           {/* Map both routes so navigating to /legislation works directly */}
           <Route path="/legislation" element={<LegislationList />} />
           <Route path="/legislation-list" element={<LegislationList />} />
+          <Route path="/legislation/:id" element={<BillDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/search" element={<SearchResults />} />
 

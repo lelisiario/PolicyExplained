@@ -117,7 +117,8 @@ const Header: React.FC<HeaderProps> = ({ handleDrawerToggle, onSearch }) => {
               size="small"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search the site..."
+              placeholder="Search bills..."
+              inputProps={{ "aria-label": "Search bills" }}
               style={{ backgroundColor: "#fff", borderRadius: "5px" }}
             />
             <Button type="submit" variant="contained" style={{ marginLeft: "10px" }}>Search</Button>

@@ -21,8 +21,15 @@ CREATE TABLE IF NOT EXISTS bills (
     sponsor_id TEXT,
     introduced_date TEXT,
     update_date TEXT,
+    bill_type TEXT,
+    latest_action TEXT,
+    latest_action_date TEXT,
     FOREIGN KEY (sponsor_id) REFERENCES legislators(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_bills_chamber ON bills(chamber);
 CREATE INDEX IF NOT EXISTS idx_bills_status ON bills(status);
+CREATE TABLE IF NOT EXISTS sync_state (
+    key TEXT PRIMARY KEY,
+    value TEXT
+);
