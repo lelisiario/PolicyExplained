@@ -3,6 +3,7 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typography } from '@mui/material';
 import { congressGovUrl, fetchBill, formatDate, ordinal } from '../services/bills';
 import { BillDetail } from '../types/Legislation';
+import TrackButton from '../components/TrackButton';
 
 const BillDetailPage = () => {
   const { id = '' } = useParams();
@@ -71,9 +72,13 @@ const BillDetailPage = () => {
         {bill.policy_area && <Chip label={bill.policy_area} variant="outlined" />}
       </Stack>
 
-      <Typography variant="h4" component="h1" sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, mb: 3 }}>
+      <Typography variant="h4" component="h1" sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, mb: 2 }}>
         {bill.title}
       </Typography>
+
+      <Box sx={{ mb: 3 }}>
+        <TrackButton type="bill" id={bill.id} />
+      </Box>
 
       <Box
         component="dl"

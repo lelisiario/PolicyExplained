@@ -29,12 +29,7 @@ function App() {
 
   return (
     <>
-      <Header
-        handleDrawerToggle={handleDrawerToggle}
-        onSearch={(query: string) => {
-          console.log(`Searching for: ${query}`);
-        }}
-      />
+      <Header handleDrawerToggle={handleDrawerToggle} />
 
       <Sidebar isOpen={isOpen} handleDrawerToggle={handleDrawerToggle} />
       <div style={{ marginTop: '64px', minHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>

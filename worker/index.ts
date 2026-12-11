@@ -7,6 +7,7 @@ interface Env {
   ASSETS: Fetcher;
   CONGRESS_API_KEY?: string; // add as a Secret in the Cloudflare dashboard, never in code
   SYNC_TOKEN?: string; // optional Secret; lets you trigger /api/sync by hand
+  FIREBASE_PROJECT_ID?: string; // defaults to "policy-explained" (from src/firebase.ts)
 }
 
 const CONGRESS_API = 'https://api.congress.gov/v3';
@@ -86,6 +87,15 @@ async function ensureSchema(env: Env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_status ON bills(status)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_chamber ON bills(chamber)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_legislators_current ON legislators(is_current, chamber)'),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS tracked_items (
+        user_id TEXT NOT NULL,
+        item_type TEXT NOT NULL,
+        item_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, item_type, item_id)
+      )`
+    ),
   ]);
   schemaReady = true;
 }
@@ -551,6 +561,126 @@ async function getMember(id: string, env: Env, ctx: ExecutionContext, request: R
   return response;
 }
 
+
+// ---------- Signed-in users (Firebase) ----------
+
+// Firebase signs each user's ID token with Google's keys. We check the
+// signature and the token's details here, so only the real account holder
+// can read or change their tracked items.
+const GOOGLE_KEYS_URL =
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let googleKeys: { keys: any[]; expires: number } | null = null;
+
+async function getGoogleKeys(): Promise<any[]> {
+  if (googleKeys && googleKeys.expires > Date.now()) return googleKeys.keys;
+  const res = await fetch(GOOGLE_KEYS_URL);
+  if (!res.ok) throw new Error('Could not load sign-in keys');
+  const data: any = await res.json();
+  const maxAge = Number(/max-age=(\d+)/.exec(res.headers.get('Cache-Control') || '')?.[1] || 3600);
+  googleKeys = { keys: data.keys ?? [], expires: Date.now() + maxAge * 1000 };
+  return googleKeys.keys;
+}
+
+function base64UrlToBytes(input: string): Uint8Array {
+  const b64 = input.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(input.length / 4) * 4, '=');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function getUser(request: Request, env: Env): Promise<{ uid: string; email?: string } | null> {
+  const header = request.headers.get('Authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const head = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[1])));
+    if (head.alg !== 'RS256' || !head.kid) return null;
+
+    const projectId = env.FIREBASE_PROJECT_ID || 'policy-explained';
+    const now = Math.floor(Date.now() / 1000);
+    if (claims.aud !== projectId) return null;
+    if (claims.iss !== `https://securetoken.google.com/${projectId}`) return null;
+    if (typeof claims.exp !== 'number' || claims.exp < now) return null;
+    if (typeof claims.iat !== 'number' || claims.iat > now + 300) return null;
+    if (typeof claims.sub !== 'string' || !claims.sub || claims.sub.length > 128) return null;
+
+    const jwk = (await getGoogleKeys()).find((k) => k.kid === head.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const valid = await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      key,
+      base64UrlToBytes(parts[2]),
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+    );
+    return valid ? { uid: claims.sub, email: claims.email } : null;
+  } catch (err) {
+    console.error('Token check failed:', err);
+    return null;
+  }
+}
+
+const ITEM_ID_PATTERNS: Record<string, RegExp> = {
+  bill: /^\d+-[a-z]+-\d+$/,
+  member: /^[A-Z]\d{6}$/,
+};
+
+async function getTracked(uid: string, env: Env): Promise<Response> {
+  await ensureSchema(env);
+  const bills = await env.DB.prepare(
+    `SELECT t.item_id AS id, t.created_at AS tracked_at, b.bill_number, b.congress, b.title, b.chamber, b.status,
+            b.introduced_date, b.update_date, b.latest_action, b.latest_action_date
+     FROM tracked_items t LEFT JOIN bills b ON b.id = t.item_id
+     WHERE t.user_id = ? AND t.item_type = 'bill' ORDER BY t.created_at DESC`
+  )
+    .bind(uid)
+    .all();
+  const members = await env.DB.prepare(
+    `SELECT t.item_id AS id, t.created_at AS tracked_at, l.name, l.state, l.party, l.chamber, l.image_url, l.district
+     FROM tracked_items t LEFT JOIN legislators l ON l.id = t.item_id
+     WHERE t.user_id = ? AND t.item_type = 'member' ORDER BY t.created_at DESC`
+  )
+    .bind(uid)
+    .all();
+  return json({ bills: bills.results, members: members.results }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
+async function addTracked(uid: string, request: Request, env: Env): Promise<Response> {
+  const body: any = await request.json().catch(() => ({}));
+  const type = String(body?.type || '');
+  const id = String(body?.id || '');
+  if (!ITEM_ID_PATTERNS[type] || !ITEM_ID_PATTERNS[type].test(id)) return json({ error: 'Invalid item' }, 400);
+
+  await ensureSchema(env);
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM tracked_items WHERE user_id = ?').bind(uid).first<{ n: number }>();
+  if ((count?.n ?? 0) >= 500) return json({ error: 'You can track up to 500 items.' }, 400);
+
+  await env.DB.prepare(
+    'INSERT INTO tracked_items (user_id, item_type, item_id, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING'
+  )
+    .bind(uid, type, id, new Date().toISOString())
+    .run();
+  return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
+async function removeTracked(uid: string, type: string, id: string, env: Env): Promise<Response> {
+  await ensureSchema(env);
+  await env.DB.prepare('DELETE FROM tracked_items WHERE user_id = ? AND item_type = ? AND item_id = ?')
+    .bind(uid, type, id)
+    .run();
+  return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -572,6 +702,17 @@ export default {
       const memberMatch = /^\/api\/members\/([^/]+)$/.exec(pathname);
       if (request.method === 'GET' && memberMatch) {
         return await getMember(decodeURIComponent(memberMatch[1]).toUpperCase(), env, ctx, request);
+      }
+      if (pathname === '/api/me/tracked' || pathname.startsWith('/api/me/tracked/')) {
+        const user = await getUser(request, env);
+        if (!user) return json({ error: 'Please sign in.' }, 401);
+        if (request.method === 'GET' && pathname === '/api/me/tracked') return await getTracked(user.uid, env);
+        if (request.method === 'POST' && pathname === '/api/me/tracked') return await addTracked(user.uid, request, env);
+        const removeMatch = /^\/api\/me\/tracked\/(bill|member)\/([^/]+)$/.exec(pathname);
+        if (request.method === 'DELETE' && removeMatch) {
+          return await removeTracked(user.uid, removeMatch[1], decodeURIComponent(removeMatch[2]), env);
+        }
+        return json({ error: 'Not found' }, 404);
       }
       if (pathname === '/api/sync' && request.method === 'POST') {
         // Locked so strangers can't use up your Congress.gov request limit.
