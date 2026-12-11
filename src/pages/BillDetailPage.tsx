@@ -82,7 +82,15 @@ const BillDetailPage = () => {
         {bill.sponsor && (
           <>
             <dt>Sponsor</dt>
-            <dd>{bill.sponsor.name}</dd>
+            <dd>
+              {bill.sponsor.bioguide_id ? (
+                <Link component={RouterLink} to={`/members/${bill.sponsor.bioguide_id}`}>
+                  {bill.sponsor.name}
+                </Link>
+              ) : (
+                bill.sponsor.name
+              )}
+            </dd>
           </>
         )}
         {bill.cosponsor_count !== null && (

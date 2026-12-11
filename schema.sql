@@ -6,7 +6,10 @@ CREATE TABLE IF NOT EXISTS legislators (
     state TEXT NOT NULL,
     party TEXT NOT NULL,
     chamber TEXT NOT NULL,
-    image_url TEXT
+    image_url TEXT,
+    district INTEGER,
+    is_current INTEGER DEFAULT 0,
+    update_date TEXT
 );
 
 CREATE TABLE IF NOT EXISTS bills (

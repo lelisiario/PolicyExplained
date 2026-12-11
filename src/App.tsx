@@ -15,6 +15,9 @@ import ErrorPage from './pages/error';
 import Home from './pages/HomePage';
 import LegislationList from './pages/LegislationListPage';
 import Login from './pages/LoginPage';
+import MemberDetail from './pages/MemberDetailPage';
+import Members from './pages/MembersPage';
+import Office from './pages/OfficePage';
 import SearchResults from './pages/SearchResultsPage';
 
 function App() {
@@ -48,11 +51,12 @@ function App() {
           <Route path="/search" element={<SearchResults />} />
 
           {/* Planned sections (see README). Swap each for its real page as it's built. */}
-          <Route path="/house-of-representatives" element={<ComingSoon title="House of Representatives" />} />
-          <Route path="/senators" element={<ComingSoon title="Senators" />} />
-          <Route path="/president" element={<ComingSoon title="Office of the President" />} />
-          <Route path="/vice-president" element={<ComingSoon title="Office of the Vice President" />} />
-          <Route path="/scotus" element={<ComingSoon title="Supreme Court" />} />
+          <Route path="/house-of-representatives" element={<Members key="House" chamber="House" />} />
+          <Route path="/senators" element={<Members key="Senate" chamber="Senate" />} />
+          <Route path="/members/:id" element={<MemberDetail />} />
+          <Route path="/president" element={<Office office="president" />} />
+          <Route path="/vice-president" element={<Office office="vice-president" />} />
+          <Route path="/scotus" element={<Office office="scotus" />} />
           <Route path="/educational-resources" element={<ComingSoon title="Educational Resources" />} />
           <Route path="/interactive-map" element={<ComingSoon title="Interactive Map" />} />
 

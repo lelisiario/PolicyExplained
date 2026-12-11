@@ -58,6 +58,9 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
 
         <Collapse in={openOfficials} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
+            <ListItem component={Link} to="/elected-officials">
+              <ListItemText primary="All officials" />
+            </ListItem>
             <ListItem component={Link} to="/house-of-representatives">
               <ListItemText primary="House of Representatives" />
             </ListItem>
