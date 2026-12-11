@@ -8,6 +8,7 @@ interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
   CONGRESS_API_KEY?: string; // add as a Secret in the Cloudflare dashboard, never in code
+  SYNC_TOKEN?: string; // optional Secret; lets you trigger /api/sync by hand
 }
 
 const json = (body: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
@@ -130,6 +131,12 @@ export default {
         return await getBills(request, env);
       }
       if (pathname === '/api/sync' && request.method === 'POST') {
+        // Locked so strangers can't use up your Congress.gov request limit.
+        // The 6-hour schedule below keeps bills fresh without this.
+        const auth = request.headers.get('Authorization');
+        if (!env.SYNC_TOKEN || auth !== `Bearer ${env.SYNC_TOKEN}`) {
+          return json({ error: 'Not allowed' }, 403);
+        }
         const count = await syncBills(env);
         return json({ success: true, count });
       }
