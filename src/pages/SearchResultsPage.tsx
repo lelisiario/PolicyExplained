@@ -1,12 +1,11 @@
-import React from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
 
-const SearchResultsPage: React.FC = () => {
-  return (
-    <div style={{ padding: '20px' }}>
-      <h1>Search Results</h1>
-      <p>Your legislative search results will appear here.</p>
-    </div>
-  );
+// Site search currently covers bills, so send searches to the Legislation page
+// with the words already filled in. Officials can be added here later.
+const SearchResultsPage = () => {
+  const [searchParams] = useSearchParams();
+  const query = (searchParams.get('query') || '').trim();
+  return <Navigate to={query ? `/legislation?search=${encodeURIComponent(query)}` : '/legislation'} replace />;
 };
 
 export default SearchResultsPage;

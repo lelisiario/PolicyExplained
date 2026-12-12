@@ -1,7 +1,5 @@
 // Cloudflare Worker entry point.
 // Handles /api/* routes and hands every other request to the static React build in ./dist.
-// (The old functions/ folder only works on Cloudflare *Pages*; this site deploys as a *Worker*,
-// so those files were never deployed and /api/bills returned 404.)
 import type { D1Database, Fetcher, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 
 interface Env {
@@ -9,7 +7,21 @@ interface Env {
   ASSETS: Fetcher;
   CONGRESS_API_KEY?: string; // add as a Secret in the Cloudflare dashboard, never in code
   SYNC_TOKEN?: string; // optional Secret; lets you trigger /api/sync by hand
+  FIREBASE_PROJECT_ID?: string; // defaults to "policy-explained" (from src/firebase.ts)
 }
+
+const CONGRESS_API = 'https://api.congress.gov/v3';
+const PAGE_SIZE = 20;
+
+const STATUSES = [
+  'Introduced',
+  'In Committee',
+  'Passed House',
+  'Passed Senate',
+  'Sent to President',
+  'Became Law',
+  'Vetoed',
+];
 
 const json = (body: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
@@ -17,143 +29,726 @@ const json = (body: unknown, status = 200, extraHeaders: Record<string, string> 
     headers: { 'Content-Type': 'application/json', ...extraHeaders },
   });
 
+// ---------- Database setup ----------
+
+let schemaReady = false;
+
 async function ensureSchema(env: Env) {
-  await env.DB.prepare(
-    `CREATE TABLE IF NOT EXISTS bills (
-      id TEXT PRIMARY KEY,
-      bill_number TEXT NOT NULL,
-      congress INTEGER NOT NULL,
-      title TEXT NOT NULL,
-      summary TEXT,
-      plain_english_summary TEXT,
-      chamber TEXT NOT NULL,
-      status TEXT NOT NULL,
-      sponsor_id TEXT,
-      introduced_date TEXT,
-      update_date TEXT
-    )`
-  ).run();
+  if (schemaReady) return;
+  await env.DB.batch([
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS bills (
+        id TEXT PRIMARY KEY,
+        bill_number TEXT NOT NULL,
+        congress INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        summary TEXT,
+        plain_english_summary TEXT,
+        chamber TEXT NOT NULL,
+        status TEXT NOT NULL,
+        sponsor_id TEXT,
+        introduced_date TEXT,
+        update_date TEXT
+      )`
+    ),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS sync_state (key TEXT PRIMARY KEY, value TEXT)`),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS legislators (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        state TEXT NOT NULL,
+        party TEXT NOT NULL,
+        chamber TEXT NOT NULL,
+        image_url TEXT
+      )`
+    ),
+  ]);
+
+  // Columns added after the first version of the table. SQLite has no
+  // "ADD COLUMN IF NOT EXISTS", so ignore the error when a column is already there.
+  const newColumns: [string, string][] = [
+    ['bills', 'bill_type TEXT'],
+    ['bills', 'latest_action TEXT'],
+    ['bills', 'latest_action_date TEXT'],
+    ['legislators', 'district INTEGER'],
+    ['legislators', 'is_current INTEGER DEFAULT 0'],
+    ['legislators', 'update_date TEXT'],
+  ];
+  for (const [table, col] of newColumns) {
+    try {
+      await env.DB.prepare(`ALTER TABLE ${table} ADD COLUMN ${col}`).run();
+    } catch {
+      /* column already exists */
+    }
+  }
+  // Remove the sample bills from seed.sql (ids like "hr123-118"). Real bills use
+  // ids like "119-hr-123", so anything else is test data that can't be opened.
+  await env.DB.prepare("DELETE FROM bills WHERE id NOT GLOB '[0-9]*-[a-z]*-[0-9]*'").run();
+
+  await env.DB.batch([
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_update ON bills(update_date)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_congress ON bills(congress)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_status ON bills(status)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_chamber ON bills(chamber)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_legislators_current ON legislators(is_current, chamber)'),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS tracked_items (
+        user_id TEXT NOT NULL,
+        item_type TEXT NOT NULL,
+        item_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, item_type, item_id)
+      )`
+    ),
+  ]);
+  schemaReady = true;
 }
 
-// Pulls the latest bills from Congress.gov and saves them to D1.
-async function syncBills(env: Env, limit = 50): Promise<number> {
+// ---------- Helpers ----------
+
+// The 119th Congress runs 2025-2026, the 120th 2027-2028, and so on.
+function currentCongress(now = new Date()) {
+  return Math.floor((now.getUTCFullYear() - 1789) / 2) + 1;
+}
+
+// Turns Congress.gov's latest action text into a simple status people can filter by.
+// It's a best guess from the wording of the latest action.
+function statusFromAction(text: string | undefined): string {
+  const t = (text || '').toLowerCase();
+  if (/became public law|signed by president/.test(t)) return 'Became Law';
+  if (/vetoed/.test(t)) return 'Vetoed';
+  if (/presented to president/.test(t)) return 'Sent to President';
+  if (/passed\/agreed to in senate|passed senate/.test(t)) return 'Passed Senate';
+  if (/passed\/agreed to in house|passed house|on passage passed/.test(t)) return 'Passed House';
+  if (/committee|referred to/.test(t)) return 'In Committee';
+  return 'Introduced';
+}
+
+// Congress.gov summaries come as HTML. Keep plain text only so nothing from the
+// API can run as code on the site.
+function htmlToText(html: string): string {
+  return html
+    .replace(/<\/(p|li|h\d)>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+async function congressGet(env: Env, path: string, params: Record<string, string> = {}) {
   const apiKey = env.CONGRESS_API_KEY;
   if (!apiKey) throw new Error('Missing CONGRESS_API_KEY secret');
-
-  const url = new URL('https://api.congress.gov/v3/bill');
+  const url = new URL(`${CONGRESS_API}${path}`);
   url.searchParams.set('format', 'json');
-  url.searchParams.set('limit', String(limit));
-
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   // Send the key as a header so it never shows up in URLs or logs.
   const res = await fetch(url.toString(), {
     headers: { 'X-Api-Key': apiKey, Accept: 'application/json' },
   });
-  if (!res.ok) {
-    throw new Error(`Congress.gov API returned status ${res.status}`);
-  }
+  if (!res.ok) throw new Error(`Congress.gov API returned status ${res.status}`);
+  return res.json() as Promise<any>;
+}
 
-  const data: any = await res.json();
-  const rawBills: any[] = data.bills ?? [];
-  await ensureSchema(env);
+// ---------- Syncing bills from Congress.gov ----------
 
+async function saveBills(env: Env, rawBills: any[]): Promise<number> {
   const today = new Date().toISOString().split('T')[0];
   const stmt = env.DB.prepare(
-    `INSERT INTO bills (id, bill_number, congress, title, summary, chamber, status, introduced_date, update_date)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO bills (id, bill_number, congress, title, summary, chamber, status, introduced_date, update_date,
+                        bill_type, latest_action, latest_action_date)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title,
        summary = excluded.summary,
        status = excluded.status,
-       update_date = excluded.update_date`
+       update_date = excluded.update_date,
+       bill_type = excluded.bill_type,
+       latest_action = excluded.latest_action,
+       latest_action_date = excluded.latest_action_date`
   );
 
   const statements = rawBills
     .filter((b) => b && b.type && b.number && b.congress)
-    .map((b) =>
-      stmt.bind(
-        `${b.congress}-${String(b.type).toLowerCase()}-${b.number}`,
+    .map((b) => {
+      const type = String(b.type).toLowerCase();
+      const action = b.latestAction?.text || '';
+      return stmt.bind(
+        `${b.congress}-${type}-${b.number}`,
         `${String(b.type).toUpperCase()} ${b.number}`,
         b.congress,
         b.title || 'No title provided',
-        b.latestAction?.text || 'No recent action available',
+        action || 'No recent action available',
         b.originChamber || 'Unknown',
-        b.latestAction?.text || 'Introduced',
-        // The bill list endpoint has no introduced date; use the latest action date until we fetch details.
+        statusFromAction(action),
+        // The bill list has no introduced date; the bill's own page fetches the real one.
         b.introducedDate || b.latestAction?.actionDate || today,
-        b.updateDate || today
-      )
-    );
+        b.updateDate || today,
+        type,
+        action,
+        b.latestAction?.actionDate || null
+      );
+    });
 
   if (statements.length > 0) await env.DB.batch(statements);
   return statements.length;
 }
 
+// Newest-updated bills across all of Congress.
+async function syncLatest(env: Env): Promise<number> {
+  await ensureSchema(env);
+  const data = await congressGet(env, '/bill', { limit: '250', sort: 'updateDate desc' });
+  return saveBills(env, data.bills ?? []);
+}
+
+// Works back through the current Congress 250 bills at a time, so search
+// covers more than the newest bills. Picks up where it left off each run.
+async function syncBackfill(env: Env): Promise<number> {
+  await ensureSchema(env);
+  const congress = currentCongress();
+  const key = `backfill_offset_${congress}`;
+  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
+  if (row?.value === 'done') return 0;
+  const offset = Number(row?.value || 0);
+
+  const data = await congressGet(env, `/bill/${congress}`, {
+    limit: '250',
+    offset: String(offset),
+    sort: 'updateDate desc',
+  });
+  const bills: any[] = data.bills ?? [];
+  const saved = await saveBills(env, bills);
+  const next = bills.length < 250 ? 'done' : String(offset + bills.length);
+  await env.DB.prepare(
+    'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  )
+    .bind(key, next)
+    .run();
+  return saved;
+}
+
+async function syncAll(env: Env) {
+  const latest = await syncLatest(env);
+  const older = await syncBackfill(env);
+  return { latest, older };
+}
+
+// ---------- API routes ----------
+
+const SORTS: Record<string, string> = {
+  updated: 'update_date DESC',
+  introduced: 'introduced_date DESC',
+};
+
 async function getBills(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const search = url.searchParams.get('search') || '';
+  const search = (url.searchParams.get('search') || '').trim();
   const chamber = url.searchParams.get('chamber') || '';
   const status = url.searchParams.get('status') || '';
+  const congress = url.searchParams.get('congress') || '';
+  const sort = SORTS[url.searchParams.get('sort') || ''] || SORTS.updated;
+  const page = Math.max(1, Math.floor(Number(url.searchParams.get('page')) || 1));
 
-  let query = 'SELECT * FROM bills WHERE 1=1';
-  const params: string[] = [];
+  let where = ' WHERE 1=1';
+  const params: (string | number)[] = [];
   if (search) {
-    query += ' AND (title LIKE ? OR summary LIKE ?)';
-    params.push(`%${search}%`, `%${search}%`);
+    // Match words in the title or latest action, or a bill number typed any
+    // way ("H.R. 1234", "hr1234", "HR 1234").
+    const compact = search.replace(/[\s.]/g, '').toLowerCase();
+    where += ` AND (title LIKE ? OR latest_action LIKE ? OR LOWER(REPLACE(REPLACE(bill_number, ' ', ''), '.', '')) = ?)`;
+    params.push(`%${search}%`, `%${search}%`, compact);
   }
   if (chamber) {
-    query += ' AND chamber = ?';
+    where += ' AND chamber = ?';
     params.push(chamber);
   }
   if (status) {
-    query += ' AND status = ?';
+    where += ' AND status = ?';
     params.push(status);
   }
-  query += ' ORDER BY update_date DESC LIMIT 50';
-
-  await ensureSchema(env);
-  let { results } = await env.DB.prepare(query).bind(...params).all();
-
-  // First visit with an empty database: fill it once so the page isn't blank.
-  if (results.length === 0 && !search && !chamber && !status && env.CONGRESS_API_KEY) {
-    await syncBills(env);
-    ({ results } = await env.DB.prepare(query).bind(...params).all());
+  if (congress) {
+    where += ' AND congress = ?';
+    params.push(Number(congress));
   }
 
-  return json({ bills: results }, 200, { 'Cache-Control': 'public, max-age=60' });
+  await ensureSchema(env);
+  const countRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM bills${where}`)
+    .bind(...params)
+    .first<{ total: number }>();
+  let total = countRow?.total ?? 0;
+
+  // First visit with an empty database: fill it once so the page isn't blank.
+  if (total === 0 && !search && !chamber && !status && !congress && env.CONGRESS_API_KEY) {
+    await syncLatest(env);
+    total = (await env.DB.prepare('SELECT COUNT(*) AS total FROM bills').first<{ total: number }>())?.total ?? 0;
+  }
+
+  const { results } = await env.DB.prepare(`SELECT * FROM bills${where} ORDER BY ${sort} LIMIT ? OFFSET ?`)
+    .bind(...params, PAGE_SIZE, (page - 1) * PAGE_SIZE)
+    .all();
+
+  return json({ bills: results, total, page, pageSize: PAGE_SIZE }, 200, { 'Cache-Control': 'public, max-age=60' });
+}
+
+async function getFilters(env: Env): Promise<Response> {
+  await ensureSchema(env);
+  const { results } = await env.DB.prepare('SELECT DISTINCT congress FROM bills ORDER BY congress DESC').all<{
+    congress: number;
+  }>();
+  return json(
+    { congresses: results.map((r) => r.congress), statuses: STATUSES, chambers: ['House', 'Senate'] },
+    200,
+    { 'Cache-Control': 'public, max-age=300' }
+  );
+}
+
+// One bill, with details fetched live from Congress.gov (sponsor, summary, etc.).
+async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Request): Promise<Response> {
+  const match = /^(\d+)-([a-z]+)-(\d+)$/.exec(id);
+  if (!match) return json({ error: 'Not found' }, 404);
+  const [, congress, type, number] = match;
+
+  // Reuse a recent answer so we don't call Congress.gov on every visit.
+  const cache = (globalThis as any).caches?.default as Cache | undefined;
+  const cached = cache ? await cache.match(request) : undefined;
+  if (cached) return cached;
+
+  await ensureSchema(env);
+  const row = await env.DB.prepare('SELECT * FROM bills WHERE id = ?').bind(id).first<any>();
+
+  let details: any = null;
+  let summary: { text: string; date: string; label: string } | null = null;
+  if (env.CONGRESS_API_KEY) {
+    try {
+      const [billData, summaryData] = await Promise.all([
+        congressGet(env, `/bill/${congress}/${type}/${number}`),
+        congressGet(env, `/bill/${congress}/${type}/${number}/summaries`).catch(() => null),
+      ]);
+      details = billData?.bill ?? null;
+      const summaries: any[] = summaryData?.summaries ?? [];
+      const latest = summaries[summaries.length - 1];
+      if (latest?.text) {
+        summary = {
+          text: htmlToText(latest.text),
+          date: latest.actionDate || latest.updateDate || '',
+          label: latest.actionDesc || '',
+        };
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  if (!row && !details) return json({ error: 'Not found' }, 404);
+
+  const action = details?.latestAction?.text ?? row?.latest_action ?? row?.summary ?? '';
+  const sponsor = details?.sponsors?.[0];
+  const bill = {
+    id,
+    congress: Number(congress),
+    bill_type: type,
+    bill_number: row?.bill_number ?? `${type.toUpperCase()} ${number}`,
+    title: details?.title ?? row?.title ?? '',
+    chamber: details?.originChamber ?? row?.chamber ?? '',
+    status: action ? statusFromAction(action) : row?.status ?? '',
+    introduced_date: details?.introducedDate ?? row?.introduced_date ?? null,
+    update_date: details?.updateDate ?? row?.update_date ?? null,
+    latest_action: action,
+    latest_action_date: details?.latestAction?.actionDate ?? row?.latest_action_date ?? null,
+    policy_area: details?.policyArea?.name ?? null,
+    sponsor: sponsor
+      ? { name: sponsor.fullName, party: sponsor.party, state: sponsor.state, bioguide_id: sponsor.bioguideId }
+      : null,
+    cosponsor_count: details?.cosponsors?.count ?? null,
+    official_summary: summary,
+    plain_english_summary: row?.plain_english_summary ?? null,
+  };
+
+  const response = json({ bill }, 200, { 'Cache-Control': 'public, max-age=3600' });
+  if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
+  return response;
+}
+
+
+// ---------- Members of Congress ----------
+
+// Congress.gov lists names as "Last, First M." Show them as "First M. Last".
+function displayName(name: string): string {
+  const [last, first] = name.split(',').map((p) => p.trim());
+  return first ? `${first} ${last}` : name;
+}
+
+function chamberFromTerms(terms: any): string {
+  const items: any[] = Array.isArray(terms) ? terms : terms?.item ?? [];
+  const latest = items[items.length - 1];
+  return latest?.chamber === 'Senate' ? 'Senate' : 'House';
+}
+
+// Saves everyone currently serving in Congress (about 540 people, 3 requests).
+async function syncMembers(env: Env): Promise<number> {
+  await ensureSchema(env);
+  const all: any[] = [];
+  for (let offset = 0; offset < 1000; offset += 250) {
+    const data = await congressGet(env, '/member', {
+      currentMember: 'true',
+      limit: '250',
+      offset: String(offset),
+    });
+    const page: any[] = data.members ?? [];
+    all.push(...page);
+    if (page.length < 250) break;
+  }
+  if (all.length === 0) return 0;
+
+  const today = new Date().toISOString().split('T')[0];
+  const stmt = env.DB.prepare(
+    `INSERT INTO legislators (id, name, state, party, chamber, image_url, district, is_current, update_date)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name, state = excluded.state, party = excluded.party, chamber = excluded.chamber,
+       image_url = excluded.image_url, district = excluded.district, is_current = 1, update_date = excluded.update_date`
+  );
+  const statements = all
+    .filter((m) => m?.bioguideId && m?.name)
+    .map((m) =>
+      stmt.bind(
+        m.bioguideId,
+        displayName(m.name),
+        m.state || 'Unknown',
+        m.partyName || 'Unknown',
+        chamberFromTerms(m.terms),
+        m.depiction?.imageUrl || null,
+        m.district ?? null,
+        today
+      )
+    );
+  // Anyone not in today's list is no longer serving.
+  await env.DB.batch([
+    env.DB.prepare('UPDATE legislators SET is_current = 0'),
+    ...statements,
+  ]);
+  await env.DB.prepare(
+    'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  )
+    .bind('members_synced', new Date().toISOString())
+    .run();
+  return statements.length;
+}
+
+// Members change rarely, so refresh them at most once a day.
+async function syncMembersIfStale(env: Env): Promise<number> {
+  await ensureSchema(env);
+  const row = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'members_synced'").first<{ value: string }>();
+  if (row?.value && Date.now() - Date.parse(row.value) < 24 * 60 * 60 * 1000) return 0;
+  return syncMembers(env);
+}
+
+async function getMembers(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const chamber = url.searchParams.get('chamber') || '';
+  const state = url.searchParams.get('state') || '';
+  const party = url.searchParams.get('party') || '';
+  const search = (url.searchParams.get('search') || '').trim();
+
+  await ensureSchema(env);
+  let where = ' WHERE is_current = 1';
+  const params: string[] = [];
+  if (chamber) {
+    where += ' AND chamber = ?';
+    params.push(chamber);
+  }
+  if (state) {
+    where += ' AND state = ?';
+    params.push(state);
+  }
+  if (party) {
+    where += ' AND party = ?';
+    params.push(party);
+  }
+  if (search) {
+    where += ' AND name LIKE ?';
+    params.push(`%${search}%`);
+  }
+
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM legislators WHERE is_current = 1').first<{ n: number }>();
+  if ((count?.n ?? 0) === 0 && env.CONGRESS_API_KEY) await syncMembers(env);
+
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, state, party, chamber, image_url, district FROM legislators${where} ORDER BY state, chamber DESC, district, name`
+  )
+    .bind(...params)
+    .all();
+  const states = await env.DB.prepare('SELECT DISTINCT state FROM legislators WHERE is_current = 1 ORDER BY state').all<{ state: string }>();
+  const parties = await env.DB.prepare('SELECT DISTINCT party FROM legislators WHERE is_current = 1 ORDER BY party').all<{ party: string }>();
+
+  return json(
+    {
+      members: results,
+      states: states.results.map((r) => r.state),
+      parties: parties.results.map((r) => r.party),
+    },
+    200,
+    { 'Cache-Control': 'public, max-age=300' }
+  );
+}
+
+// One member, with details and recent sponsored bills fetched live from Congress.gov.
+async function getMember(id: string, env: Env, ctx: ExecutionContext, request: Request): Promise<Response> {
+  if (!/^[A-Z]\d{6}$/.test(id)) return json({ error: 'Not found' }, 404);
+
+  const cache = (globalThis as any).caches?.default as Cache | undefined;
+  const cached = cache ? await cache.match(request) : undefined;
+  if (cached) return cached;
+
+  await ensureSchema(env);
+  const row = await env.DB.prepare('SELECT * FROM legislators WHERE id = ?').bind(id).first<any>();
+
+  let details: any = null;
+  let sponsored: any[] = [];
+  if (env.CONGRESS_API_KEY) {
+    try {
+      const [memberData, sponsoredData] = await Promise.all([
+        congressGet(env, `/member/${id}`),
+        congressGet(env, `/member/${id}/sponsored-legislation`, { limit: '10' }).catch(() => null),
+      ]);
+      details = memberData?.member ?? null;
+      sponsored = (sponsoredData?.sponsoredLegislation ?? [])
+        .filter((b: any) => b?.type && b?.number && b?.congress)
+        .map((b: any) => {
+          const type = String(b.type).toLowerCase();
+          return {
+            id: `${b.congress}-${type}-${b.number}`,
+            bill_number: `${String(b.type).toUpperCase()} ${b.number}`,
+            congress: b.congress,
+            title: b.title || '',
+            introduced_date: b.introducedDate || null,
+            latest_action: b.latestAction?.text || null,
+            status: statusFromAction(b.latestAction?.text),
+          };
+        });
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  if (!row && !details) return json({ error: 'Not found' }, 404);
+
+  const terms: any[] = Array.isArray(details?.terms) ? details.terms : details?.terms?.item ?? [];
+  const firstYear = terms.length ? Math.min(...terms.map((t: any) => t.startYear || 9999)) : null;
+  const member = {
+    id,
+    name: details?.directOrderName ?? row?.name ?? '',
+    state: details?.state ?? row?.state ?? '',
+    party: details?.partyHistory?.[details.partyHistory.length - 1]?.partyName ?? row?.party ?? '',
+    chamber: details ? chamberFromTerms(details.terms) : row?.chamber ?? '',
+    district: details?.district ?? row?.district ?? null,
+    image_url: details?.depiction?.imageUrl ?? row?.image_url ?? null,
+    serving_since: firstYear && firstYear !== 9999 ? firstYear : null,
+    website: typeof details?.officialWebsiteUrl === 'string' && details.officialWebsiteUrl.startsWith('https://')
+      ? details.officialWebsiteUrl
+      : null,
+    phone: details?.addressInformation?.phoneNumber ?? null,
+    office: details?.addressInformation?.officeAddress ?? null,
+    sponsored_count: details?.sponsoredLegislation?.count ?? null,
+    cosponsored_count: details?.cosponsoredLegislation?.count ?? null,
+    is_current: row ? Boolean(row.is_current) : Boolean(details?.currentMember),
+    recent_bills: sponsored,
+  };
+
+  const response = json({ member }, 200, { 'Cache-Control': 'public, max-age=3600' });
+  if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
+  return response;
+}
+
+
+// ---------- Signed-in users (Firebase) ----------
+
+// Firebase signs each user's ID token with Google's keys. We check the
+// signature and the token's details here, so only the real account holder
+// can read or change their tracked items.
+const GOOGLE_KEYS_URL =
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let googleKeys: { keys: any[]; expires: number } | null = null;
+
+async function getGoogleKeys(): Promise<any[]> {
+  if (googleKeys && googleKeys.expires > Date.now()) return googleKeys.keys;
+  const res = await fetch(GOOGLE_KEYS_URL);
+  if (!res.ok) throw new Error('Could not load sign-in keys');
+  const data: any = await res.json();
+  const maxAge = Number(/max-age=(\d+)/.exec(res.headers.get('Cache-Control') || '')?.[1] || 3600);
+  googleKeys = { keys: data.keys ?? [], expires: Date.now() + maxAge * 1000 };
+  return googleKeys.keys;
+}
+
+function base64UrlToBytes(input: string): Uint8Array {
+  const b64 = input.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(input.length / 4) * 4, '=');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function getUser(request: Request, env: Env): Promise<{ uid: string; email?: string } | null> {
+  const header = request.headers.get('Authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    const head = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[1])));
+    if (head.alg !== 'RS256' || !head.kid) return null;
+
+    const projectId = env.FIREBASE_PROJECT_ID || 'policy-explained';
+    const now = Math.floor(Date.now() / 1000);
+    if (claims.aud !== projectId) return null;
+    if (claims.iss !== `https://securetoken.google.com/${projectId}`) return null;
+    if (typeof claims.exp !== 'number' || claims.exp < now) return null;
+    if (typeof claims.iat !== 'number' || claims.iat > now + 300) return null;
+    if (typeof claims.sub !== 'string' || !claims.sub || claims.sub.length > 128) return null;
+
+    const jwk = (await getGoogleKeys()).find((k) => k.kid === head.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    const valid = await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      key,
+      base64UrlToBytes(parts[2]),
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+    );
+    return valid ? { uid: claims.sub, email: claims.email } : null;
+  } catch (err) {
+    console.error('Token check failed:', err);
+    return null;
+  }
+}
+
+const ITEM_ID_PATTERNS: Record<string, RegExp> = {
+  bill: /^\d+-[a-z]+-\d+$/,
+  member: /^[A-Z]\d{6}$/,
+};
+
+async function getTracked(uid: string, env: Env): Promise<Response> {
+  await ensureSchema(env);
+  const bills = await env.DB.prepare(
+    `SELECT t.item_id AS id, t.created_at AS tracked_at, b.bill_number, b.congress, b.title, b.chamber, b.status,
+            b.introduced_date, b.update_date, b.latest_action, b.latest_action_date
+     FROM tracked_items t LEFT JOIN bills b ON b.id = t.item_id
+     WHERE t.user_id = ? AND t.item_type = 'bill' ORDER BY t.created_at DESC`
+  )
+    .bind(uid)
+    .all();
+  const members = await env.DB.prepare(
+    `SELECT t.item_id AS id, t.created_at AS tracked_at, l.name, l.state, l.party, l.chamber, l.image_url, l.district
+     FROM tracked_items t LEFT JOIN legislators l ON l.id = t.item_id
+     WHERE t.user_id = ? AND t.item_type = 'member' ORDER BY t.created_at DESC`
+  )
+    .bind(uid)
+    .all();
+  return json({ bills: bills.results, members: members.results }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
+async function addTracked(uid: string, request: Request, env: Env): Promise<Response> {
+  const body: any = await request.json().catch(() => ({}));
+  const type = String(body?.type || '');
+  const id = String(body?.id || '');
+  if (!ITEM_ID_PATTERNS[type] || !ITEM_ID_PATTERNS[type].test(id)) return json({ error: 'Invalid item' }, 400);
+
+  await ensureSchema(env);
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM tracked_items WHERE user_id = ?').bind(uid).first<{ n: number }>();
+  if ((count?.n ?? 0) >= 500) return json({ error: 'You can track up to 500 items.' }, 400);
+
+  await env.DB.prepare(
+    'INSERT INTO tracked_items (user_id, item_type, item_id, created_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING'
+  )
+    .bind(uid, type, id, new Date().toISOString())
+    .run();
+  return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
+async function removeTracked(uid: string, type: string, id: string, env: Env): Promise<Response> {
+  await ensureSchema(env);
+  await env.DB.prepare('DELETE FROM tracked_items WHERE user_id = ? AND item_type = ? AND item_id = ?')
+    .bind(uid, type, id)
+    .run();
+  return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     try {
-      if (pathname === '/api/bills' && request.method === 'GET') {
+      if (request.method === 'GET' && pathname === '/api/bills') {
         return await getBills(request, env);
+      }
+      if (request.method === 'GET' && pathname === '/api/bill-filters') {
+        return await getFilters(env);
+      }
+      const billMatch = /^\/api\/bills\/([^/]+)$/.exec(pathname);
+      if (request.method === 'GET' && billMatch) {
+        return await getBill(decodeURIComponent(billMatch[1]).toLowerCase(), env, ctx, request);
+      }
+      if (request.method === 'GET' && pathname === '/api/members') {
+        return await getMembers(request, env);
+      }
+      const memberMatch = /^\/api\/members\/([^/]+)$/.exec(pathname);
+      if (request.method === 'GET' && memberMatch) {
+        return await getMember(decodeURIComponent(memberMatch[1]).toUpperCase(), env, ctx, request);
+      }
+      if (pathname === '/api/me/tracked' || pathname.startsWith('/api/me/tracked/')) {
+        const user = await getUser(request, env);
+        if (!user) return json({ error: 'Please sign in.' }, 401);
+        if (request.method === 'GET' && pathname === '/api/me/tracked') return await getTracked(user.uid, env);
+        if (request.method === 'POST' && pathname === '/api/me/tracked') return await addTracked(user.uid, request, env);
+        const removeMatch = /^\/api\/me\/tracked\/(bill|member)\/([^/]+)$/.exec(pathname);
+        if (request.method === 'DELETE' && removeMatch) {
+          return await removeTracked(user.uid, removeMatch[1], decodeURIComponent(removeMatch[2]), env);
+        }
+        return json({ error: 'Not found' }, 404);
       }
       if (pathname === '/api/sync' && request.method === 'POST') {
         // Locked so strangers can't use up your Congress.gov request limit.
-        // The 6-hour schedule below keeps bills fresh without this.
+        // The hourly schedule below keeps bills fresh without this.
         const auth = request.headers.get('Authorization');
         if (!env.SYNC_TOKEN || auth !== `Bearer ${env.SYNC_TOKEN}`) {
           return json({ error: 'Not allowed' }, 403);
         }
-        const count = await syncBills(env);
-        return json({ success: true, count });
+        const counts = await syncAll(env);
+        const members = await syncMembers(env);
+        return json({ success: true, ...counts, members });
       }
       if (pathname.startsWith('/api/')) {
         return json({ error: 'Not found' }, 404);
       }
     } catch (err: any) {
       console.error(err);
-      return json({ error: err?.message ?? 'Server error' }, 500);
+      return json({ error: 'Something went wrong on our end.' }, 500);
     }
 
     // Everything else is the React app (with SPA fallback set in wrangler.json).
     return env.ASSETS.fetch(request as any) as unknown as Response;
   },
 
-  // Runs on the cron schedule in wrangler.json to keep bills fresh.
+  // Runs on the cron schedule in wrangler.json: refreshes the newest bills,
+  // adds 250 older ones from the current Congress, and refreshes members daily.
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(syncBills(env).then((n) => console.log(`Synced ${n} bills`)));
+    ctx.waitUntil(
+      syncAll(env).then((n) => console.log(`Synced ${n.latest} recent and ${n.older} older bills`))
+    );
+    ctx.waitUntil(
+      syncMembersIfStale(env).then((n) => n && console.log(`Synced ${n} members of Congress`))
+    );
   },
 };

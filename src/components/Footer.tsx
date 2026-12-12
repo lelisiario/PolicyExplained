@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 
-// Add more links here as you need them (for example X or Instagram).
+// Add more links here as you need them, for example
+// { label: 'Instagram', href: 'https://www.instagram.com/yourhandle' },
 const socialLinks = [
   { label: 'Support me on Patreon', href: 'https://www.patreon.com/cw/LearnwithLaur' },
 ];

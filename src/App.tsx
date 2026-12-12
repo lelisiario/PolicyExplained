@@ -8,12 +8,17 @@ import Footer from './components/Footer';
 
 // MVP Pages
 import ComingSoon from './pages/ComingSoonPage';
+import BillDetail from './pages/BillDetailPage';
 import Dashboard from './pages/DashboardPage';
 import ElectedOfficials from './pages/ElectedOfficialsPage';
+import EducationalResources from './pages/EducationalResourcesPage';
 import ErrorPage from './pages/error';
 import Home from './pages/HomePage';
 import LegislationList from './pages/LegislationListPage';
 import Login from './pages/LoginPage';
+import MemberDetail from './pages/MemberDetailPage';
+import Members from './pages/MembersPage';
+import Office from './pages/OfficePage';
 import SearchResults from './pages/SearchResultsPage';
 
 function App() {
@@ -25,12 +30,7 @@ function App() {
 
   return (
     <>
-      <Header
-        handleDrawerToggle={handleDrawerToggle}
-        onSearch={(query: string) => {
-          console.log(`Searching for: ${query}`);
-        }}
-      />
+      <Header handleDrawerToggle={handleDrawerToggle} />
 
       <Sidebar isOpen={isOpen} handleDrawerToggle={handleDrawerToggle} />
       <div style={{ marginTop: '64px', minHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
@@ -42,16 +42,18 @@ function App() {
           {/* Map both routes so navigating to /legislation works directly */}
           <Route path="/legislation" element={<LegislationList />} />
           <Route path="/legislation-list" element={<LegislationList />} />
+          <Route path="/legislation/:id" element={<BillDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/search" element={<SearchResults />} />
 
           {/* Planned sections (see README). Swap each for its real page as it's built. */}
-          <Route path="/house-of-representatives" element={<ComingSoon title="House of Representatives" />} />
-          <Route path="/senators" element={<ComingSoon title="Senators" />} />
-          <Route path="/president" element={<ComingSoon title="Office of the President" />} />
-          <Route path="/vice-president" element={<ComingSoon title="Office of the Vice President" />} />
-          <Route path="/scotus" element={<ComingSoon title="Supreme Court" />} />
-          <Route path="/educational-resources" element={<ComingSoon title="Educational Resources" />} />
+          <Route path="/house-of-representatives" element={<Members key="House" chamber="House" />} />
+          <Route path="/senators" element={<Members key="Senate" chamber="Senate" />} />
+          <Route path="/members/:id" element={<MemberDetail />} />
+          <Route path="/president" element={<Office office="president" />} />
+          <Route path="/vice-president" element={<Office office="vice-president" />} />
+          <Route path="/scotus" element={<Office office="scotus" />} />
+          <Route path="/educational-resources" element={<EducationalResources />} />
           <Route path="/interactive-map" element={<ComingSoon title="Interactive Map" />} />
 
           <Route path="*" element={<ErrorPage />} />
