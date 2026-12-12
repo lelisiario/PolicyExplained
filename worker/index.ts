@@ -87,6 +87,7 @@ async function ensureSchema(env: Env) {
 
   await env.DB.batch([
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_update ON bills(update_date)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_latest_action ON bills(COALESCE(latest_action_date, introduced_date))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_congress ON bills(congress)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_status ON bills(status)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_chamber ON bills(chamber)'),
@@ -240,8 +241,11 @@ async function syncAll(env: Env) {
 
 // ---------- API routes ----------
 
+// "updated" sorts by the date of each bill's latest action, newest first.
+// Congress.gov's own update date changes for clerical edits, so it isn't a
+// good stand-in for "latest activity".
 const SORTS: Record<string, string> = {
-  updated: 'update_date DESC',
+  updated: 'COALESCE(latest_action_date, introduced_date) DESC, update_date DESC',
   introduced: 'introduced_date DESC',
 };
 
