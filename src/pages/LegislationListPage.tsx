@@ -162,7 +162,7 @@ export const LegislationListPage = () => {
         <FormControl size="small" sx={{ minWidth: 170 }}>
           <InputLabel id="sort-label">Sort by</InputLabel>
           <Select labelId="sort-label" label="Sort by" value={sort} onChange={(e) => updateParam('sort', e.target.value === 'updated' ? '' : e.target.value)}>
-            <MenuItem value="updated">Recently updated</MenuItem>
+            <MenuItem value="updated">Latest action</MenuItem>
             <MenuItem value="introduced">Recently introduced</MenuItem>
           </Select>
         </FormControl>
