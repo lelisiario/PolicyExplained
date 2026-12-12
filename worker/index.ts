@@ -204,36 +204,76 @@ async function saveBills(env: Env, rawBills: any[]): Promise<number> {
 async function syncLatest(env: Env): Promise<number> {
   await ensureSchema(env);
   const data = await congressGet(env, '/bill', { limit: '250', sort: 'updateDate desc' });
-  return saveBills(env, data.bills ?? []);
+  // Skip bills from Congresses the site doesn't keep. Congress.gov sometimes
+  // touches the record of an old bill, which would otherwise pull it in.
+  const oldest = Math.min(...keptCongresses());
+  const bills = (data.bills ?? []).filter((b: any) => Number(b?.congress) >= oldest);
+  return saveBills(env, bills);
 }
 
-// Works back through the current Congress 250 bills at a time, so search
-// covers more than the newest bills. Picks up where it left off each run.
+// How many Congresses the site keeps: the current one and the two before it.
+const CONGRESSES_TO_KEEP = 3;
+// Pages of 250 bills loaded per hourly run. 4 pages is 1,000 bills an hour,
+// far under Congress.gov's limit of 5,000 requests an hour.
+const BACKFILL_PAGES_PER_RUN = 4;
+
+function keptCongresses(): number[] {
+  const current = currentCongress();
+  return Array.from({ length: CONGRESSES_TO_KEEP }, (_, i) => current - i);
+}
+
+// Works back through the kept Congresses, newest first, 250 bills at a time,
+// so search and filters cover more than the newest bills. Each run picks up
+// where the last one stopped, and stops once every kept Congress is loaded.
 async function syncBackfill(env: Env): Promise<number> {
   await ensureSchema(env);
-  const congress = currentCongress();
-  const key = `backfill_offset_${congress}`;
-  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
-  if (row?.value === 'done') return 0;
-  const offset = Number(row?.value || 0);
+  let saved = 0;
+  let pagesLeft = BACKFILL_PAGES_PER_RUN;
 
-  const data = await congressGet(env, `/bill/${congress}`, {
-    limit: '250',
-    offset: String(offset),
-    sort: 'updateDate desc',
-  });
-  const bills: any[] = data.bills ?? [];
-  const saved = await saveBills(env, bills);
-  const next = bills.length < 250 ? 'done' : String(offset + bills.length);
-  await env.DB.prepare(
-    'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
-  )
-    .bind(key, next)
-    .run();
+  for (const congress of keptCongresses()) {
+    const key = `backfill_offset_${congress}`;
+    while (pagesLeft > 0) {
+      const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
+      if (row?.value === 'done') break;
+      const offset = Number(row?.value || 0);
+
+      const data = await congressGet(env, `/bill/${congress}`, {
+        limit: '250',
+        offset: String(offset),
+        sort: 'updateDate desc',
+      });
+      const bills: any[] = data.bills ?? [];
+      saved += await saveBills(env, bills);
+      pagesLeft -= 1;
+
+      const next = bills.length < 250 ? 'done' : String(offset + bills.length);
+      await env.DB.prepare(
+        'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      )
+        .bind(key, next)
+        .run();
+      if (next === 'done') break;
+    }
+    if (pagesLeft === 0) break;
+  }
   return saved;
 }
 
+// Removes bills from Congresses older than the ones the site keeps, unless
+// someone is tracking that bill.
+async function pruneOldCongresses(env: Env) {
+  const oldest = Math.min(...keptCongresses());
+  await env.DB.prepare(
+    `DELETE FROM bills WHERE congress < ?
+       AND id NOT IN (SELECT item_id FROM tracked_items WHERE item_type = 'bill')`
+  )
+    .bind(oldest)
+    .run();
+}
+
 async function syncAll(env: Env) {
+  await ensureSchema(env);
+  await pruneOldCongresses(env);
   const latest = await syncLatest(env);
   const older = await syncBackfill(env);
   return { latest, older };
@@ -301,11 +341,18 @@ async function getBills(request: Request, env: Env): Promise<Response> {
 
 async function getFilters(env: Env): Promise<Response> {
   await ensureSchema(env);
-  const { results } = await env.DB.prepare('SELECT DISTINCT congress FROM bills ORDER BY congress DESC').all<{
-    congress: number;
-  }>();
+  // List the current Congress, plus each older kept Congress once all of its
+  // bills have loaded, so the menu never offers a half-empty Congress.
+  const [current, ...older] = keptCongresses();
+  const congresses = [current];
+  for (const congress of older) {
+    const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?')
+      .bind(`backfill_offset_${congress}`)
+      .first<{ value: string }>();
+    if (row?.value === 'done') congresses.push(congress);
+  }
   return json(
-    { congresses: results.map((r) => r.congress), statuses: STATUSES, chambers: ['House', 'Senate'] },
+    { congresses, statuses: STATUSES, chambers: ['House', 'Senate'] },
     200,
     { 'Cache-Control': 'public, max-age=300' }
   );
