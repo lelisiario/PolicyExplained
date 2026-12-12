@@ -1,8 +1,16 @@
 {
   "name": "policyexplained",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-08-01",
+  "keep_vars": true,
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": {
+    "crons": ["0 */6 * * *"]
   },
   "d1_databases": [
     {

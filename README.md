@@ -110,8 +110,18 @@ This section serves as the master blueprint for application logic and feature ex
 
 ## 🔧 Current Development Setup
 
-To explore the current active file structure and basic layout locally:
+The site is a React + TypeScript app built with Vite, served by a Cloudflare Worker (`worker/index.ts`) that also handles the `/api/*` routes and reads bills from a Cloudflare D1 database.
 
-1. **Clone the project repository:**
-```bash
-   git clone [https://github.com/lelisiario/PolicyExplained.git](https://github.com/lelisiario/PolicyExplained.git)
+1. **Clone the project and install packages:**
+   ```bash
+   git clone https://github.com/lelisiario/PolicyExplained.git
+   cd PolicyExplained
+   npm install
+   ```
+2. **Run the front end locally:** `npm run dev`
+3. **Build for production:** `npm run build` (outputs to `dist/`, which is not committed)
+
+### Cloudflare settings
+Add these in Workers & Pages > policyexplained > Settings > Variables and Secrets, as type **Secret**:
+* `CONGRESS_API_KEY`: your Congress.gov API key (required for bills to load)
+* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills also refresh on their own every 6 hours.

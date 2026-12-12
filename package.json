@@ -3,11 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "npm run build && node dist/index.js",
-    "build": "vite build && tsc -p tsconfig.server.json",
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "client": "vite",
-    "server": "nodemon --watch src/server --exec ts-node --esm src/server/index.ts"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "22": "^0.0.0",

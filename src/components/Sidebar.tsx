@@ -35,8 +35,9 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
         },
       }}
     >
-      <List>
-        <ListItem component={Link} to="/home">
+      {/* Clicking any link closes the menu */}
+      <List onClick={(e) => { if ((e.target as HTMLElement).closest('a')) handleDrawerToggle(); }}>
+        <ListItem component={Link} to="/">
           <ListItemText primary="Home" />
         </ListItem>
         {/* <ListItem button component={Link} to="/login">
@@ -50,7 +51,7 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
         </ListItem>
 
         {/* 2. FIX: Added component="li" to satisfy MUI/TypeScript requirements for the clickable List Item */}
-        <ListItem component="li" onClick={handleOfficialsClick}> 
+        <ListItem component="li" onClick={handleOfficialsClick} sx={{ cursor: 'pointer' }}>
           <ListItemText primary="Elected Officials" />
           {openOfficials ? <ExpandLess /> : <ExpandMore />}
         </ListItem>
