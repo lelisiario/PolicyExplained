@@ -7,6 +7,7 @@ import {
   signInWithPopup, 
   GoogleAuthProvider, 
   signOut,
+  sendPasswordResetEmail,
   UserCredential 
 } from "firebase/auth";
 import { auth } from "../firebase";
@@ -19,6 +20,7 @@ interface AuthContextType {
   login: (email: string, pass: string) => Promise<UserCredential>;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
 }
 
 interface AuthProviderProps {
@@ -55,6 +57,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     return signOut(auth);
   };
 
+  const resetPassword = (email: string) => {
+    return sendPasswordResetEmail(auth, email);
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
@@ -65,7 +71,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   // 3. Share everything through the Provider value
   return (
-    <AuthContext.Provider value={{ currentUser, loading, signup, login, loginWithGoogle, logout }}>
+    <AuthContext.Provider value={{ currentUser, loading, signup, login, loginWithGoogle, logout, resetPassword }}>
       {!loading && children}
     </AuthContext.Provider>
   );
