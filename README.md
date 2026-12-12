@@ -124,4 +124,11 @@ The site is a React + TypeScript app built with Vite, served by a Cloudflare Wor
 ### Cloudflare settings
 Add these in Workers & Pages > policyexplained > Settings > Variables and Secrets, as type **Secret**:
 * `CONGRESS_API_KEY`: your Congress.gov API key (required for bills to load)
-* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills also refresh on their own every 6 hours.
+* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills refresh on their own every hour, and the list of members of Congress once a day.
+
+### Accounts (Firebase)
+Sign-in uses Firebase Authentication (project `policy-explained`). The Worker checks each signed-in request itself, so no extra secret is needed. Two things to check in the Firebase console:
+* Authentication > Sign-in method: Email/Password and Google are turned on.
+* Authentication > Settings > Authorized domains: `policyexplained.org` is listed, or sign-in will fail on the live site.
+
+Tracked bills and officials are saved in the D1 table `tracked_items`, which the Worker creates the first time it's needed.

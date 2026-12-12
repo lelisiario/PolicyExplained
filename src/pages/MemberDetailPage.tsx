@@ -4,6 +4,7 @@ import { Alert, Avatar, Box, Button, Chip, CircularProgress, Divider, Link, Stac
 import LegislationCard from '../components/LegislationCard';
 import { fetchMember, seatLabel } from '../services/members';
 import { OfficialDetail } from '../types/Official';
+import TrackButton from '../components/TrackButton';
 
 const MemberDetailPage = () => {
   const { id = '' } = useParams();
@@ -76,6 +77,9 @@ const MemberDetailPage = () => {
             {member.serving_since && <Chip label={`In Congress since ${member.serving_since}`} variant="outlined" />}
             {!member.is_current && <Chip label="No longer serving" color="warning" />}
           </Stack>
+          <Box sx={{ mt: 2 }}>
+            <TrackButton type="member" id={member.id} />
+          </Box>
         </div>
       </Stack>
 

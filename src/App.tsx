@@ -11,6 +11,7 @@ import ComingSoon from './pages/ComingSoonPage';
 import BillDetail from './pages/BillDetailPage';
 import Dashboard from './pages/DashboardPage';
 import ElectedOfficials from './pages/ElectedOfficialsPage';
+import EducationalResources from './pages/EducationalResourcesPage';
 import ErrorPage from './pages/error';
 import Home from './pages/HomePage';
 import LegislationList from './pages/LegislationListPage';
@@ -29,12 +30,7 @@ function App() {
 
   return (
     <>
-      <Header
-        handleDrawerToggle={handleDrawerToggle}
-        onSearch={(query: string) => {
-          console.log(`Searching for: ${query}`);
-        }}
-      />
+      <Header handleDrawerToggle={handleDrawerToggle} />
 
       <Sidebar isOpen={isOpen} handleDrawerToggle={handleDrawerToggle} />
       <div style={{ marginTop: '64px', minHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
@@ -57,7 +53,7 @@ function App() {
           <Route path="/president" element={<Office office="president" />} />
           <Route path="/vice-president" element={<Office office="vice-president" />} />
           <Route path="/scotus" element={<Office office="scotus" />} />
-          <Route path="/educational-resources" element={<ComingSoon title="Educational Resources" />} />
+          <Route path="/educational-resources" element={<EducationalResources />} />
           <Route path="/interactive-map" element={<ComingSoon title="Interactive Map" />} />
 
           <Route path="*" element={<ErrorPage />} />
