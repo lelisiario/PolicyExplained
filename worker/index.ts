@@ -81,6 +81,10 @@ async function ensureSchema(env: Env) {
       /* column already exists */
     }
   }
+  // Remove the sample bills from seed.sql (ids like "hr123-118"). Real bills use
+  // ids like "119-hr-123", so anything else is test data that can't be opened.
+  await env.DB.prepare("DELETE FROM bills WHERE id NOT GLOB '[0-9]*-[a-z]*-[0-9]*'").run();
+
   await env.DB.batch([
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_update ON bills(update_date)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_congress ON bills(congress)'),
