@@ -881,8 +881,10 @@ function parseCensusDistrict(data: any): District | null {
   const cd = cdKey ? geos[cdKey]?.[0] : null;
   if (!stateName || !cd) return null;
 
+  // Newer maps have a field like CD120; older ones only have GEOID (state code + district).
   const codeKey = Object.keys(cd).find((k) => /^CD\d+$/.test(k));
-  const code = codeKey ? String(cd[codeKey]) : '';
+  const geoid = String(cd.GEOID || '');
+  const code = codeKey ? String(cd[codeKey]) : /^\d{4}$/.test(geoid) ? geoid.slice(2) : String(cd.BASENAME || '');
   let district: number | null;
   if (/^\d+$/.test(code)) {
     const n = Number(code);
