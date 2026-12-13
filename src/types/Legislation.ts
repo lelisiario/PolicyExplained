@@ -36,8 +36,25 @@ export interface BillListResponse {
   pageSize: number;
 }
 
+export interface SponsorOption {
+  id: string;
+  name: string;
+  state: string;
+  party: string;
+  chamber: string;
+}
+
+export interface CommitteeOption {
+  code: string;
+  name: string;
+  chamber: string;
+}
+
 export interface BillFilters {
   congresses: number[];
   statuses: string[];
   chambers: string[];
+  topics?: string[];
+  sponsors?: SponsorOption[];
+  committees?: CommitteeOption[];
 }

@@ -14,6 +14,9 @@ export interface BillQuery {
   chamber?: string;
   status?: string;
   congress?: string;
+  topic?: string;
+  sponsor?: string;
+  committee?: string;
   sort?: string;
   page?: number;
 }
