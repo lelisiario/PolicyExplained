@@ -32,9 +32,23 @@ const json = (body: unknown, status = 200, extraHeaders: Record<string, string> 
 // ---------- Database setup ----------
 
 let schemaReady = false;
+let schemaRetryAt = 0;
 
+// Set up tables and indexes once per Worker instance. If the database refuses
+// (for example after the free plan's daily write limit is reached), log it and
+// carry on, so reading bills keeps working; try again in a few minutes.
 async function ensureSchema(env: Env) {
-  if (schemaReady) return;
+  if (schemaReady || Date.now() < schemaRetryAt) return;
+  try {
+    await setUpSchema(env);
+    schemaReady = true;
+  } catch (err) {
+    console.error('Schema setup failed, will retry:', err);
+    schemaRetryAt = Date.now() + 5 * 60 * 1000;
+  }
+}
+
+async function setUpSchema(env: Env) {
   await env.DB.batch([
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS bills (
@@ -130,16 +144,16 @@ async function ensureSchema(env: Env) {
       )`
     ),
   ]);
-  await ensureFilterIndexes(env);
-  schemaReady = true;
 }
 
 // Indexes for the Topic and Sponsor filters. Building one on a table of about
-// 50,000 bills writes a row per bill, so each is built once and its cost is
-// counted against the day's background write budget (see addWrites).
+// 50,000 bills writes a row per bill, so the background job builds them once,
+// in the first hour after the daily write limit resets at midnight UTC, and
+// only after the older Congresses have finished loading.
 async function ensureFilterIndexes(env: Env) {
   const done = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'filter_indexes'").first<{ value: string }>();
   if (done?.value === '2') return;
+  if (new Date().getUTCHours() !== 0 || !(await olderCongressesLoaded(env))) return;
   const results = await env.DB.batch([
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_policy_area ON bills(policy_area)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_sponsor ON bills(sponsor_id) WHERE sponsor_id IS NOT NULL'),
@@ -468,7 +482,18 @@ async function syncPolicyAreas(env: Env): Promise<number> {
 // D1's free plan allows 100,000 rows written a day. The background jobs that
 // fill in sponsors and committees stop for the day once they've written this
 // many, leaving room for new bills, policy areas and people's tracked items.
-const DAILY_BACKFILL_WRITES = 45000;
+// The free plan allows 100,000 rows written a day across the whole account,
+// and the regular bill updates need most of that, so sponsors and committees
+// get a smaller share and wait until the older Congresses have loaded.
+const DAILY_BACKFILL_WRITES = 30000;
+
+async function olderCongressesLoaded(env: Env): Promise<boolean> {
+  const [, ...older] = keptCongresses();
+  for (const congress of older) {
+    if ((await getState(env, `backfill_offset_${congress}`)) !== 'done') return false;
+  }
+  return true;
+}
 const SPONSOR_REQUESTS_PER_RUN = 10;
 const COMMITTEE_REQUESTS_PER_RUN = 10;
 
@@ -516,6 +541,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // all members only needs to run once a week.
 async function syncSponsors(env: Env): Promise<number> {
   await ensureSchema(env);
+  if (!(await olderCongressesLoaded(env))) return 0;
   if ((await writesToday(env)) >= DAILY_BACKFILL_WRITES) return 0;
 
   const finished = await getState(env, 'sponsors_pass_done');
@@ -619,6 +645,7 @@ async function syncCommitteeList(env: Env): Promise<number> {
 
 async function syncCommitteeBills(env: Env): Promise<number> {
   await ensureSchema(env);
+  if (!(await olderCongressesLoaded(env))) return 0;
   if ((await writesToday(env)) >= DAILY_BACKFILL_WRITES) return 0;
 
   const listed = await getState(env, 'committees_listed');
@@ -1466,8 +1493,6 @@ export default {
       }
     } catch (err: any) {
       console.error(err);
-      // TEMP: show the error on preview builds only, to debug this branch.
-      if (new URL(request.url).hostname.endsWith('workers.dev')) return json({ error: String(err?.message || err) }, 500);
       return json({ error: 'Something went wrong on our end.' }, 500);
     }
 
@@ -1484,6 +1509,12 @@ export default {
       // requests at once.
       ctx.waitUntil(
         (async () => {
+          try {
+            await ensureSchema(env);
+            await ensureFilterIndexes(env);
+          } catch (err) {
+            console.error('Filter index build failed:', err);
+          }
           try {
             console.log(`Saved policy areas for ${await syncPolicyAreas(env)} bills`);
           } catch (err) {

@@ -108,7 +108,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           disabled={loading}
           sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3, py: 1.25, '&:hover': { backgroundColor: colors.navyHover } }}
         >
-          Find my Representatives
+          Find My Representatives
         </Button>
       </Box>
       <Typography
