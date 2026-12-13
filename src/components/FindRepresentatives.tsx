@@ -2,6 +2,7 @@ import { FormEvent, useContext, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mui/material';
 import { AuthContext } from '../context/AuthContext';
+import { colors } from '../theme';
 import RepresentativeList from './RepresentativeList';
 import { DistrictResult, districtLabel, findRepresentatives, saveMyDistrict } from '../services/representatives';
 
@@ -67,16 +68,30 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
 
   return (
     <Box>
+      {/* On wider screens the box and button sit together in one rounded bar. */}
       <Box
         component="form"
         onSubmit={handleSubmit}
-        sx={{
+        sx={(theme) => ({
           display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
+          flexDirection: 'column',
           gap: 1,
           maxWidth: 720,
           mx: hero ? 'auto' : 0,
-        }}
+          [theme.breakpoints.up('sm')]: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 0.5,
+            p: 0.75,
+            pl: 1,
+            borderRadius: 999,
+            backgroundColor: '#FFFFFF',
+            border: `1px solid ${colors.creamBorder}`,
+            boxShadow: '0 1px 3px rgba(28, 25, 23, 0.06)',
+            '&:focus-within': { borderColor: colors.gold, boxShadow: `0 0 0 3px ${colors.goldTint}` },
+            '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+          },
+        })}
       >
         <TextField
           fullWidth
@@ -84,16 +99,22 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           onChange={(e) => setAddress(e.target.value)}
           placeholder="Your home address, like 123 Main St, Sacramento, CA"
           inputProps={{ 'aria-label': 'Your home address', autoComplete: 'street-address', maxLength: 200 }}
-          sx={{ backgroundColor: '#fff' }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 999 } }}
         />
-        <Button type="submit" variant="contained" size="large" disabled={loading} sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3 }}>
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          disabled={loading}
+          sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3, py: 1.25, '&:hover': { backgroundColor: colors.navyHover } }}
+        >
           Find my representatives
         </Button>
       </Box>
       <Typography
         variant="body2"
         color="text.secondary"
-        sx={{ mt: 1, maxWidth: 640, mx: hero ? 'auto' : 0, textAlign: hero ? 'center' : 'left' }}
+        sx={{ mt: 1.5, maxWidth: 640, mx: hero ? 'auto' : 0, textAlign: hero ? 'center' : 'left' }}
       >
         Enter your full street address, city and state. We send it to the U.S. Census Bureau only to find your
         district, and we don't keep it.

@@ -4,6 +4,7 @@ import { Alert, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typog
 import { congressGovUrl, fetchBill, formatDate, ordinal } from '../services/bills';
 import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
+import { statusStyle } from '../theme';
 
 const BillDetailPage = () => {
   const { id = '' } = useParams();
@@ -66,7 +67,7 @@ const BillDetailPage = () => {
 
       <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>
         <Chip label={bill.bill_number} sx={{ fontWeight: 'bold' }} />
-        <Chip label={bill.status} color="primary" />
+        <Chip label={bill.status} sx={{ backgroundColor: statusStyle(bill.status).bg, color: statusStyle(bill.status).fg }} />
         <Chip label={bill.chamber} variant="outlined" />
         <Chip label={`${ordinal(bill.congress)} Congress`} variant="outlined" />
         {bill.policy_area && <Chip label={bill.policy_area} variant="outlined" />}

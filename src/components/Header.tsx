@@ -2,7 +2,17 @@ import { FormEvent, useContext, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { AppBar, Box, Button, IconButton, TextField, Toolbar, Typography } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
+import SearchIcon from '@mui/icons-material/Search';
 import { AuthContext } from '../context/AuthContext';
+import { colors } from '../theme';
+
+const outlineOnNavy = {
+  color: '#FFFFFF',
+  borderColor: 'rgba(255, 255, 255, 0.45)',
+  whiteSpace: 'nowrap',
+  '&:hover': { borderColor: colors.goldLight, backgroundColor: 'rgba(232, 184, 77, 0.12)' },
+};
 
 interface HeaderProps {
   handleDrawerToggle: () => void;
@@ -33,20 +43,32 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
   };
 
   return (
-    <AppBar position="fixed" style={{ backgroundColor: '#003049' }}>
-      <Toolbar sx={{ gap: 1, height: 64 }}>
-        <IconButton edge="start" color="inherit" aria-label="Open menu" onClick={handleDrawerToggle}>
+    <AppBar position="fixed" elevation={0} sx={{ backgroundColor: colors.navy, borderBottom: '1px solid rgba(232, 184, 77, 0.25)' }}>
+      <Toolbar sx={{ gap: { xs: 1, sm: 1.5 }, height: 64 }}>
+        {/* The menu button opens the side menu on every screen size. */}
+        <IconButton
+          edge="start"
+          aria-label="Open menu"
+          onClick={handleDrawerToggle}
+          sx={{ color: colors.goldLight, '&:hover': { backgroundColor: 'rgba(232, 184, 77, 0.12)' } }}
+        >
           <MenuIcon />
         </IconButton>
 
-        <Typography
-          variant="h6"
+        <Box
           component={RouterLink}
           to="/"
-          sx={{ color: '#FFFFFF', textDecoration: 'none', whiteSpace: 'nowrap', display: { xs: 'none', sm: 'block' } }}
+          aria-label="PolicyExplained home"
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#FFFFFF', textDecoration: 'none' }}
         >
-          Policy Explained
-        </Typography>
+          <AccountBalanceIcon sx={{ color: colors.goldLight }} />
+          <Typography
+            component="span"
+            sx={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.01em', whiteSpace: 'nowrap', display: { xs: 'none', sm: 'inline' } }}
+          >
+            PolicyExplained
+          </Typography>
+        </Box>
 
         <Box sx={{ flexGrow: 1 }} />
 
@@ -58,30 +80,47 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Search bills..."
             inputProps={{ 'aria-label': 'Search bills' }}
-            sx={{ backgroundColor: '#fff', borderRadius: '5px', width: { xs: 140, sm: 220 } }}
+            sx={{
+              width: { xs: 130, sm: 220 },
+              '& .MuiOutlinedInput-root': { borderRadius: 999, backgroundColor: '#FFFFFF' },
+            }}
           />
-          <Button type="submit" variant="contained" sx={{ ml: 1, display: { xs: 'none', md: 'inline-flex' } }}>
-            Search
-          </Button>
+          <IconButton
+            type="submit"
+            aria-label="Search"
+            sx={{ ml: 0.5, color: colors.goldLight, display: { xs: 'none', md: 'inline-flex' } }}
+          >
+            <SearchIcon />
+          </IconButton>
         </Box>
 
         {user ? (
           <>
-            <Button color="inherit" component={RouterLink} to="/dashboard" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+            <Button
+              variant="contained"
+              component={RouterLink}
+              to="/dashboard"
+              sx={{
+                display: { xs: 'none', sm: 'inline-flex' },
+                backgroundColor: colors.goldLight,
+                color: colors.navy,
+                whiteSpace: 'nowrap',
+                '&:hover': { backgroundColor: '#F0C764' },
+              }}
+            >
               Dashboard
             </Button>
-            <Button variant="outlined" color="inherit" onClick={handleLogout} sx={{ whiteSpace: 'nowrap' }}>
+            <Button variant="outlined" onClick={handleLogout} sx={outlineOnNavy}>
               Sign out
             </Button>
           </>
         ) : (
           <Button
             variant="outlined"
-            color="inherit"
             component={RouterLink}
             to="/login"
             state={{ from: location.pathname }}
-            sx={{ whiteSpace: 'nowrap' }}
+            sx={outlineOnNavy}
           >
             Sign in
           </Button>

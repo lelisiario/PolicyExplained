@@ -75,7 +75,7 @@ const MemberDetailPage = () => {
           <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
             <Chip label={member.party} />
             {member.serving_since && <Chip label={`In Congress since ${member.serving_since}`} variant="outlined" />}
-            {!member.is_current && <Chip label="No longer serving" color="warning" />}
+            {!member.is_current && <Chip label="No longer serving" variant="outlined" />}
           </Stack>
           <Box sx={{ mt: 2 }}>
             <TrackButton type="member" id={member.id} />

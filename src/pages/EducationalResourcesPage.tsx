@@ -132,7 +132,7 @@ const FAQ = [
   },
 ];
 
-const sectionSx = { p: { xs: 2, md: 3 }, mb: 3 };
+const sectionSx = { p: { xs: 2.5, md: 4 }, mb: 3 };
 
 function EducationalResources() {
   return (
@@ -144,7 +144,28 @@ function EducationalResources() {
         Short, plain-language guides to how federal laws are made and who makes them.
       </Typography>
 
-      <Box component="nav" aria-label="On this page" sx={{ mb: 3, display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+      <Box
+        component="nav"
+        aria-label="On this page"
+        sx={{
+          mb: 4,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 1,
+          '& a': {
+            px: 1.75,
+            py: 0.75,
+            borderRadius: 999,
+            fontSize: '0.9rem',
+            fontWeight: 600,
+            textDecoration: 'none',
+            color: '#854F0B',
+            backgroundColor: '#FBEFD9',
+            border: '1px solid #EADFC4',
+          },
+          '& a:hover': { backgroundColor: '#F6E2BD' },
+        }}
+      >
         <Link href="#how-a-bill-becomes-law">How a bill becomes law</Link>
         <Link href="#branches">The three branches</Link>
         <Link href="#bill-types">Types of bills</Link>
