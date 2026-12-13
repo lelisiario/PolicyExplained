@@ -1466,6 +1466,8 @@ export default {
       }
     } catch (err: any) {
       console.error(err);
+      // TEMP: show the error on preview builds only, to debug this branch.
+      if (new URL(request.url).hostname.endsWith('workers.dev')) return json({ error: String(err?.message || err) }, 500);
       return json({ error: 'Something went wrong on our end.' }, 500);
     }
 
