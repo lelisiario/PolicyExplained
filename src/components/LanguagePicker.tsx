@@ -30,7 +30,7 @@ const LanguagePicker = () => {
         aria-haspopup="menu"
         sx={{ ...buttonSx, display: { xs: 'none', md: 'inline-flex' }, whiteSpace: 'nowrap', fontWeight: 600 }}
       >
-        {current?.code === 'en' ? 'EN' : current?.code.split('-')[0].toUpperCase()}
+        {current?.short || current?.code.split('-')[0].toUpperCase()}
       </Button>
       <IconButton
         onClick={open}

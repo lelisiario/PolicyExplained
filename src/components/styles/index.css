@@ -8,8 +8,27 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+:root {
+  --pe-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Chinese: Inter for Latin letters and numbers, then the system fonts made for
+   each script (Mac, Windows, Android/Linux). No large web font is downloaded. */
+:root:lang(zh-Hans) {
+  --pe-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC",
+    "Source Han Sans SC", sans-serif;
+}
+:root:lang(zh-Hant) {
+  --pe-font: "Inter", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC",
+    sans-serif;
+}
+/* Tight letter spacing suits Latin headings but crowds Chinese characters. */
+:root:lang(zh) .MuiTypography-root {
+  letter-spacing: normal;
+}
+
 body {
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--pe-font);
   margin: 0;
   padding: 0;
   background-color: #F8F7F4;

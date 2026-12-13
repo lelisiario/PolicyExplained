@@ -7,19 +7,25 @@ export interface Language {
   name: string; // the language's name in that language
   englishName: string;
   dir?: 'ltr' | 'rtl';
+  short?: string; // label on the header button, when the code's first part isn't clear (like 简 and 繁 for Chinese)
 }
 
 export const LANGUAGES: Language[] = [
   { code: 'en', name: 'English', englishName: 'English' },
   { code: 'es', name: 'Español', englishName: 'Spanish' },
   { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Brazilian Portuguese' },
+  { code: 'zh-Hans', name: '简体中文', englishName: 'Chinese (Simplified)', short: '简' },
+  { code: 'zh-Hant', name: '繁體中文', englishName: 'Chinese (Traditional)', short: '繁' },
 ];
 
 export const DEFAULT_LANGUAGE = 'en';
 
 export function findLanguage(code: string | null | undefined): Language | undefined {
   if (!code) return undefined;
-  const lower = code.toLowerCase();
+  let lower = code.toLowerCase();
+  // Taiwan, Hong Kong and Macau write Traditional Chinese; mainland China and Singapore write Simplified.
+  if (/^zh-(hant|tw|hk|mo)\b/.test(lower)) lower = 'zh-hant';
+  if (/^zh-(hans|cn|sg)\b/.test(lower)) lower = 'zh-hans';
   return (
     LANGUAGES.find((l) => l.code.toLowerCase() === lower) ||
     // "pt", "pt-PT" or "pt-br" all find Brazilian Portuguese until other varieties are added.
