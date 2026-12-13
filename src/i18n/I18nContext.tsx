@@ -5,6 +5,7 @@ import { DEFAULT_LANGUAGE, findLanguage, LANGUAGES } from './languages';
 // Each language's words load only when someone picks it, so English readers
 // download nothing extra. Add new languages here.
 const loaders: Record<string, () => Promise<Messages>> = {
+  es: () => import('./es').then((mod) => mod.default),
   'pt-BR': () => import('./pt-BR').then((mod) => mod.default),
 };
 
