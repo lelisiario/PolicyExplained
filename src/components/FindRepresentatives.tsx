@@ -12,6 +12,9 @@ interface FindRepresentativesProps {
   hero?: boolean;
 }
 
+// A ZIP code alone can't name one House district, because many ZIP codes cross district lines.
+const ZIP_ONLY = /^\d{5}(-\d{4})?$/;
+
 const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps) => {
   const auth = useContext(AuthContext);
   const user = auth?.currentUser ?? null;
@@ -19,6 +22,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
   const [result, setResult] = useState<DistrictResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [zipHint, setZipHint] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [saveError, setSaveError] = useState('');
 
@@ -26,6 +30,13 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
     e.preventDefault();
     const query = address.trim();
     if (!query) return;
+    if (ZIP_ONLY.test(query)) {
+      setResult(null);
+      setError('');
+      setZipHint(true);
+      return;
+    }
+    setZipHint(false);
     setLoading(true);
     setError('');
     setResult(null);
@@ -84,13 +95,20 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
         color="text.secondary"
         sx={{ mt: 1, maxWidth: 640, mx: hero ? 'auto' : 0, textAlign: hero ? 'center' : 'left' }}
       >
-        We send your address to the U.S. Census Bureau only to find your district, and we don't keep it.
+        Enter your full street address, city and state. We send it to the U.S. Census Bureau only to find your
+        district, and we don't keep it.
       </Typography>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
           <CircularProgress aria-label="Looking up your district" />
         </Box>
+      )}
+      {zipHint && (
+        <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }}>
+          A ZIP code alone isn't enough, because many ZIP codes are split between more than one district. Please add
+          your street address, city and state, like 123 Main St, Vacaville, CA.
+        </Alert>
       )}
       {error && (
         <Alert severity="warning" sx={{ mt: 2 }}>
