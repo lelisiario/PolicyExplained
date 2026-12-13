@@ -1,0 +1,148 @@
+import { FormEvent, useContext, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
+import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mui/material';
+import { AuthContext } from '../context/AuthContext';
+import RepresentativeList from './RepresentativeList';
+import { DistrictResult, districtLabel, findRepresentatives, saveMyDistrict } from '../services/representatives';
+
+interface FindRepresentativesProps {
+  // Called after a signed-in user saves their district (the Dashboard uses this).
+  onSaved?: () => void;
+  // Centered and larger on the home page.
+  hero?: boolean;
+}
+
+const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps) => {
+  const auth = useContext(AuthContext);
+  const user = auth?.currentUser ?? null;
+  const [address, setAddress] = useState('');
+  const [result, setResult] = useState<DistrictResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [saveError, setSaveError] = useState('');
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const query = address.trim();
+    if (!query) return;
+    setLoading(true);
+    setError('');
+    setResult(null);
+    setSaveState('idle');
+    setSaveError('');
+    try {
+      setResult(await findRepresentatives(query));
+    } catch (err: any) {
+      setError(err.message || "That search didn't work. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!user || !result) return;
+    setSaveState('saving');
+    setSaveError('');
+    try {
+      await saveMyDistrict(user, result.state, result.district);
+      setSaveState('saved');
+      onSaved?.();
+    } catch (err: any) {
+      setSaveState('idle');
+      setSaveError(err.message || "That didn't save. Please try again.");
+    }
+  };
+
+  return (
+    <Box>
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          gap: 1,
+          maxWidth: 720,
+          mx: hero ? 'auto' : 0,
+        }}
+      >
+        <TextField
+          fullWidth
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="Your home address, like 123 Main St, Sacramento, CA"
+          inputProps={{ 'aria-label': 'Your home address', autoComplete: 'street-address', maxLength: 200 }}
+          sx={{ backgroundColor: '#fff' }}
+        />
+        <Button type="submit" variant="contained" size="large" disabled={loading} sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3 }}>
+          Find my representatives
+        </Button>
+      </Box>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ mt: 1, maxWidth: 640, mx: hero ? 'auto' : 0, textAlign: hero ? 'center' : 'left' }}
+      >
+        We send your address to the U.S. Census Bureau only to find your district, and we don't keep it.
+      </Typography>
+
+      {loading && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+          <CircularProgress aria-label="Looking up your district" />
+        </Box>
+      )}
+      {error && (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          {error}
+        </Alert>
+      )}
+
+      {result && (
+        <Box sx={{ mt: 3, textAlign: 'left' }} aria-live="polite">
+          <Typography variant="h6" component="h2" gutterBottom>
+            Your representatives for {districtLabel(result.state, result.district)}
+          </Typography>
+          {result.members.length === 0 ? (
+            <Alert severity="info">
+              We found your district but don't have its members loaded yet. Please check back soon.
+            </Alert>
+          ) : (
+            <RepresentativeList members={result.members} />
+          )}
+
+          <Box sx={{ mt: 2 }}>
+            {user ? (
+              saveState === 'saved' ? (
+                <Alert severity="success">
+                  Saved. Your representatives now show on your{' '}
+                  <RouterLink to="/dashboard">Dashboard</RouterLink>.
+                </Alert>
+              ) : (
+                <>
+                  <Button variant="outlined" onClick={handleSave} disabled={saveState === 'saving'}>
+                    Save to my Dashboard
+                  </Button>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    This saves your state and district, not your street address.
+                  </Typography>
+                </>
+              )
+            ) : (
+              <Typography variant="body2" color="text.secondary">
+                <RouterLink to="/login">Sign in</RouterLink> to save your representatives to your Dashboard.
+              </Typography>
+            )}
+            {saveError && (
+              <Alert severity="error" sx={{ mt: 1 }}>
+                {saveError}
+              </Alert>
+            )}
+          </Box>
+        </Box>
+      )}
+    </Box>
+  );
+};
+
+export default FindRepresentatives;
