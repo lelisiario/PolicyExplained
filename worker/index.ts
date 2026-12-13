@@ -1043,19 +1043,36 @@ function neuronsKey() {
   return `neurons_${new Date().toISOString().slice(0, 10)}`;
 }
 
+// Usage this Worker couldn't save (for example when the database has hit its
+// daily write limit), so the budget still holds while that lasts.
+const unsavedNeurons: Record<string, number> = {};
+
 async function neuronsToday(env: Env): Promise<number> {
-  return Number(await getState(env, neuronsKey())) || 0;
+  const key = neuronsKey();
+  let saved = 0;
+  try {
+    saved = Number(await getState(env, key)) || 0;
+  } catch (err) {
+    console.error('Could not read translation usage:', err);
+  }
+  return saved + (unsavedNeurons[key] || 0);
 }
 
 async function addNeurons(env: Env, n: number) {
   const amount = Math.ceil(n);
   if (amount <= 0) return;
-  await env.DB.prepare(
-    `INSERT INTO sync_state (key, value) VALUES (?, ?)
-     ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT)`
-  )
-    .bind(neuronsKey(), String(amount), amount)
-    .run();
+  const key = neuronsKey();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO sync_state (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT)`
+    )
+      .bind(key, String(amount), amount)
+      .run();
+  } catch (err) {
+    console.error('Could not save translation usage:', err);
+    unsavedNeurons[key] = (unsavedNeurons[key] || 0) + amount;
+  }
 }
 
 type TranslatableField = 'title' | 'latest_action' | 'summary';
@@ -1145,9 +1162,15 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
   const summaryTooLong = source.summary.length > MAX_SUMMARY_CHARS;
 
   await ensureSchema(env);
-  const row = await env.DB.prepare('SELECT * FROM bill_translations WHERE bill_id = ? AND lang = ?')
-    .bind(id, lang)
-    .first<any>();
+  let row: any = null;
+  try {
+    row = await env.DB.prepare('SELECT * FROM bill_translations WHERE bill_id = ? AND lang = ?')
+      .bind(id, lang)
+      .first<any>();
+  } catch (err) {
+    // The table may not exist yet if the database refused to create it today.
+    console.error('Could not read saved translation:', err);
+  }
 
   // Saved translations that still match today's English.
   const current: Partial<Record<TranslatableField, string>> = {};
@@ -1181,7 +1204,11 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
       return answer('limit');
     }
     console.error('Translation failed:', err);
-    return answer('error');
+    return json(
+      { status: 'error', lang, ...current, summary_too_long: summaryTooLong, reason: String(err).slice(0, 200) },
+      200,
+      noStore
+    );
   }
 
   Object.assign(current, translated);
@@ -1191,18 +1218,23 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
     const [sourceTitle, title] = keep('title', 'source_title');
     const [sourceAction, action] = keep('latest_action', 'source_action');
     const [sourceSummary, summary] = keep('summary', 'source_summary');
-    await env.DB.prepare(
-      `INSERT INTO bill_translations
-         (bill_id, lang, source_title, title, source_action, latest_action, source_summary, summary, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(bill_id, lang) DO UPDATE SET
-         source_title = excluded.source_title, title = excluded.title,
-         source_action = excluded.source_action, latest_action = excluded.latest_action,
-         source_summary = excluded.source_summary, summary = excluded.summary,
-         updated_at = excluded.updated_at`
-    )
-      .bind(id, lang, sourceTitle, title, sourceAction, action, sourceSummary, summary, new Date().toISOString())
-      .run();
+    try {
+      await env.DB.prepare(
+        `INSERT INTO bill_translations
+           (bill_id, lang, source_title, title, source_action, latest_action, source_summary, summary, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(bill_id, lang) DO UPDATE SET
+           source_title = excluded.source_title, title = excluded.title,
+           source_action = excluded.source_action, latest_action = excluded.latest_action,
+           source_summary = excluded.source_summary, summary = excluded.summary,
+           updated_at = excluded.updated_at`
+      )
+        .bind(id, lang, sourceTitle, title, sourceAction, action, sourceSummary, summary, new Date().toISOString())
+        .run();
+    } catch (err) {
+      // Still show the translation; it just isn't saved for the next reader.
+      console.error('Could not save translation:', err);
+    }
   }
   const complete = Object.keys(needed).every((key) => translated[key as TranslatableField]);
   return answer(complete ? 'ok' : 'error');
@@ -1224,12 +1256,18 @@ async function getSavedTranslations(request: Request, env: Env): Promise<Respons
   if (ids.length === 0) return json({ translations: {} });
 
   await ensureSchema(env);
-  const { results } = await env.DB.prepare(
-    `SELECT bill_id, source_title, title, source_action, latest_action FROM bill_translations
-     WHERE lang = ? AND bill_id IN (${ids.map(() => '?').join(',')})`
-  )
-    .bind(lang, ...ids)
-    .all<any>();
+  let results: any[] = [];
+  try {
+    const found = await env.DB.prepare(
+      `SELECT bill_id, source_title, title, source_action, latest_action FROM bill_translations
+       WHERE lang = ? AND bill_id IN (${ids.map(() => '?').join(',')})`
+    )
+      .bind(lang, ...ids)
+      .all<any>();
+    results = found.results || [];
+  } catch (err) {
+    console.error('Could not read saved translations:', err);
+  }
   const translations: Record<string, unknown> = {};
   for (const r of results || []) {
     translations[r.bill_id] = {
