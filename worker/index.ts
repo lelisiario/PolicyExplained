@@ -1052,7 +1052,8 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Use these Tagalog terms: bill = panukalang batas; Act = Batas; committee = komite; subcommittee = subkomite; ' +
     'House (of Representatives) = Kapulungan ng mga Kinatawan; Senate = Senado; Congress = Kongreso; ' +
     'Speaker of the House = Speaker ng Kapulungan; sponsor = may-akda; cosponsor = kapwa may-akda; ' +
-    'resolution = resolusyon; amendment = susog. Write natural Tagalog sentences; keep agency and program names in English.',
+    'resolution = resolusyon; amendment = susog. Translate an Act\'s name into Tagalog, usually starting with "Batas", ' +
+    'for example "Batas sa Malinis na Hangin (Clean Air Act)". Inside sentences, common English technical terms may stay in English, as Filipinos write them.',
   es:
     'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
     'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +
@@ -1132,6 +1133,15 @@ function parseModelJson(text: string): Record<string, unknown> | null {
   }
 }
 
+// True when the model gave back the English title instead of translating it,
+// alone or as "English (English)". Such titles are shown in plain English and
+// translated again the next time someone opens the bill.
+function titleLeftInEnglish(translated: string, english: string): boolean {
+  const t = translated.trim();
+  const e = english.trim();
+  return t === e || t === `${e} (${e})`;
+}
+
 async function translateFields(
   env: Env,
   lang: string,
@@ -1177,6 +1187,7 @@ async function translateFields(
     const value = parsed?.[key];
     if (typeof value === 'string' && value.trim()) out[key] = value.trim();
   }
+  if (out.title && fields.title && titleLeftInEnglish(out.title, fields.title)) out.title = fields.title;
   return { out, neurons };
 }
 
@@ -1216,7 +1227,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
 
   // Saved translations that still match today's English.
   const current: Partial<Record<TranslatableField, string>> = {};
-  if (row?.title && row.source_title === source.title) current.title = row.title;
+  if (row?.title && row.source_title === source.title && !titleLeftInEnglish(row.title, source.title)) current.title = row.title;
   if (row?.latest_action && row.source_action === source.latest_action) current.latest_action = row.latest_action;
   if (row?.summary && row.source_summary === source.summary) current.summary = row.summary;
 
