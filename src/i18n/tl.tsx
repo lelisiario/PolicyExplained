@@ -32,6 +32,7 @@ const tl: Messages = {
     openMenu: 'Buksan ang menu',
     homeLabel: 'Home page ng PolicyExplained',
     searchPlaceholder: 'Maghanap ng panukalang batas...',
+    searchShort: 'Maghanap', // shorter hint for phones
     searchLabel: 'Maghanap ng panukalang batas',
   },
 

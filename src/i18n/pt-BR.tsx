@@ -30,6 +30,7 @@ const ptBR: Messages = {
     openMenu: 'Abrir menu',
     homeLabel: 'Página inicial do PolicyExplained',
     searchPlaceholder: 'Buscar projetos de lei...',
+    searchShort: 'Buscar', // shorter hint for phones
     searchLabel: 'Buscar projetos de lei',
   },
 

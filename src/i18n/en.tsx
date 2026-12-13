@@ -35,6 +35,7 @@ export const en = {
     openMenu: 'Open menu',
     homeLabel: 'PolicyExplained home',
     searchPlaceholder: 'Search bills...',
+    searchShort: 'Search bills', // shorter hint for phones
     searchLabel: 'Search bills',
   },
 

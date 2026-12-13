@@ -31,6 +31,7 @@ const zhHant: Messages = {
     openMenu: '開啟選單',
     homeLabel: 'PolicyExplained 首頁',
     searchPlaceholder: '搜尋法案……',
+    searchShort: '搜尋法案', // shorter hint for phones
     searchLabel: '搜尋法案',
   },
 

@@ -30,6 +30,7 @@ const vi: Messages = {
     openMenu: 'Mở menu',
     homeLabel: 'Trang chủ PolicyExplained',
     searchPlaceholder: 'Tìm dự luật...',
+    searchShort: 'Tìm dự luật', // shorter hint for phones
     searchLabel: 'Tìm dự luật',
   },
 

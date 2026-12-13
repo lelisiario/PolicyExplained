@@ -1,6 +1,6 @@
 import { FormEvent, useContext, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
-import { AppBar, Box, Button, IconButton, TextField, Toolbar, Typography } from '@mui/material';
+import { AppBar, Box, Button, IconButton, TextField, Toolbar, Typography, useMediaQuery, useTheme } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import SearchIcon from '@mui/icons-material/Search';
@@ -29,6 +29,8 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { m } = useI18n();
+  const theme = useTheme();
+  const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -47,7 +49,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
 
   return (
     <AppBar position="fixed" elevation={0} sx={{ backgroundColor: colors.navy, borderBottom: '1px solid rgba(232, 184, 77, 0.25)' }}>
-      <Toolbar sx={{ gap: { xs: 1, sm: 1.5 }, height: 64 }}>
+      <Toolbar sx={{ gap: { xs: 1.25, sm: 2 }, height: 64, px: { xs: 1.5, sm: 3 } }}>
         {/* The menu button opens the side menu on every screen size. */}
         <IconButton
           edge="start"
@@ -62,7 +64,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
           component={RouterLink}
           to="/"
           aria-label={m.header.homeLabel}
-          sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#FFFFFF', textDecoration: 'none' }}
+          sx={{ display: 'flex', alignItems: 'center', gap: 1.25, ml: 0.5, color: '#FFFFFF', textDecoration: 'none' }}
         >
           <AccountBalanceIcon sx={{ color: colors.goldLight }} />
           <Typography
@@ -75,16 +77,20 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
 
         <Box sx={{ flexGrow: 1 }} />
 
-        <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box
+          component="form"
+          onSubmit={handleSearch}
+          sx={{ display: 'flex', alignItems: 'center', minWidth: 0, flex: { xs: '0 1 150px', sm: '0 0 auto' } }}
+        >
           <TextField
             variant="outlined"
             size="small"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder={m.header.searchPlaceholder}
+            placeholder={isPhone ? m.header.searchShort : m.header.searchPlaceholder}
             inputProps={{ 'aria-label': m.header.searchLabel }}
             sx={{
-              width: { xs: 130, sm: 220 },
+              width: { xs: '100%', sm: 220 },
               '& .MuiOutlinedInput-root': { borderRadius: 999, backgroundColor: '#FFFFFF' },
             }}
           />

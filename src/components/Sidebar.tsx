@@ -5,9 +5,11 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
+import Divider from '@mui/material/Divider';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { colors } from '../theme';
 import { useI18n } from '../i18n/I18nContext';
+import LanguagePicker from './LanguagePicker';
 
 // 1. FIX: Define the required types for the component's props
 interface SidebarProps {
@@ -99,6 +101,10 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
         <ListItem component={Link} to="/interactive-map">
           <ListItemText primary={m.nav.interactiveMap} />
         </ListItem>
+
+        {/* A second place to change the language, handy on phones */}
+        <Divider sx={{ my: 1, mx: 2, borderColor: 'rgba(232, 184, 77, 0.25)' }} />
+        <LanguagePicker variant="menuRow" />
       </List>
     </Drawer>
   );
