@@ -14,6 +14,7 @@ const loaders: Record<string, () => Promise<Messages>> = {
 };
 
 const STORAGE_KEY = 'pe-language';
+const RELOAD_KEY = 'pe-language-reloaded';
 
 interface I18nValue {
   lang: string; // the language the reader chose
@@ -52,8 +53,26 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setMessages(en);
     } else {
       load()
-        .then((messages) => { if (!cancelled) setMessages(messages); })
-        .catch(() => { if (!cancelled) setMessages(en); });
+        .then((messages) => {
+          if (!cancelled) setMessages(messages);
+          try { window.sessionStorage.removeItem(RELOAD_KEY); } catch { /* ignore */ }
+        })
+        .catch(() => {
+          if (cancelled) return;
+          // A page left open across a new release still asks for the old
+          // language file, which no longer exists. Reload once to get the
+          // new files; if that still fails, show English.
+          try {
+            if (!window.sessionStorage.getItem(RELOAD_KEY)) {
+              window.sessionStorage.setItem(RELOAD_KEY, '1');
+              window.location.reload();
+              return;
+            }
+          } catch {
+            // Storage blocked: don't risk a reload loop.
+          }
+          setMessages(en);
+        });
     }
     const language = findLanguage(lang);
     document.documentElement.lang = lang;
