@@ -326,7 +326,9 @@ async function fillSearchText(env: Env, limit = 1000): Promise<number> {
 
 // ---------- Syncing bills from Congress.gov ----------
 
-async function saveBills(env: Env, rawBills: any[]): Promise<number> {
+// Saves bills and returns how many were sent. Pass onWrites to learn how many
+// database rows that cost (each bill also updates the table's indexes).
+async function saveBills(env: Env, rawBills: any[], onWrites?: (rows: number) => void): Promise<number> {
   const today = new Date().toISOString().split('T')[0];
   const stmt = env.DB.prepare(
     `INSERT INTO bills (id, bill_number, congress, title, summary, chamber, status, introduced_date, update_date,
@@ -342,7 +344,12 @@ async function saveBills(env: Env, rawBills: any[]): Promise<number> {
        update_date = excluded.update_date,
        bill_type = excluded.bill_type,
        latest_action = excluded.latest_action,
-       latest_action_date = excluded.latest_action_date`
+       latest_action_date = excluded.latest_action_date
+     -- Skip bills that haven't changed, so the hourly refresh doesn't spend the
+     -- free plan's daily write limit rewriting identical rows.
+     WHERE bills.update_date IS NOT excluded.update_date
+        OR bills.latest_action IS NOT excluded.latest_action
+        OR bills.title IS NOT excluded.title`
   );
 
   const statements = rawBills
@@ -368,7 +375,10 @@ async function saveBills(env: Env, rawBills: any[]): Promise<number> {
       );
     });
 
-  if (statements.length > 0) await env.DB.batch(statements);
+  if (statements.length > 0) {
+    const results = await env.DB.batch(statements);
+    onWrites?.(rowsWritten(results));
+  }
   return statements.length;
 }
 
@@ -385,9 +395,12 @@ async function syncLatest(env: Env): Promise<number> {
 
 // How many Congresses the site keeps: the current one and the two before it.
 const CONGRESSES_TO_KEEP = 3;
-// Pages of 250 bills loaded per hourly run. 4 pages is 1,000 bills an hour,
-// far under Congress.gov's limit of 5,000 requests an hour.
-const BACKFILL_PAGES_PER_RUN = 4;
+// Pages of 250 bills loaded per hourly run. Each new bill costs about 8 rows
+// written (the bill plus its indexes), and the free plan allows 100,000 rows
+// written a day for the whole site, so loading older bills is also held to a
+// daily share (DAILY_BACKFILL_WRITES). That leaves room all day for people
+// tracking bills, saving a district and the hourly refresh of new bills.
+const BACKFILL_PAGES_PER_RUN = 1;
 
 function keptCongresses(): number[] {
   const current = currentCongress();
@@ -401,6 +414,7 @@ async function syncBackfill(env: Env): Promise<number> {
   await ensureSchema(env);
   let saved = 0;
   let pagesLeft = BACKFILL_PAGES_PER_RUN;
+  if ((await writesToday(env)) >= DAILY_BACKFILL_WRITES) return 0;
 
   for (const congress of keptCongresses()) {
     const key = `backfill_offset_${congress}`;
@@ -415,7 +429,9 @@ async function syncBackfill(env: Env): Promise<number> {
         sort: 'updateDate desc',
       });
       const bills: any[] = data.bills ?? [];
-      saved += await saveBills(env, bills);
+      let written = 0;
+      saved += await saveBills(env, bills, (rows) => (written = rows));
+      await addWrites(env, written);
       pagesLeft -= 1;
 
       const next = bills.length < 250 ? 'done' : String(offset + bills.length);
@@ -482,9 +498,10 @@ async function syncPolicyAreas(env: Env): Promise<number> {
 // D1's free plan allows 100,000 rows written a day. The background jobs that
 // fill in sponsors and committees stop for the day once they've written this
 // many, leaving room for new bills, policy areas and people's tracked items.
-// The free plan allows 100,000 rows written a day across the whole account,
-// and the regular bill updates need most of that, so sponsors and committees
-// get a smaller share and wait until the older Congresses have loaded.
+// The free plan allows 100,000 rows written a day across the whole account.
+// Background loading (older Congresses first, then sponsors and committees,
+// which wait until the older Congresses have loaded) shares this daily budget,
+// leaving the rest for the hourly refresh, policy areas and people's saves.
 const DAILY_BACKFILL_WRITES = 30000;
 
 async function olderCongressesLoaded(env: Env): Promise<boolean> {
