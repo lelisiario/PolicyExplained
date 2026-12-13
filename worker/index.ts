@@ -70,6 +70,7 @@ async function ensureSchema(env: Env) {
     ['bills', 'bill_type TEXT'],
     ['bills', 'latest_action TEXT'],
     ['bills', 'latest_action_date TEXT'],
+    ['bills', 'search_text TEXT'],
     ['legislators', 'district INTEGER'],
     ['legislators', 'is_current INTEGER DEFAULT 0'],
     ['legislators', 'update_date TEXT'],
@@ -156,16 +157,121 @@ async function congressGet(env: Env, path: string, params: Record<string, string
   return res.json() as Promise<any>;
 }
 
+// ---------- Search ----------
+
+// Lowercases text and turns punctuation into spaces, padded with a space at
+// each end, so a search can match whole words with LIKE '% word%'.
+function searchText(text: string): string {
+  const words = (text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return words ? ` ${words} ` : ' ';
+}
+
+// Common abbreviations in bill searches, and the full names bill titles use.
+// A search for one of these matches the abbreviation as its own word, or the
+// full name.
+const ABBREVIATIONS: Record<string, string[]> = {
+  aca: ['affordable care act'],
+  ai: ['artificial intelligence'],
+  atf: ['bureau of alcohol tobacco firearms', 'alcohol tobacco firearms and explosives'],
+  cbp: ['customs and border protection'],
+  cdc: ['centers for disease control'],
+  cfpb: ['consumer financial protection bureau', 'bureau of consumer financial protection'],
+  chip: ["children s health insurance program", 'childrens health insurance program'],
+  cia: ['central intelligence agency'],
+  cms: ['centers for medicare and medicaid services', 'centers for medicare medicaid services'],
+  dea: ['drug enforcement administration'],
+  dhs: ['department of homeland security', 'homeland security'],
+  doc: ['department of commerce'],
+  dod: ['department of defense'],
+  doe: ['department of energy'],
+  doi: ['department of the interior'],
+  doj: ['department of justice'],
+  dol: ['department of labor'],
+  dot: ['department of transportation'],
+  epa: ['environmental protection agency'],
+  faa: ['federal aviation administration'],
+  fbi: ['federal bureau of investigation'],
+  fcc: ['federal communications commission'],
+  fda: ['food and drug administration'],
+  fema: ['federal emergency management agency'],
+  ferc: ['federal energy regulatory commission'],
+  ftc: ['federal trade commission'],
+  gao: ['government accountability office'],
+  hhs: ['department of health and human services', 'health and human services'],
+  hud: ['department of housing and urban development', 'housing and urban development'],
+  ice: ['immigration and customs enforcement'],
+  irs: ['internal revenue service'],
+  nasa: ['national aeronautics and space administration'],
+  ndaa: ['national defense authorization act'],
+  nih: ['national institutes of health'],
+  noaa: ['national oceanic and atmospheric administration'],
+  nps: ['national park service'],
+  nsa: ['national security agency'],
+  nsf: ['national science foundation'],
+  omb: ['office of management and budget'],
+  opm: ['office of personnel management'],
+  osha: ['occupational safety and health administration'],
+  sba: ['small business administration'],
+  sec: ['securities and exchange commission'],
+  snap: ['supplemental nutrition assistance program'],
+  ssa: ['social security administration'],
+  tanf: ['temporary assistance for needy families'],
+  tsa: ['transportation security administration'],
+  usda: ['department of agriculture'],
+  usps: ['postal service'],
+  va: ['veterans affairs'],
+  wic: ['women infants and children'],
+};
+
+// Builds the SQL for a title search. Every word typed must appear in the
+// title as the start of a word, so "EPA" no longer matches "Department", while
+// "health" still matches "healthcare". Abbreviations also match their full name.
+function buildTitleSearch(query: string): { sql: string; params: string[] } {
+  // D1 caps a LIKE pattern at 50 bytes, so very long words are shortened.
+  const words = searchText(query)
+    .trim()
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 8)
+    .map((w) => w.slice(0, 40));
+  const parts: string[] = [];
+  const params: string[] = [];
+  for (const word of words) {
+    const fullNames = ABBREVIATIONS[word];
+    if (fullNames) {
+      const options = [`search_text LIKE ?`, ...fullNames.map(() => `search_text LIKE ?`)];
+      parts.push(`(${options.join(' OR ')})`);
+      params.push(`% ${word} %`, ...fullNames.map((n) => `%${searchText(n).trimEnd()}%`));
+    } else {
+      parts.push(`search_text LIKE ?`);
+      params.push(`% ${word}%`);
+    }
+  }
+  return { sql: parts.length ? parts.join(' AND ') : '1=0', params };
+}
+
+// Fills in search_text for bills saved before it existed, a batch at a time.
+async function fillSearchText(env: Env, limit = 1000): Promise<number> {
+  const { results } = await env.DB.prepare('SELECT id, title FROM bills WHERE search_text IS NULL LIMIT ?')
+    .bind(limit)
+    .all<{ id: string; title: string }>();
+  if (!results.length) return 0;
+  const stmt = env.DB.prepare('UPDATE bills SET search_text = ? WHERE id = ?');
+  await env.DB.batch(results.map((r) => stmt.bind(searchText(r.title), r.id)));
+  return results.length;
+}
+
 // ---------- Syncing bills from Congress.gov ----------
 
 async function saveBills(env: Env, rawBills: any[]): Promise<number> {
   const today = new Date().toISOString().split('T')[0];
   const stmt = env.DB.prepare(
     `INSERT INTO bills (id, bill_number, congress, title, summary, chamber, status, introduced_date, update_date,
-                        bill_type, latest_action, latest_action_date)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        bill_type, latest_action, latest_action_date, search_text)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title,
+       search_text = excluded.search_text,
        summary = excluded.summary,
        status = excluded.status,
        update_date = excluded.update_date,
@@ -192,7 +298,8 @@ async function saveBills(env: Env, rawBills: any[]): Promise<number> {
         b.updateDate || today,
         type,
         action,
-        b.latestAction?.actionDate || null
+        b.latestAction?.actionDate || null,
+        searchText(b.title || '')
       );
     });
 
@@ -204,36 +311,77 @@ async function saveBills(env: Env, rawBills: any[]): Promise<number> {
 async function syncLatest(env: Env): Promise<number> {
   await ensureSchema(env);
   const data = await congressGet(env, '/bill', { limit: '250', sort: 'updateDate desc' });
-  return saveBills(env, data.bills ?? []);
+  // Skip bills from Congresses the site doesn't keep. Congress.gov sometimes
+  // touches the record of an old bill, which would otherwise pull it in.
+  const oldest = Math.min(...keptCongresses());
+  const bills = (data.bills ?? []).filter((b: any) => Number(b?.congress) >= oldest);
+  return saveBills(env, bills);
 }
 
-// Works back through the current Congress 250 bills at a time, so search
-// covers more than the newest bills. Picks up where it left off each run.
+// How many Congresses the site keeps: the current one and the two before it.
+const CONGRESSES_TO_KEEP = 3;
+// Pages of 250 bills loaded per hourly run. 4 pages is 1,000 bills an hour,
+// far under Congress.gov's limit of 5,000 requests an hour.
+const BACKFILL_PAGES_PER_RUN = 4;
+
+function keptCongresses(): number[] {
+  const current = currentCongress();
+  return Array.from({ length: CONGRESSES_TO_KEEP }, (_, i) => current - i);
+}
+
+// Works back through the kept Congresses, newest first, 250 bills at a time,
+// so search and filters cover more than the newest bills. Each run picks up
+// where the last one stopped, and stops once every kept Congress is loaded.
 async function syncBackfill(env: Env): Promise<number> {
   await ensureSchema(env);
-  const congress = currentCongress();
-  const key = `backfill_offset_${congress}`;
-  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
-  if (row?.value === 'done') return 0;
-  const offset = Number(row?.value || 0);
+  let saved = 0;
+  let pagesLeft = BACKFILL_PAGES_PER_RUN;
 
-  const data = await congressGet(env, `/bill/${congress}`, {
-    limit: '250',
-    offset: String(offset),
-    sort: 'updateDate desc',
-  });
-  const bills: any[] = data.bills ?? [];
-  const saved = await saveBills(env, bills);
-  const next = bills.length < 250 ? 'done' : String(offset + bills.length);
-  await env.DB.prepare(
-    'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
-  )
-    .bind(key, next)
-    .run();
+  for (const congress of keptCongresses()) {
+    const key = `backfill_offset_${congress}`;
+    while (pagesLeft > 0) {
+      const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
+      if (row?.value === 'done') break;
+      const offset = Number(row?.value || 0);
+
+      const data = await congressGet(env, `/bill/${congress}`, {
+        limit: '250',
+        offset: String(offset),
+        sort: 'updateDate desc',
+      });
+      const bills: any[] = data.bills ?? [];
+      saved += await saveBills(env, bills);
+      pagesLeft -= 1;
+
+      const next = bills.length < 250 ? 'done' : String(offset + bills.length);
+      await env.DB.prepare(
+        'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      )
+        .bind(key, next)
+        .run();
+      if (next === 'done') break;
+    }
+    if (pagesLeft === 0) break;
+  }
   return saved;
 }
 
+// Removes bills from Congresses older than the ones the site keeps, unless
+// someone is tracking that bill.
+async function pruneOldCongresses(env: Env) {
+  const oldest = Math.min(...keptCongresses());
+  await env.DB.prepare(
+    `DELETE FROM bills WHERE congress < ?
+       AND id NOT IN (SELECT item_id FROM tracked_items WHERE item_type = 'bill')`
+  )
+    .bind(oldest)
+    .run();
+}
+
 async function syncAll(env: Env) {
+  await ensureSchema(env);
+  await pruneOldCongresses(env);
+  await fillSearchText(env, 5000);
   const latest = await syncLatest(env);
   const older = await syncBackfill(env);
   return { latest, older };
@@ -261,11 +409,12 @@ async function getBills(request: Request, env: Env): Promise<Response> {
   let where = ' WHERE 1=1';
   const params: (string | number)[] = [];
   if (search) {
-    // Match words in the title or latest action, or a bill number typed any
-    // way ("H.R. 1234", "hr1234", "HR 1234").
+    // Match whole words in the title, or a bill number typed any way
+    // ("H.R. 1234", "hr1234", "HR 1234").
     const compact = search.replace(/[\s.]/g, '').toLowerCase();
-    where += ` AND (title LIKE ? OR latest_action LIKE ? OR LOWER(REPLACE(REPLACE(bill_number, ' ', ''), '.', '')) = ?)`;
-    params.push(`%${search}%`, `%${search}%`, compact);
+    const title = buildTitleSearch(search);
+    where += ` AND ((${title.sql}) OR LOWER(REPLACE(REPLACE(bill_number, ' ', ''), '.', '')) = ?)`;
+    params.push(...title.params, compact);
   }
   if (chamber) {
     where += ' AND chamber = ?';
@@ -281,6 +430,7 @@ async function getBills(request: Request, env: Env): Promise<Response> {
   }
 
   await ensureSchema(env);
+  if (search) await fillSearchText(env);
   const countRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM bills${where}`)
     .bind(...params)
     .first<{ total: number }>();
@@ -301,11 +451,18 @@ async function getBills(request: Request, env: Env): Promise<Response> {
 
 async function getFilters(env: Env): Promise<Response> {
   await ensureSchema(env);
-  const { results } = await env.DB.prepare('SELECT DISTINCT congress FROM bills ORDER BY congress DESC').all<{
-    congress: number;
-  }>();
+  // List the current Congress, plus each older kept Congress once all of its
+  // bills have loaded, so the menu never offers a half-empty Congress.
+  const [current, ...older] = keptCongresses();
+  const congresses = [current];
+  for (const congress of older) {
+    const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?')
+      .bind(`backfill_offset_${congress}`)
+      .first<{ value: string }>();
+    if (row?.value === 'done') congresses.push(congress);
+  }
   return json(
-    { congresses: results.map((r) => r.congress), statuses: STATUSES, chambers: ['House', 'Senate'] },
+    { congresses, statuses: STATUSES, chambers: ['House', 'Senate'] },
     200,
     { 'Cache-Control': 'public, max-age=300' }
   );
