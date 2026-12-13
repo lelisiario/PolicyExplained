@@ -998,6 +998,16 @@ async function findRepresentatives(request: Request, env: Env): Promise<Response
   if (address.length < 5 || address.length > 200) {
     return json({ error: 'Please enter a full street address, city, and state.' }, 400, noStore);
   }
+  if (/^\d{5}(-\d{4})?$/.test(address)) {
+    return json(
+      {
+        error:
+          'A ZIP code alone isn\'t enough, because many ZIP codes cross district lines. Please enter your street address, city and state.',
+      },
+      400,
+      noStore
+    );
+  }
   await ensureSchema(env);
   // The address goes to the Census Bureau and nowhere else. It is never logged or saved.
   let found: District | null;
@@ -1008,7 +1018,7 @@ async function findRepresentatives(request: Request, env: Env): Promise<Response
   }
   if (!found) {
     return json(
-      { error: "We couldn't find that address. Try the full street address with city and state, or a ZIP code." },
+      { error: "We couldn't find that address. Try the full street address with city and state." },
       404,
       noStore
     );
