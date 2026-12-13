@@ -876,12 +876,19 @@ async function getFilters(request: Request, env: Env, ctx: ExecutionContext): Pr
   const { results: sponsors } = await env.DB.prepare(
     `SELECT id, name, state, party, chamber FROM legislators WHERE is_current = 1 ORDER BY name`
   ).all();
-  // Only committees that have bills loaded so far.
-  const { results: committees } = await env.DB.prepare(
-    `SELECT code, name, chamber FROM committees c
-     WHERE EXISTS (SELECT 1 FROM bill_committees bc WHERE bc.committee_code = c.code)
-     ORDER BY chamber, name`
-  ).all();
+  // Only committees that have bills loaded so far. The committee tables may
+  // not exist yet (they're created on the first successful setup), so an
+  // error here just means no committees to show.
+  let committees: unknown[] = [];
+  try {
+    ({ results: committees } = await env.DB.prepare(
+      `SELECT code, name, chamber FROM committees c
+       WHERE EXISTS (SELECT 1 FROM bill_committees bc WHERE bc.committee_code = c.code)
+       ORDER BY chamber, name`
+    ).all());
+  } catch (err) {
+    console.error('Committee list unavailable:', err);
+  }
   const response = json(
     {
       congresses,
