@@ -90,9 +90,10 @@ const FAQ = [
     q: 'Who represents me in Congress?',
     a: (
       <>
-        Every state has two senators and at least one representative. Browse by state on our{' '}
-        <Link component={RouterLink} to="/elected-officials">Elected Officials</Link> page, or look up your district by ZIP code on the{' '}
-        <Link href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer">House’s Find Your Representative page</Link>.
+        Every state has two senators and at least one representative. Enter your street address in Find your
+        representatives on our <Link component={RouterLink} to="/">home page</Link> or{' '}
+        <Link component={RouterLink} to="/elected-officials">Elected Officials</Link> page to see your representative
+        and both senators.
       </>
     ),
   },
