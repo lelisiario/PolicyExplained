@@ -3,6 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Box, Card, CardActionArea, CardContent, Typography } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { colors } from '../theme';
+import { useI18n } from '../i18n/I18nContext';
 
 interface FeatureCardProps {
   to: string;
@@ -13,7 +14,9 @@ interface FeatureCardProps {
 }
 
 // A rounded card with a navy icon tile, a short description and a gold "go" link.
-const FeatureCard = ({ to, title, text, icon, linkText = 'Go' }: FeatureCardProps) => (
+const FeatureCard = ({ to, title, text, icon, linkText }: FeatureCardProps) => {
+  const { m } = useI18n();
+  return (
   <Card
     variant="outlined"
     sx={{
@@ -51,12 +54,13 @@ const FeatureCard = ({ to, title, text, icon, linkText = 'Go' }: FeatureCardProp
           component="span"
           sx={{ mt: 2, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: colors.goldDark, fontWeight: 600, fontSize: '0.9rem' }}
         >
-          {linkText}
+          {linkText ?? m.common.go}
           <ArrowForwardIcon sx={{ fontSize: 18 }} />
         </Box>
       </CardContent>
     </CardActionArea>
   </Card>
-);
+  );
+};
 
 export default FeatureCard;

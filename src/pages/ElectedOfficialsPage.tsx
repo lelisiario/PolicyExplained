@@ -7,36 +7,45 @@ import HowToVoteOutlinedIcon from '@mui/icons-material/HowToVoteOutlined';
 import FeatureCard from '../components/FeatureCard';
 import { colors } from '../theme';
 import FindRepresentatives from '../components/FindRepresentatives';
+import { useI18n } from '../i18n/I18nContext';
 
 const SECTIONS = [
-  { to: '/house-of-representatives', title: 'House of Representatives', text: '435 voting members, one for each district.', icon: <GroupsOutlinedIcon /> },
-  { to: '/senators', title: 'Senators', text: 'Two senators for each state.', icon: <AccountBalanceIcon /> },
-  { to: '/president', title: 'Office of the President', text: 'Leads the executive branch and signs or vetoes bills.', icon: <FlagOutlinedIcon /> },
-  { to: '/vice-president', title: 'Office of the Vice President', text: 'Breaks ties in the Senate.', icon: <HowToVoteOutlinedIcon /> },
-  { to: '/scotus', title: 'Supreme Court', text: 'Nine justices who decide if laws follow the Constitution.', icon: <GavelIcon /> },
+  { to: '/house-of-representatives', key: 'house' as const, icon: <GroupsOutlinedIcon /> },
+  { to: '/senators', key: 'senate' as const, icon: <AccountBalanceIcon /> },
+  { to: '/president', key: 'president' as const, icon: <FlagOutlinedIcon /> },
+  { to: '/vice-president', key: 'vicePresident' as const, icon: <HowToVoteOutlinedIcon /> },
+  { to: '/scotus', key: 'scotus' as const, icon: <GavelIcon /> },
 ];
 
 function ElectedOfficials() {
+  const { m } = useI18n();
   return (
     <Box sx={{ maxWidth: 1000, mx: 'auto', p: { xs: 2, md: 3 } }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        Elected Officials
+        {m.officials.title}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Find who represents you in Washington, what they're working on, and how each office works.
+        {m.officials.intro}
       </Typography>
       <Box
         component="section"
         sx={{ mb: 4, p: { xs: 2.5, md: 4 }, borderRadius: 4, backgroundColor: colors.cream, border: `1px solid ${colors.creamBorder}` }}
       >
         <Typography variant="h5" component="h2" sx={{ color: colors.navy, mb: 2 }}>
-          Find your Representatives
+          {m.officials.findTitle}
         </Typography>
         <FindRepresentatives />
       </Box>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' } }}>
         {SECTIONS.map((s) => (
-          <FeatureCard key={s.to} to={s.to} title={s.title} text={s.text} icon={s.icon} linkText="Learn more" />
+          <FeatureCard
+            key={s.to}
+            to={s.to}
+            title={m.officials.sections[s.key].title}
+            text={m.officials.sections[s.key].text}
+            icon={s.icon}
+            linkText={m.officials.learnMore}
+          />
         ))}
       </Box>
     </Box>

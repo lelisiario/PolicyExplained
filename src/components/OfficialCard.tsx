@@ -3,12 +3,14 @@ import { Avatar, Card, CardActionArea, CardContent, Stack, Typography } from '@m
 import { Official } from '../types/Official';
 import { partyLetter, seatLabel } from '../services/members';
 import { colors } from '../theme';
+import { useI18n } from '../i18n/I18nContext';
 
 interface OfficialCardProps {
   official: Official;
 }
 
 const OfficialCard = ({ official }: OfficialCardProps) => {
+  const { m } = useI18n();
   return (
     <Card
       variant="outlined"
@@ -30,7 +32,7 @@ const OfficialCard = ({ official }: OfficialCardProps) => {
                 {official.name} ({partyLetter(official.party)})
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {seatLabel(official.chamber, official.state, official.district)}
+                {seatLabel(official.chamber, official.state, official.district, m)}
               </Typography>
             </div>
           </Stack>

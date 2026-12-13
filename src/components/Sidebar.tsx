@@ -7,6 +7,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import { colors } from '../theme';
+import { useI18n } from '../i18n/I18nContext';
 
 // 1. FIX: Define the required types for the component's props
 interface SidebarProps {
@@ -16,6 +17,7 @@ interface SidebarProps {
 
 const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
   const [openOfficials, setOpenOfficials] = useState(false);
+  const { m } = useI18n();
 
   const handleOfficialsClick = () => {
     setOpenOfficials(!openOfficials);
@@ -51,51 +53,51 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
       {/* Clicking any link closes the menu */}
       <List onClick={(e) => { if ((e.target as HTMLElement).closest('a')) handleDrawerToggle(); }}>
         <ListItem component={Link} to="/">
-          <ListItemText primary="Home" />
+          <ListItemText primary={m.nav.home} />
         </ListItem>
         {/* <ListItem button component={Link} to="/login">
           <ListItemText primary="Log In / Register" />
         </ListItem> */}
         <ListItem component={Link} to="/dashboard">
-          <ListItemText primary="Dashboard" />
+          <ListItemText primary={m.nav.dashboard} />
         </ListItem>
         <ListItem component={Link} to="/legislation">
-          <ListItemText primary="Legislation" />
+          <ListItemText primary={m.nav.legislation} />
         </ListItem>
 
         {/* 2. FIX: Added component="li" to satisfy MUI/TypeScript requirements for the clickable List Item */}
         <ListItem component="li" onClick={handleOfficialsClick} sx={{ cursor: 'pointer' }}>
-          <ListItemText primary="Elected Officials" />
+          <ListItemText primary={m.nav.electedOfficials} />
           {openOfficials ? <ExpandLess /> : <ExpandMore />}
         </ListItem>
 
         <Collapse in={openOfficials} timeout="auto" unmountOnExit>
           <List component="div" disablePadding sx={{ pl: 2 }}>
             <ListItem component={Link} to="/elected-officials">
-              <ListItemText primary="All officials" />
+              <ListItemText primary={m.nav.allOfficials} />
             </ListItem>
             <ListItem component={Link} to="/house-of-representatives">
-              <ListItemText primary="House of Representatives" />
+              <ListItemText primary={m.nav.house} />
             </ListItem>
             <ListItem component={Link} to="/senators">
-              <ListItemText primary="Senators" />
+              <ListItemText primary={m.nav.senators} />
             </ListItem>
             <ListItem component={Link} to="/president">
-              <ListItemText primary="President" />
+              <ListItemText primary={m.nav.president} />
             </ListItem>
             <ListItem component={Link} to="/vice-president">
-              <ListItemText primary="Vice President" />
+              <ListItemText primary={m.nav.vicePresident} />
             </ListItem>
             <ListItem component={Link} to="/scotus">
-              <ListItemText primary="SCOTUS" />
+              <ListItemText primary={m.nav.scotus} />
             </ListItem>
           </List>
         </Collapse>
         <ListItem component={Link} to="/educational-resources">
-          <ListItemText primary="Educational Resources" />
+          <ListItemText primary={m.nav.educationalResources} />
         </ListItem>
         <ListItem component={Link} to="/interactive-map">
-          <ListItemText primary="Interactive Map" />
+          <ListItemText primary={m.nav.interactiveMap} />
         </ListItem>
       </List>
     </Drawer>

@@ -1,18 +1,20 @@
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n/I18nContext';
 
 interface ComingSoonPageProps {
-  title: string;
+  title: 'interactiveMap';
 }
 
 // Placeholder for sections that are planned but not built yet,
 // so menu links land somewhere friendly instead of the error page.
 const ComingSoonPage = ({ title }: ComingSoonPageProps) => {
+  const { m } = useI18n();
   return (
     <div style={{ padding: '20px' }}>
-      <h1>{title}</h1>
-      <p>This section is coming soon.</p>
+      <h1>{m.nav[title]}</h1>
+      <p>{m.comingSoon.text}</p>
       <p>
-        In the meantime, you can browse <Link to="/legislation">current legislation</Link>.
+        {m.comingSoon.meanwhile(<Link to="/legislation">{m.comingSoon.currentLegislation}</Link>)}
       </p>
     </div>
   );

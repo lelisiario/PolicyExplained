@@ -1,0 +1,90 @@
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { en, Messages } from './en';
+import { DEFAULT_LANGUAGE, findLanguage, LANGUAGES } from './languages';
+
+// Each language's words load only when someone picks it, so English readers
+// download nothing extra. Add new languages here.
+const loaders: Record<string, () => Promise<Messages>> = {
+  'pt-BR': () => import('./pt-BR').then((mod) => mod.default),
+};
+
+const STORAGE_KEY = 'pe-language';
+
+interface I18nValue {
+  lang: string; // the language the reader chose
+  m: Messages; // the words to show (English until a chosen language has loaded)
+  dir: 'ltr' | 'rtl';
+  setLang: (code: string) => void;
+}
+
+const I18nContext = createContext<I18nValue>({ lang: DEFAULT_LANGUAGE, m: en, dir: 'ltr', setLang: () => {} });
+
+// Order: a ?lang= link someone shared, then the reader's last choice, then their browser's languages.
+function startingLanguage(): string {
+  try {
+    const fromUrl = findLanguage(new URLSearchParams(window.location.search).get('lang'));
+    if (fromUrl) return fromUrl.code;
+    const saved = findLanguage(window.localStorage.getItem(STORAGE_KEY));
+    if (saved) return saved.code;
+  } catch {
+    // Private browsing can block storage; fall through.
+  }
+  for (const code of navigator.languages || [navigator.language]) {
+    const match = findLanguage(code);
+    if (match) return match.code;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState(startingLanguage);
+  const [m, setMessages] = useState<Messages>(en);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = loaders[lang];
+    if (!load) {
+      setMessages(en);
+    } else {
+      load()
+        .then((messages) => { if (!cancelled) setMessages(messages); })
+        .catch(() => { if (!cancelled) setMessages(en); });
+    }
+    const language = findLanguage(lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = language?.dir || 'ltr';
+    return () => { cancelled = true; };
+  }, [lang]);
+
+  const setLang = useCallback((code: string) => {
+    const language = findLanguage(code);
+    if (!language) return;
+    setLangState(language.code);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, language.code);
+    } catch {
+      // Ignore storage errors; the choice still applies on this page.
+    }
+    // Keep a shared ?lang= link in step with the choice.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', language.code);
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
+  }, []);
+
+  const dir = findLanguage(lang)?.dir || 'ltr';
+  return <I18nContext.Provider value={{ lang, m, dir, setLang }}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n() {
+  return useContext(I18nContext);
+}
+
+// A label for a value that comes from Congress.gov, like a status or topic.
+export function label(map: Record<string, string>, value: string | null | undefined): string {
+  if (!value) return '';
+  return map[value] || value;
+}
+
+export { LANGUAGES };

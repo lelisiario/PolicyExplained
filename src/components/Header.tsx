@@ -6,6 +6,8 @@ import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
 import SearchIcon from '@mui/icons-material/Search';
 import { AuthContext } from '../context/AuthContext';
 import { colors } from '../theme';
+import { useI18n } from '../i18n/I18nContext';
+import LanguagePicker from './LanguagePicker';
 
 const outlineOnNavy = {
   color: '#FFFFFF',
@@ -26,6 +28,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
   const user = auth?.currentUser ?? null;
   const navigate = useNavigate();
   const location = useLocation();
+  const { m } = useI18n();
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,7 +51,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
         {/* The menu button opens the side menu on every screen size. */}
         <IconButton
           edge="start"
-          aria-label="Open menu"
+          aria-label={m.header.openMenu}
           onClick={handleDrawerToggle}
           sx={{ color: colors.goldLight, '&:hover': { backgroundColor: 'rgba(232, 184, 77, 0.12)' } }}
         >
@@ -58,7 +61,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
         <Box
           component={RouterLink}
           to="/"
-          aria-label="PolicyExplained home"
+          aria-label={m.header.homeLabel}
           sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#FFFFFF', textDecoration: 'none' }}
         >
           <AccountBalanceIcon sx={{ color: colors.goldLight }} />
@@ -78,8 +81,8 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
             size="small"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search bills..."
-            inputProps={{ 'aria-label': 'Search bills' }}
+            placeholder={m.header.searchPlaceholder}
+            inputProps={{ 'aria-label': m.header.searchLabel }}
             sx={{
               width: { xs: 130, sm: 220 },
               '& .MuiOutlinedInput-root': { borderRadius: 999, backgroundColor: '#FFFFFF' },
@@ -87,12 +90,14 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
           />
           <IconButton
             type="submit"
-            aria-label="Search"
+            aria-label={m.common.search}
             sx={{ ml: 0.5, color: colors.goldLight, display: { xs: 'none', md: 'inline-flex' } }}
           >
             <SearchIcon />
           </IconButton>
         </Box>
+
+        <LanguagePicker />
 
         {user ? (
           <>
@@ -108,10 +113,10 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
                 '&:hover': { backgroundColor: '#F0C764' },
               }}
             >
-              Dashboard
+              {m.common.dashboard}
             </Button>
             <Button variant="outlined" onClick={handleLogout} sx={outlineOnNavy}>
-              Sign out
+              {m.common.signOut}
             </Button>
           </>
         ) : (
@@ -122,7 +127,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
             state={{ from: location.pathname }}
             sx={outlineOnNavy}
           >
-            Sign in
+            {m.common.signIn}
           </Button>
         )}
       </Toolbar>

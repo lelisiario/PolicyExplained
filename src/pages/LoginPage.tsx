@@ -2,19 +2,22 @@ import { FormEvent, useContext, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Divider, Link, Paper, TextField, Typography } from '@mui/material';
 import { AuthContext } from '../context/AuthContext';
+import { useI18n } from '../i18n/I18nContext';
+import { Messages } from '../i18n/en';
 
 // Turns Firebase's error codes into plain sentences.
-function friendlyError(err: any): string {
+function friendlyError(err: any, m: Messages): string {
+  const e = m.login.errors;
   const code: string = err?.code || '';
   if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found'))
-    return "That email and password don't match an account.";
-  if (code.includes('email-already-in-use')) return 'There is already an account with that email. Try signing in.';
-  if (code.includes('weak-password')) return 'Please use a password with at least 6 characters.';
-  if (code.includes('invalid-email')) return 'Please enter a valid email address.';
-  if (code.includes('popup-closed-by-user')) return 'The Google window was closed before signing in finished.';
-  if (code.includes('unauthorized-domain')) return "Sign-in isn't set up for this web address yet.";
-  if (code.includes('too-many-requests')) return 'Too many tries. Please wait a few minutes and try again.';
-  return err?.message || 'Something went wrong. Please try again.';
+    return e.wrongPassword;
+  if (code.includes('email-already-in-use')) return e.emailInUse;
+  if (code.includes('weak-password')) return e.weakPassword;
+  if (code.includes('invalid-email')) return e.invalidEmail;
+  if (code.includes('popup-closed-by-user')) return e.popupClosed;
+  if (code.includes('unauthorized-domain')) return e.unauthorizedDomain;
+  if (code.includes('too-many-requests')) return e.tooManyRequests;
+  return err?.message || m.common.tryAgainError;
 }
 
 function Login() {
@@ -28,10 +31,11 @@ function Login() {
   const authContext = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
+  const { m } = useI18n();
   // Send people back to the page they came from, like a bill they wanted to track.
   const from: string = (location.state as any)?.from && (location.state as any).from !== '/login' ? (location.state as any).from : '/dashboard';
 
-  if (!authContext) return <Alert severity="error">Sign-in isn't available right now.</Alert>;
+  if (!authContext) return <Alert severity="error">{m.login.unavailable}</Alert>;
   const { currentUser, login, signup, loginWithGoogle, resetPassword } = authContext;
   if (currentUser) return <Navigate to={from} replace />;
 
@@ -45,7 +49,7 @@ function Login() {
       else await login(email, password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(friendlyError(err));
+      setError(friendlyError(err, m));
     } finally {
       setBusy(false);
     }
@@ -58,7 +62,7 @@ function Login() {
       await loginWithGoogle();
       navigate(from, { replace: true });
     } catch (err) {
-      setError(friendlyError(err));
+      setError(friendlyError(err, m));
     }
   };
 
@@ -66,14 +70,14 @@ function Login() {
     setError('');
     setNotice('');
     if (!email.trim()) {
-      setError('Type your email above first, then choose "Forgot your password?" again.');
+      setError(m.login.typeEmailFirst);
       return;
     }
     try {
       await resetPassword(email.trim());
-      setNotice(`If there's an account for ${email.trim()}, a reset link is on its way.`);
+      setNotice(m.login.resetSent(email.trim()));
     } catch (err) {
-      setError(friendlyError(err));
+      setError(friendlyError(err, m));
     }
   };
 
@@ -81,12 +85,10 @@ function Login() {
     <Box sx={{ maxWidth: 420, mx: 'auto', my: { xs: 3, md: 6 }, px: 2 }}>
       <Paper variant="outlined" sx={{ p: { xs: 3, sm: 4 } }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          {isSigningUp ? 'Create an account' : 'Welcome back'}
+          {isSigningUp ? m.login.createTitle : m.login.welcomeTitle}
         </Typography>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
-          {isSigningUp
-            ? 'An account lets you track bills and officials on your Dashboard.'
-            : 'Sign in to see the bills and officials you track.'}
+          {isSigningUp ? m.login.createText : m.login.welcomeText}
         </Typography>
 
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -94,7 +96,7 @@ function Login() {
 
         <Box component="form" onSubmit={handleSubmit}>
           <TextField
-            label="Email address"
+            label={m.login.email}
             type="email"
             autoComplete="email"
             fullWidth
@@ -104,7 +106,7 @@ function Login() {
             onChange={(e) => setEmail(e.target.value)}
           />
           <TextField
-            label="Password"
+            label={m.login.password}
             type="password"
             autoComplete={isSigningUp ? 'new-password' : 'current-password'}
             fullWidth
@@ -115,22 +117,22 @@ function Login() {
           />
           {!isSigningUp && (
             <Link component="button" type="button" variant="body2" onClick={handleReset}>
-              Forgot your password?
+              {m.login.forgot}
             </Link>
           )}
           <Button type="submit" variant="contained" fullWidth disabled={busy} sx={{ mt: 2 }}>
-            {isSigningUp ? 'Sign up' : 'Sign in'}
+            {isSigningUp ? m.login.signUp : m.login.signIn}
           </Button>
         </Box>
 
-        <Divider sx={{ my: 3 }}>or</Divider>
+        <Divider sx={{ my: 3 }}>{m.login.or}</Divider>
 
         <Button variant="outlined" fullWidth onClick={handleGoogleSignIn}>
-          Continue with Google
+          {m.login.google}
         </Button>
 
         <Typography sx={{ textAlign: 'center', mt: 3 }}>
-          {isSigningUp ? 'Already have an account?' : "Don't have an account yet?"}{' '}
+          {isSigningUp ? m.login.haveAccount : m.login.noAccount}{' '}
           <Link
             component="button"
             type="button"
@@ -140,7 +142,7 @@ function Login() {
               setNotice('');
             }}
           >
-            {isSigningUp ? 'Sign in here' : 'Sign up here'}
+            {isSigningUp ? m.login.signInHere : m.login.signUpHere}
           </Link>
         </Typography>
       </Paper>

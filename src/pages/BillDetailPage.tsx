@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typography } from '@mui/material';
-import { congressGovUrl, fetchBill, formatDate, ordinal } from '../services/bills';
+import { congressGovUrl, fetchBill, formatDate } from '../services/bills';
+import { BillTranslation, fetchBillTranslation } from '../services/translations';
+import { useI18n, label } from '../i18n/I18nContext';
+import { DEFAULT_LANGUAGE } from '../i18n/languages';
 import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
 import { statusStyle } from '../theme';
@@ -10,19 +13,25 @@ const BillDetailPage = () => {
   const { id = '' } = useParams();
   const [bill, setBill] = useState<BillDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const { m, lang } = useI18n();
+  // In another language, the bill's title, latest action and summary are
+  // translated the first time anyone opens it, then saved for everyone.
+  const [translation, setTranslation] = useState<BillTranslation | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [showEnglish, setShowEnglish] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setError(null);
+    setError(false);
     fetchBill(id)
       .then((data) => {
         if (!cancelled) setBill(data.bill);
       })
       .catch((err) => {
         console.error('Failed to load bill:', err);
-        if (!cancelled) setError("We couldn't find that bill, or it couldn't load right now.");
+        if (!cancelled) setError(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -32,10 +41,31 @@ const BillDetailPage = () => {
     };
   }, [id]);
 
+  useEffect(() => {
+    setTranslation(null);
+    setShowEnglish(false);
+    if (!bill || lang === DEFAULT_LANGUAGE) return;
+    let cancelled = false;
+    setTranslating(true);
+    fetchBillTranslation(bill.id, lang)
+      .then((t) => {
+        if (!cancelled) setTranslation(t);
+      })
+      .catch(() => {
+        if (!cancelled) setTranslation({ status: 'error', lang });
+      })
+      .finally(() => {
+        if (!cancelled) setTranslating(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bill, lang]);
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-        <CircularProgress aria-label="Loading bill" />
+        <CircularProgress aria-label={m.bill.loading} />
       </Box>
     );
   }
@@ -44,10 +74,10 @@ const BillDetailPage = () => {
     return (
       <Box sx={{ maxWidth: 860, mx: 'auto', p: 3 }}>
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+          {m.bill.notFound}
         </Alert>
         <Button component={RouterLink} to="/legislation">
-          Back to all bills
+          {m.bill.back}
         </Button>
       </Box>
     );
@@ -56,25 +86,58 @@ const BillDetailPage = () => {
   const number = bill.bill_number.split(' ').pop() || '';
   const officialUrl = congressGovUrl(bill.congress, bill.bill_type, number);
   const summaryNote = bill.official_summary
-    ? [bill.official_summary.label, formatDate(bill.official_summary.date)].filter(Boolean).join(', ')
+    ? [bill.official_summary.label, formatDate(bill.official_summary.date, m.locale)].filter(Boolean).join(', ')
     : '';
+
+  // Use the translated words where they exist, unless the reader asked for the English.
+  const useTranslation = translation && !showEnglish;
+  const title = (useTranslation && translation.title) || bill.title;
+  const latestAction = (useTranslation && translation.latest_action) || bill.latest_action;
+  const summaryText = (useTranslation && translation.summary) || bill.official_summary?.text;
+  const anyTranslated = Boolean(translation && (translation.title || translation.latest_action || translation.summary));
+  const summaryInEnglish = Boolean(translation && anyTranslated && bill.official_summary && !translation.summary && !showEnglish);
 
   return (
     <Box sx={{ maxWidth: 860, mx: 'auto', p: { xs: 2, md: 3 } }}>
       <Button component={RouterLink} to="/legislation" sx={{ mb: 2 }}>
-        Back to all bills
+        {m.bill.back}
       </Button>
 
       <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>
         <Chip label={bill.bill_number} sx={{ fontWeight: 'bold' }} />
-        <Chip label={bill.status} sx={{ backgroundColor: statusStyle(bill.status).bg, color: statusStyle(bill.status).fg }} />
-        <Chip label={bill.chamber} variant="outlined" />
-        <Chip label={`${ordinal(bill.congress)} Congress`} variant="outlined" />
-        {bill.policy_area && <Chip label={bill.policy_area} variant="outlined" />}
+        <Chip label={label(m.statuses, bill.status)} sx={{ backgroundColor: statusStyle(bill.status).bg, color: statusStyle(bill.status).fg }} />
+        <Chip label={label(m.chambers, bill.chamber)} variant="outlined" />
+        <Chip label={m.bills.congress(bill.congress)} variant="outlined" />
+        {bill.policy_area && <Chip label={label(m.policyAreas, bill.policy_area)} variant="outlined" />}
       </Stack>
 
-      <Typography variant="h4" component="h1" sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, mb: 2 }}>
-        {bill.title}
+      {lang !== DEFAULT_LANGUAGE && (translating || translation) && (
+        <Alert severity="info" sx={{ mb: 2 }} aria-live="polite">
+          {translating && (
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <CircularProgress size={16} aria-hidden />
+              <span>{m.bill.translating}</span>
+            </Stack>
+          )}
+          {translation && anyTranslated && (
+            <>
+              {m.bill.machineNote}{' '}
+              <Link component="button" type="button" onClick={() => setShowEnglish(!showEnglish)} sx={{ verticalAlign: 'baseline' }}>
+                {showEnglish ? m.bill.showTranslation : m.bill.showEnglish}
+              </Link>
+            </>
+          )}
+          {translation && !anyTranslated && (translation.status === 'limit' ? m.bill.limitNote : m.bill.errorNote)}
+        </Alert>
+      )}
+
+      <Typography
+        variant="h4"
+        component="h1"
+        lang={useTranslation && translation.title ? lang : 'en'}
+        sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, mb: 2 }}
+      >
+        {title}
       </Typography>
 
       <Box sx={{ mb: 3 }}>
@@ -87,7 +150,7 @@ const BillDetailPage = () => {
       >
         {bill.sponsor && (
           <>
-            <dt>Sponsor</dt>
+            <dt>{m.bill.sponsor}</dt>
             <dd>
               {bill.sponsor.bioguide_id ? (
                 <Link component={RouterLink} to={`/members/${bill.sponsor.bioguide_id}`}>
@@ -101,22 +164,22 @@ const BillDetailPage = () => {
         )}
         {bill.cosponsor_count !== null && (
           <>
-            <dt>Cosponsors</dt>
+            <dt>{m.bill.cosponsors}</dt>
             <dd>{bill.cosponsor_count}</dd>
           </>
         )}
         {bill.introduced_date && (
           <>
-            <dt>Introduced</dt>
-            <dd>{formatDate(bill.introduced_date)}</dd>
+            <dt>{m.bill.introduced}</dt>
+            <dd>{formatDate(bill.introduced_date, m.locale)}</dd>
           </>
         )}
-        {bill.latest_action && (
+        {latestAction && (
           <>
-            <dt>Latest action</dt>
+            <dt>{m.bill.latestAction}</dt>
             <dd>
-              {bill.latest_action_date ? `${formatDate(bill.latest_action_date)}: ` : ''}
-              {bill.latest_action}
+              {bill.latest_action_date ? `${formatDate(bill.latest_action_date, m.locale)}: ` : ''}
+              {latestAction}
             </dd>
           </>
         )}
@@ -127,33 +190,40 @@ const BillDetailPage = () => {
       {bill.plain_english_summary && (
         <Box sx={{ mb: 3 }}>
           <Typography variant="h5" component="h2" gutterBottom>
-            In plain English
+            {m.bill.plainEnglish}
           </Typography>
           <Typography>{bill.plain_english_summary}</Typography>
         </Box>
       )}
 
       <Typography variant="h5" component="h2" gutterBottom>
-        Official summary
+        {m.bill.officialSummary}
       </Typography>
       {bill.official_summary ? (
         <>
           <Typography variant="body2" color="text.secondary" gutterBottom>
-            Written by the Congressional Research Service
+            {m.bill.writtenByCrs}
             {summaryNote ? ` (${summaryNote})` : ''}
           </Typography>
-          <Typography sx={{ whiteSpace: 'pre-line' }}>{bill.official_summary.text}</Typography>
+          {summaryInEnglish && (
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1, fontStyle: 'italic' }}>
+              {translation?.summary_too_long ? m.bill.summaryTooLong : translation?.status === 'limit' ? m.bill.limitNote : m.bill.errorNote}
+            </Typography>
+          )}
+          <Typography sx={{ whiteSpace: 'pre-line' }} lang={summaryText === bill.official_summary.text ? 'en' : lang}>
+            {summaryText}
+          </Typography>
         </>
       ) : (
         <Typography color="text.secondary">
-          No official summary yet. Summaries are usually added a few weeks after a bill is introduced.
+          {m.bill.noSummary}
         </Typography>
       )}
 
       {officialUrl && (
         <Typography sx={{ mt: 3 }}>
           <Link href={officialUrl} target="_blank" rel="noopener noreferrer">
-            Read the full bill on Congress.gov
+            {m.bill.readFull}
           </Link>
         </Typography>
       )}

@@ -71,11 +71,11 @@ export function congressGovUrl(congress: number, type: string | undefined, numbe
 }
 
 // Shows dates like "Dec 11, 2026" without shifting a day because of time zones.
-export function formatDate(value: string | null | undefined): string {
+export function formatDate(value: string | null | undefined, locale = 'en-US'): string {
   if (!value) return '';
   const [y, m, d] = value.slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return value;
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

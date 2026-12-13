@@ -16,21 +16,11 @@ import {
 import OfficialCard from '../components/OfficialCard';
 import { fetchMembers } from '../services/members';
 import { Official } from '../types/Official';
+import { useI18n, label } from '../i18n/I18nContext';
 
 interface MembersPageProps {
   chamber: 'House' | 'Senate';
 }
-
-const COPY = {
-  House: {
-    title: 'House of Representatives',
-    intro: 'The House has 435 voting members, each elected every two years to represent one district. Find yours by state.',
-  },
-  Senate: {
-    title: 'Senators',
-    intro: 'Each state has two senators, elected to six-year terms. Find yours by state.',
-  },
-};
 
 const MembersPage = ({ chamber }: MembersPageProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,12 +31,14 @@ const MembersPage = ({ chamber }: MembersPageProps) => {
   const [states, setStates] = useState<string[]>([]);
   const [parties, setParties] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const { m } = useI18n();
+  const copy = chamber === 'House' ? m.members.house : m.members.senate;
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setError(null);
+    setError(false);
     fetchMembers({ chamber, state, party })
       .then((data) => {
         if (cancelled) return;
@@ -56,7 +48,7 @@ const MembersPage = ({ chamber }: MembersPageProps) => {
       })
       .catch((err) => {
         console.error('Failed to load members:', err);
-        if (!cancelled) setError("Members of Congress couldn't load right now. Please try again later.");
+        if (!cancelled) setError(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -75,43 +67,45 @@ const MembersPage = ({ chamber }: MembersPageProps) => {
 
   // Name search filters the loaded list as you type.
   const needle = nameText.trim().toLowerCase();
-  const shown = needle ? members.filter((m) => m.name.toLowerCase().includes(needle)) : members;
+  const shown = needle ? members.filter((o) => o.name.toLowerCase().includes(needle)) : members;
 
   return (
     <Box sx={{ maxWidth: 1100, mx: 'auto', p: { xs: 2, md: 3 } }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        {COPY[chamber].title}
+        {copy.title}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        {COPY[chamber].intro}
+        {copy.intro}
       </Typography>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
         <TextField
           size="small"
-          label="Search by name"
+          label={m.members.searchByName}
           value={nameText}
           onChange={(e) => setNameText(e.target.value)}
           sx={{ minWidth: 220 }}
         />
         <FormControl size="small" sx={{ minWidth: 180 }}>
-          <InputLabel id="state-label">State</InputLabel>
-          <Select labelId="state-label" label="State" value={state} onChange={(e) => setParam('state', e.target.value)}>
-            <MenuItem value="">All states</MenuItem>
-            {states.map((s) => (
+          <InputLabel id="state-label">{m.members.state}</InputLabel>
+          <Select labelId="state-label" label={m.members.state} value={state} onChange={(e) => setParam('state', e.target.value)}>
+            <MenuItem value="">{m.members.allStates}</MenuItem>
+            {[...states]
+              .sort((a, b) => label(m.states, a).localeCompare(label(m.states, b), m.locale))
+              .map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {label(m.states, s)}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel id="party-label">Party</InputLabel>
-          <Select labelId="party-label" label="Party" value={party} onChange={(e) => setParam('party', e.target.value)}>
-            <MenuItem value="">All parties</MenuItem>
+          <InputLabel id="party-label">{m.members.party}</InputLabel>
+          <Select labelId="party-label" label={m.members.party} value={party} onChange={(e) => setParam('party', e.target.value)}>
+            <MenuItem value="">{m.members.allParties}</MenuItem>
             {parties.map((p) => (
               <MenuItem key={p} value={p}>
-                {p}
+                {label(m.parties, p)}
               </MenuItem>
             ))}
           </Select>
@@ -123,27 +117,27 @@ const MembersPage = ({ chamber }: MembersPageProps) => {
               setSearchParams(new URLSearchParams());
             }}
           >
-            Clear all
+            {m.common.clearAll}
           </Button>
         )}
       </Stack>
 
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress aria-label="Loading members" />
+          <CircularProgress aria-label={m.members.loading} />
         </Box>
       ) : error ? (
-        <Alert severity="error">{error}</Alert>
+        <Alert severity="error">{m.members.loadError}</Alert>
       ) : shown.length === 0 ? (
-        <Alert severity="info">No members match these filters.</Alert>
+        <Alert severity="info">{m.members.noMatches}</Alert>
       ) : (
         <>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {shown.length} {shown.length === 1 ? 'member' : 'members'}
+            {m.members.count(shown.length)}
           </Typography>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' } }}>
-            {shown.map((m) => (
-              <OfficialCard key={m.id} official={m} />
+            {shown.map((o) => (
+              <OfficialCard key={o.id} official={o} />
             ))}
           </Box>
         </>

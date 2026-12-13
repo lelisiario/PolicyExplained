@@ -17,9 +17,11 @@ import {
   Typography,
 } from '@mui/material';
 import LegislationCard from '../components/LegislationCard';
-import { fetchBillFilters, fetchBills, ordinal } from '../services/bills';
+import { fetchBillFilters, fetchBills } from '../services/bills';
 import { partyLetter } from '../services/members';
 import { Bill, BillFilters, SponsorOption } from '../types/Legislation';
+import { useI18n, label } from '../i18n/I18nContext';
+import { useTranslatedBills } from '../i18n/useTranslatedBills';
 
 // Filters live in the page address (for example /legislation?search=health&chamber=House),
 // so a filtered list can be bookmarked or shared.
@@ -39,7 +41,9 @@ export const LegislationListPage = () => {
   const [pageSize, setPageSize] = useState(20);
   const [filters, setFilters] = useState<BillFilters | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const { m } = useI18n();
+  const shownBills = useTranslatedBills(bills);
 
   const search = searchParams.get('search') || '';
   const chamber = searchParams.get('chamber') || '';
@@ -63,7 +67,7 @@ export const LegislationListPage = () => {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setError(null);
+    setError(false);
     fetchBills({ search, chamber, status, congress, topic, sponsor, committee, sort, page })
       .then((data) => {
         if (cancelled) return;
@@ -73,7 +77,7 @@ export const LegislationListPage = () => {
       })
       .catch((err) => {
         console.error('Failed to fetch bills:', err);
-        if (!cancelled) setError("Bills couldn't load right now. Please try again later.");
+        if (!cancelled) setError(true);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -125,69 +129,73 @@ export const LegislationListPage = () => {
   return (
     <Box sx={{ maxWidth: 960, mx: 'auto', p: { xs: 2, md: 3 } }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        Legislation
+        {m.legislation.title}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Search bills by keyword or bill number (like "HR 1234"), then narrow them down by chamber, status, Congress, topic,
-        sponsor or committee.
+        {m.legislation.intro}
       </Typography>
+      {m.legislation.englishSearchNote && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: -2, mb: 3 }}>
+          {m.legislation.englishSearchNote}
+        </Typography>
+      )}
 
       <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', gap: 1, mb: 2 }}>
         <TextField
           fullWidth
           size="small"
-          label="Search bills"
+          label={m.legislation.searchLabel}
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Try health care, veterans or HR 1234"
+          placeholder={m.legislation.searchPlaceholder}
         />
         <Button type="submit" variant="contained">
-          Search
+          {m.common.search}
         </Button>
       </Box>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
         <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel id="chamber-label">Chamber</InputLabel>
-          <Select labelId="chamber-label" label="Chamber" value={chamber} onChange={(e) => updateParam('chamber', e.target.value)}>
-            <MenuItem value="">Both</MenuItem>
+          <InputLabel id="chamber-label">{m.legislation.chamber}</InputLabel>
+          <Select labelId="chamber-label" label={m.legislation.chamber} value={chamber} onChange={(e) => updateParam('chamber', e.target.value)}>
+            <MenuItem value="">{m.legislation.bothChambers}</MenuItem>
             {(filters?.chambers || ['House', 'Senate']).map((c) => (
               <MenuItem key={c} value={c}>
-                {c}
+                {label(m.chambers, c)}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
 
         <FormControl size="small" sx={{ minWidth: 170 }}>
-          <InputLabel id="status-label">Status</InputLabel>
-          <Select labelId="status-label" label="Status" value={status} onChange={(e) => updateParam('status', e.target.value)}>
-            <MenuItem value="">Any status</MenuItem>
+          <InputLabel id="status-label">{m.legislation.status}</InputLabel>
+          <Select labelId="status-label" label={m.legislation.status} value={status} onChange={(e) => updateParam('status', e.target.value)}>
+            <MenuItem value="">{m.legislation.anyStatus}</MenuItem>
             {(filters?.statuses || []).map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {label(m.statuses, s)}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
 
         <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel id="congress-label">Congress</InputLabel>
-          <Select labelId="congress-label" label="Congress" value={congress} onChange={(e) => updateParam('congress', e.target.value)}>
-            <MenuItem value="">Any Congress</MenuItem>
+          <InputLabel id="congress-label">{m.legislation.congress}</InputLabel>
+          <Select labelId="congress-label" label={m.legislation.congress} value={congress} onChange={(e) => updateParam('congress', e.target.value)}>
+            <MenuItem value="">{m.legislation.anyCongress}</MenuItem>
             {(filters?.congresses || []).map((c) => (
               <MenuItem key={c} value={String(c)}>
-                {ordinal(c)} Congress
+                {m.bills.congress(c)}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
 
         <FormControl size="small" sx={{ minWidth: 170 }}>
-          <InputLabel id="sort-label">Sort by</InputLabel>
-          <Select labelId="sort-label" label="Sort by" value={sort} onChange={(e) => updateParam('sort', e.target.value === 'updated' ? '' : e.target.value)}>
-            <MenuItem value="updated">Latest action</MenuItem>
-            <MenuItem value="introduced">Recently introduced</MenuItem>
+          <InputLabel id="sort-label">{m.legislation.sortBy}</InputLabel>
+          <Select labelId="sort-label" label={m.legislation.sortBy} value={sort} onChange={(e) => updateParam('sort', e.target.value === 'updated' ? '' : e.target.value)}>
+            <MenuItem value="updated">{m.legislation.sortLatest}</MenuItem>
+            <MenuItem value="introduced">{m.legislation.sortIntroduced}</MenuItem>
           </Select>
         </FormControl>
 
@@ -195,12 +203,14 @@ export const LegislationListPage = () => {
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
         <FormControl size="small" sx={{ minWidth: 200, flex: 1 }}>
-          <InputLabel id="topic-label">Topic</InputLabel>
-          <Select labelId="topic-label" label="Topic" value={topic} onChange={(e) => updateParam('topic', e.target.value)}>
-            <MenuItem value="">Any topic</MenuItem>
-            {(filters?.topics || []).map((t) => (
+          <InputLabel id="topic-label">{m.legislation.topic}</InputLabel>
+          <Select labelId="topic-label" label={m.legislation.topic} value={topic} onChange={(e) => updateParam('topic', e.target.value)}>
+            <MenuItem value="">{m.legislation.anyTopic}</MenuItem>
+            {[...(filters?.topics || [])]
+              .sort((a, b) => label(m.policyAreas, a).localeCompare(label(m.policyAreas, b), m.locale))
+              .map((t) => (
               <MenuItem key={t} value={t}>
-                {t}
+                {label(m.policyAreas, t)}
               </MenuItem>
             ))}
           </Select>
@@ -214,23 +224,23 @@ export const LegislationListPage = () => {
           onChange={(_, value) => updateParam('sponsor', value ? value.id : '')}
           getOptionLabel={sponsorLabel}
           isOptionEqualToValue={(a, b) => a.id === b.id}
-          groupBy={(s) => s.chamber}
-          renderInput={(params) => <TextField {...params} label="Sponsor" placeholder="Type a name" />}
-          noOptionsText="No matching members"
+          groupBy={(s) => label(m.chambers, s.chamber)}
+          renderInput={(params) => <TextField {...params} label={m.legislation.sponsor} placeholder={m.legislation.sponsorPlaceholder} />}
+          noOptionsText={m.legislation.noSponsors}
         />
 
         <FormControl size="small" sx={{ minWidth: 200, flex: 1 }} disabled={committeeGroups.length === 0 && !committee}>
-          <InputLabel id="committee-label">Committee</InputLabel>
+          <InputLabel id="committee-label">{m.legislation.committee}</InputLabel>
           <Select
             labelId="committee-label"
-            label="Committee"
+            label={m.legislation.committee}
             value={committees.some((c) => c.code === committee) ? committee : ''}
             onChange={(e) => updateParam('committee', e.target.value)}
             MenuProps={{ PaperProps: { sx: { maxHeight: 420 } } }}
           >
-            <MenuItem value="">Any committee</MenuItem>
+            <MenuItem value="">{m.legislation.anyCommittee}</MenuItem>
             {committeeGroups.flatMap((g) => [
-              <ListSubheader key={`h-${g.chamber}`}>{g.chamber}</ListSubheader>,
+              <ListSubheader key={`h-${g.chamber}`}>{label(m.chambers, g.chamber)}</ListSubheader>,
               ...g.items.map((c) => (
                 <MenuItem key={c.code} value={c.code}>
                   {c.name}
@@ -242,29 +252,28 @@ export const LegislationListPage = () => {
 
         {hasFilters && (
           <Button onClick={clearAll} sx={{ alignSelf: { sm: 'center' } }}>
-            Clear all
+            {m.common.clearAll}
           </Button>
         )}
       </Stack>
 
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress aria-label="Loading bills" />
+          <CircularProgress aria-label={m.legislation.loadingBills} />
         </Box>
       ) : error ? (
-        <Alert severity="error">{error}</Alert>
+        <Alert severity="error">{m.legislation.loadError}</Alert>
       ) : bills.length === 0 ? (
         <Alert severity="info">
-          {hasFilters ? 'No bills match these filters. Try fewer filters or different words.' : 'No bills found yet.'}
-          {stillLoadingNote && ' Sponsor and committee details are still being added for older bills, so more results will show up over the next few days.'}
+          {hasFilters ? m.legislation.noMatches : m.legislation.noneYet}
+          {stillLoadingNote && m.legislation.stillLoading}
         </Alert>
       ) : (
         <>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {total.toLocaleString()} {total === 1 ? 'bill' : 'bills'}
-            {search ? ` matching "${search}"` : ''}
+            {m.legislation.count(total.toLocaleString(m.locale), total, search)}
           </Typography>
-          {bills.map((bill) => (
+          {shownBills.map((bill) => (
             <LegislationCard key={bill.id} bill={bill} />
           ))}
           {pageCount > 1 && (

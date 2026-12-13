@@ -1,4 +1,5 @@
 import { OfficialDetail, OfficialListResponse } from '../types/Official';
+import { en, Messages } from '../i18n/en';
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
@@ -26,8 +27,9 @@ export function partyLetter(party: string): string {
   return party ? party.charAt(0).toUpperCase() : '';
 }
 
-export function seatLabel(chamber: string, state: string, district: number | null): string {
-  if (chamber === 'Senate') return `Senator from ${state}`;
-  if (district === 0 || district === null) return `Representative for ${state} (at large)`;
-  return `Representative for ${state}, District ${district}`;
+export function seatLabel(chamber: string, state: string, district: number | null, m: Messages = en): string {
+  const place = m.states[state] || state;
+  if (chamber === 'Senate') return m.members.senatorFrom(place);
+  if (district === 0 || district === null) return m.members.repAtLarge(place);
+  return m.members.repForDistrict(place, district);
 }

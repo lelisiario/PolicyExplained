@@ -54,7 +54,7 @@ function App() {
           <Route path="/vice-president" element={<Office office="vice-president" />} />
           <Route path="/scotus" element={<Office office="scotus" />} />
           <Route path="/educational-resources" element={<EducationalResources />} />
-          <Route path="/interactive-map" element={<ComingSoon title="Interactive Map" />} />
+          <Route path="/interactive-map" element={<ComingSoon title="interactiveMap" />} />
 
           <Route path="*" element={<ErrorPage />} />
         </Routes>
