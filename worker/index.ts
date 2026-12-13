@@ -71,6 +71,8 @@ async function ensureSchema(env: Env) {
     ['bills', 'latest_action TEXT'],
     ['bills', 'latest_action_date TEXT'],
     ['bills', 'search_text TEXT'],
+    ['bills', 'policy_area TEXT'],
+    ['bills', 'policy_search TEXT'],
     ['legislators', 'district INTEGER'],
     ['legislators', 'is_current INTEGER DEFAULT 0'],
     ['legislators', 'update_date TEXT'],
@@ -188,7 +190,7 @@ const ABBREVIATIONS: Record<string, string[]> = {
   doj: ['department of justice'],
   dol: ['department of labor'],
   dot: ['department of transportation'],
-  epa: ['environmental protection agency'],
+  epa: ['environmental protection'],
   faa: ['federal aviation administration'],
   fbi: ['federal bureau of investigation'],
   fcc: ['federal communications commission'],
@@ -223,9 +225,14 @@ const ABBREVIATIONS: Record<string, string[]> = {
   wic: ['women infants and children'],
 };
 
-// Builds the SQL for a title search. Every word typed must appear in the
-// title as the start of a word, so "EPA" no longer matches "Department", while
-// "health" still matches "healthcare". Abbreviations also match their full name.
+// What a search looks through: the bill's title plus its policy area (like
+// "Environmental Protection"), once that has been loaded from Congress.gov.
+const SEARCHABLE = "(search_text || COALESCE(policy_search, ''))";
+
+// Builds the SQL for a search. Every word typed must appear in the title or
+// policy area as the start of a word, so "EPA" doesn't match "Department",
+// while "health" still matches "healthcare". Abbreviations also match their
+// full name.
 function buildTitleSearch(query: string): { sql: string; params: string[] } {
   // D1 caps a LIKE pattern at 50 bytes, so very long words are shortened.
   const words = searchText(query)
@@ -239,11 +246,11 @@ function buildTitleSearch(query: string): { sql: string; params: string[] } {
   for (const word of words) {
     const fullNames = ABBREVIATIONS[word];
     if (fullNames) {
-      const options = [`search_text LIKE ?`, ...fullNames.map(() => `search_text LIKE ?`)];
+      const options = [word, ...fullNames].map(() => `${SEARCHABLE} LIKE ?`);
       parts.push(`(${options.join(' OR ')})`);
       params.push(`% ${word} %`, ...fullNames.map((n) => `%${searchText(n).trimEnd()}%`));
     } else {
-      parts.push(`search_text LIKE ?`);
+      parts.push(`${SEARCHABLE} LIKE ?`);
       params.push(`% ${word}%`);
     }
   }
@@ -272,6 +279,8 @@ async function saveBills(env: Env, rawBills: any[]): Promise<number> {
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title,
        search_text = excluded.search_text,
+       -- Look the policy area up again if Congress.gov changed the bill.
+       policy_area = CASE WHEN bills.update_date IS excluded.update_date THEN bills.policy_area ELSE NULL END,
        summary = excluded.summary,
        status = excluded.status,
        update_date = excluded.update_date,
@@ -364,6 +373,48 @@ async function syncBackfill(env: Env): Promise<number> {
     if (pagesLeft === 0) break;
   }
   return saved;
+}
+
+// Congress.gov's bill list doesn't include each bill's policy area, so it is
+// looked up one bill at a time, newest first. 40 bills every 5 minutes is
+// 480 an hour, well under Congress.gov's limit of 5,000 requests an hour and
+// the free plan's 50 outside requests per run. A bill with no policy area yet
+// is saved as '' and looked up again when Congress.gov next changes it.
+const POLICY_AREAS_PER_RUN = 40;
+
+async function savePolicyArea(env: Env, id: string, policyArea: string | null | undefined) {
+  const area = policyArea || '';
+  await env.DB.prepare('UPDATE bills SET policy_area = ?, policy_search = ? WHERE id = ?')
+    .bind(area, area ? searchText(area) : '', id)
+    .run();
+}
+
+async function syncPolicyAreas(env: Env): Promise<number> {
+  await ensureSchema(env);
+  const { results } = await env.DB.prepare(
+    `SELECT id FROM bills WHERE policy_area IS NULL
+     ORDER BY COALESCE(latest_action_date, introduced_date) DESC LIMIT ?`
+  )
+    .bind(POLICY_AREAS_PER_RUN)
+    .all<{ id: string }>();
+  const stmt = env.DB.prepare('UPDATE bills SET policy_area = ?, policy_search = ? WHERE id = ?');
+  const updates: D1PreparedStatement[] = [];
+  for (const { id } of results) {
+    const match = /^(\d+)-([a-z]+)-(\d+)$/.exec(id);
+    if (!match) continue;
+    const [, congress, type, number] = match;
+    try {
+      const data = await congressGet(env, `/bill/${congress}/${type}/${number}`);
+      const area: string = data?.bill?.policyArea?.name || '';
+      updates.push(stmt.bind(area, area ? searchText(area) : '', id));
+    } catch (err) {
+      // Stop for this run if Congress.gov is having trouble; try again next time.
+      console.error('Policy area lookup failed:', err);
+      break;
+    }
+  }
+  if (updates.length) await env.DB.batch(updates);
+  return updates.length;
 }
 
 // Removes bills from Congresses older than the ones the site keeps, unless
@@ -532,6 +583,8 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 
   const response = json({ bill }, 200, { 'Cache-Control': 'public, max-age=3600' });
   if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
+  // Opening a bill fetches its details anyway, so save its policy area for search.
+  if (details && row) ctx.waitUntil(savePolicyArea(env, id, details.policyArea?.name).catch(() => undefined));
   return response;
 }
 
@@ -904,7 +957,16 @@ export default {
 
   // Runs on the cron schedule in wrangler.json: refreshes the newest bills,
   // adds 250 older ones from the current Congress, and refreshes members daily.
-  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    // Every 5 minutes: look up policy areas. Every hour: everything else.
+    if (controller.cron === '*/5 * * * *') {
+      ctx.waitUntil(
+        syncPolicyAreas(env)
+          .then((n) => console.log(`Saved policy areas for ${n} bills`))
+          .catch((err) => console.error('Policy area sync failed:', err))
+      );
+      return;
+    }
     ctx.waitUntil(
       syncAll(env).then((n) => console.log(`Synced ${n.latest} recent and ${n.older} older bills`))
     );
