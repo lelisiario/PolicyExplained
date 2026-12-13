@@ -63,7 +63,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           display: 'flex',
           flexDirection: { xs: 'column', sm: 'row' },
           gap: 1,
-          maxWidth: 640,
+          maxWidth: 720,
           mx: hero ? 'auto' : 0,
         }}
       >
@@ -75,7 +75,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           inputProps={{ 'aria-label': 'Your home address', autoComplete: 'street-address', maxLength: 200 }}
           sx={{ backgroundColor: '#fff' }}
         />
-        <Button type="submit" variant="contained" size="large" disabled={loading} sx={{ whiteSpace: 'nowrap' }}>
+        <Button type="submit" variant="contained" size="large" disabled={loading} sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3 }}>
           Find my representatives
         </Button>
       </Box>

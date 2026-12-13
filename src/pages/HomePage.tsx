@@ -1,6 +1,6 @@
-import { FormEvent, useContext, useEffect, useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { Alert, Box, Button, Card, CardActionArea, CardContent, CircularProgress, Stack, TextField, Typography } from '@mui/material';
+import { useContext, useEffect, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
+import { Alert, Box, Button, Card, CardActionArea, CardContent, CircularProgress, Stack, Typography } from '@mui/material';
 import FindRepresentatives from '../components/FindRepresentatives';
 import LegislationCard from '../components/LegislationCard';
 import { AuthContext } from '../context/AuthContext';
@@ -27,8 +27,6 @@ const SECTIONS = [
 
 function Home() {
   const auth = useContext(AuthContext);
-  const navigate = useNavigate();
-  const [search, setSearch] = useState('');
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -49,12 +47,6 @@ function Home() {
       cancelled = true;
     };
   }, []);
-
-  const handleSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const query = search.trim();
-    navigate(query ? `/legislation?search=${encodeURIComponent(query)}` : '/legislation');
-  };
 
   return (
     <Box sx={{ maxWidth: 1000, mx: 'auto', p: { xs: 2, md: 3 } }}>
@@ -92,21 +84,6 @@ function Home() {
           See all bills
         </Button>
       </Stack>
-
-      <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', gap: 1, mb: 2, maxWidth: 560 }}>
-        <TextField
-          fullWidth
-          size="small"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search bills by topic or number, like 'housing' or 'HR 1'"
-          inputProps={{ 'aria-label': 'Search bills' }}
-          sx={{ backgroundColor: '#fff' }}
-        />
-        <Button type="submit" variant="outlined">
-          Search
-        </Button>
-      </Box>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
