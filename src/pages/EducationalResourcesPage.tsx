@@ -107,7 +107,19 @@ const FAQ = [
   },
   {
     q: 'Why do so many bills never move?',
-    a: 'Thousands of bills are introduced in each Congress, and only a small share become law. Many are introduced to start a conversation, show a position, or become part of a bigger bill later.',
+    a: (
+      <>
+        Thousands of bills are introduced in each Congress, and only a small share become law.
+        <Box component="ul" sx={{ mt: 1, mb: 0, pl: 3 }}>
+          <li>Nearly every bill is sent to a committee, and committees choose which ones get hearings and votes, so most stop there.</li>
+          <li>Some bills respond to an issue back home or a request from constituents.</li>
+          <li>Some show where a member stands or put a priority on the record.</li>
+          <li>Some build cosponsor support over time, often across several Congresses.</li>
+          <li>Some are meant to be added later to a larger bill, like the annual defense bill or a spending bill.</li>
+          <li>Some are companion bills: a matching version in the other chamber so both move together.</li>
+        </Box>
+      </>
+    ),
   },
   {
     q: 'Where does this information come from?',
@@ -231,7 +243,7 @@ function EducationalResources() {
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Typography>{item.a}</Typography>
+              <Typography component="div">{item.a}</Typography>
             </AccordionDetails>
           </Accordion>
         ))}
