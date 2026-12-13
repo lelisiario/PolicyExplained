@@ -17,6 +17,7 @@ export const LANGUAGES: Language[] = [
   { code: 'zh-Hans', name: '简体中文', englishName: 'Chinese (Simplified)', short: '简' },
   { code: 'zh-Hant', name: '繁體中文', englishName: 'Chinese (Traditional)', short: '繁' },
   { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
+  { code: 'tl', name: 'Tagalog', englishName: 'Tagalog' },
 ];
 
 export const DEFAULT_LANGUAGE = 'en';
@@ -27,6 +28,8 @@ export function findLanguage(code: string | null | undefined): Language | undefi
   // Taiwan, Hong Kong and Macau write Traditional Chinese; mainland China and Singapore write Simplified.
   if (/^zh-(hant|tw|hk|mo)\b/.test(lower)) lower = 'zh-hant';
   if (/^zh-(hans|cn|sg)\b/.test(lower)) lower = 'zh-hans';
+  // Browsers in the Philippines often say "fil" (Filipino, the standard form of Tagalog).
+  if (/^fil\b/.test(lower)) lower = 'tl';
   return (
     LANGUAGES.find((l) => l.code.toLowerCase() === lower) ||
     // "pt", "pt-PT" or "pt-br" all find Brazilian Portuguese until other varieties are added.
