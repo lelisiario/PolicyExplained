@@ -1026,6 +1026,7 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   'zh-Hans': 'Simplified Chinese (简体中文), written in standard Mandarin Chinese',
   'zh-Hant': 'Traditional Chinese (繁體中文), using the vocabulary used in Taiwan',
   vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
+  tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
@@ -1047,6 +1048,11 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Representative = dân biểu; Senator = thượng nghị sĩ; sponsor = người đề xuất; cosponsor = người đồng đề xuất; ' +
     'resolution = nghị quyết; amendment = sửa đổi (tu chính án for the Constitution). ' +
     'Always write every Vietnamese tone mark and accent.',
+  tl:
+    'Use these Tagalog terms: bill = panukalang batas; Act = Batas; committee = komite; subcommittee = subkomite; ' +
+    'House (of Representatives) = Kapulungan ng mga Kinatawan; Senate = Senado; Congress = Kongreso; ' +
+    'Speaker of the House = Speaker ng Kapulungan; sponsor = may-akda; cosponsor = kapwa may-akda; ' +
+    'resolution = resolusyon; amendment = susog. Write natural Tagalog sentences; keep agency and program names in English.',
   es:
     'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
     'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +
