@@ -1,15 +1,46 @@
-import { useContext } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
 import { AuthContext } from '../context/AuthContext';
 import { TrackedContext } from '../context/TrackedContext';
 import LegislationCard from '../components/LegislationCard';
 import OfficialCard from '../components/OfficialCard';
+import FindRepresentatives from '../components/FindRepresentatives';
+import RepresentativeList from '../components/RepresentativeList';
+import { SavedDistrict, districtLabel, fetchMyDistrict, removeMyDistrict } from '../services/representatives';
 
 function Dashboard() {
   const auth = useContext(AuthContext);
   const tracked = useContext(TrackedContext);
   const user = auth?.currentUser;
+  const [district, setDistrict] = useState<SavedDistrict | null>(null);
+  const [districtError, setDistrictError] = useState('');
+  const [changing, setChanging] = useState(false);
+
+  const loadDistrict = useCallback(async () => {
+    if (!user) return;
+    try {
+      setDistrictError('');
+      setDistrict(await fetchMyDistrict(user));
+      setChanging(false);
+    } catch {
+      setDistrictError("Your saved representatives couldn't load. Please refresh the page.");
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadDistrict();
+  }, [loadDistrict]);
+
+  const handleRemove = async () => {
+    if (!user) return;
+    try {
+      await removeMyDistrict(user);
+      setDistrict({ saved: false, members: [] });
+    } catch {
+      setDistrictError("That didn't remove. Please try again.");
+    }
+  };
 
   if (!user || !tracked) {
     return (
@@ -42,6 +73,45 @@ function Dashboard() {
         <Box sx={{ display: 'flex', justifyContent: 'center', my: 4 }}>
           <CircularProgress aria-label="Loading your tracked items" />
         </Box>
+      )}
+
+      <Typography variant="h5" component="h2" sx={{ mt: 2, mb: 2 }}>
+        My representatives
+      </Typography>
+      {districtError && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {districtError}
+        </Alert>
+      )}
+      {district?.saved && district.state && !changing ? (
+        <Box sx={{ mb: 4 }}>
+          <Typography color="text.secondary" sx={{ mb: 2 }}>
+            {districtLabel(district.state, district.district)}
+          </Typography>
+          <RepresentativeList members={district.members} />
+          <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <Button variant="outlined" onClick={() => setChanging(true)}>
+              Change address
+            </Button>
+            <Button color="inherit" onClick={handleRemove}>
+              Remove
+            </Button>
+          </Box>
+        </Box>
+      ) : (
+        district && (
+          <Box sx={{ mb: 4 }}>
+            <Typography sx={{ mb: 2 }}>
+              Enter your address, then choose Save to keep your representatives here.
+            </Typography>
+            <FindRepresentatives onSaved={loadDistrict} />
+            {changing && (
+              <Button sx={{ mt: 1 }} onClick={() => setChanging(false)}>
+                Cancel
+              </Button>
+            )}
+          </Box>
+        )
       )}
 
       <Typography variant="h5" component="h2" sx={{ mt: 2, mb: 2 }}>

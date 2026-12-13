@@ -1,5 +1,6 @@
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Card, CardActionArea, CardContent, Typography } from '@mui/material';
+import FindRepresentatives from '../components/FindRepresentatives';
 
 const SECTIONS = [
   { to: '/house-of-representatives', title: 'House of Representatives', text: '435 voting members, one for each district.' },
@@ -18,6 +19,14 @@ function ElectedOfficials() {
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         Find who represents you in Washington, what they're working on, and how each office works.
       </Typography>
+      <Card variant="outlined" sx={{ mb: 4 }}>
+        <CardContent>
+          <Typography variant="h5" component="h2" gutterBottom>
+            Find your representatives
+          </Typography>
+          <FindRepresentatives />
+        </CardContent>
+      </Card>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' } }}>
         {SECTIONS.map((s) => (
           <Card key={s.to} variant="outlined">

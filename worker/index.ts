@@ -102,6 +102,16 @@ async function ensureSchema(env: Env) {
         PRIMARY KEY (user_id, item_type, item_id)
       )`
     ),
+    // Only a state and district, never a street address, and only when a
+    // signed-in user chooses to save them for their Dashboard.
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS user_districts (
+        user_id TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        district INTEGER,
+        updated_at TEXT NOT NULL
+      )`
+    ),
   ]);
   schemaReady = true;
 }
@@ -846,6 +856,149 @@ async function removeTracked(uid: string, type: string, id: string, env: Env): P
   return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
 }
 
+// ---------- Find your representatives ----------
+
+const CENSUS_GEOCODER = 'https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress';
+// "Current_Current" has the newest district maps. Between an election and the day the
+// new Congress starts (Jan 3), those are the maps for the next Congress, so we fall back
+// to the previous year's vintage to get the districts for the members serving now.
+const CENSUS_VINTAGES = ['Current_Current', 'ACS2025_Current', 'ACS2024_Current'];
+
+interface District {
+  state: string; // full name, like "California", to match the legislators table
+  district: number | null; // null means one at-large seat (or a delegate)
+  congress: number | null; // which Congress these district lines are for
+  matched_address: string;
+}
+
+// Reads the state and congressional district out of one Census geocoder response.
+function parseCensusDistrict(data: any): District | null {
+  const match = data?.result?.addressMatches?.[0];
+  const geos = match?.geographies;
+  if (!geos) return null;
+  const stateName = geos['States']?.[0]?.NAME;
+  const cdKey = Object.keys(geos).find((k) => /Congressional Districts/i.test(k));
+  const cd = cdKey ? geos[cdKey]?.[0] : null;
+  if (!stateName || !cd) return null;
+
+  const codeKey = Object.keys(cd).find((k) => /^CD\d+$/.test(k));
+  const code = codeKey ? String(cd[codeKey]) : '';
+  let district: number | null;
+  if (/^\d+$/.test(code)) {
+    const n = Number(code);
+    // 00 is an at-large seat, 98 a non-voting delegate (DC and the territories).
+    district = n === 0 || n === 98 ? null : n;
+  } else if (/at large/i.test(String(cd.BASENAME || cd.NAME || ''))) {
+    district = null;
+  } else {
+    return null;
+  }
+  const sessionText = String(cd.CDSESSN || cdKey?.match(/(\d+)(st|nd|rd|th)/)?.[1] || '');
+  const congress = /^\d+$/.test(sessionText) ? Number(sessionText) : null;
+  return { state: stateName, district, congress, matched_address: String(match.matchedAddress || '') };
+}
+
+async function geocodeDistrict(address: string): Promise<District | null> {
+  const wanted = currentCongress();
+  let first: District | null = null;
+  for (const vintage of CENSUS_VINTAGES) {
+    const params = new URLSearchParams({
+      address,
+      benchmark: 'Public_AR_Current',
+      vintage,
+      layers: 'all',
+      format: 'json',
+    });
+    const response = await fetch(`${CENSUS_GEOCODER}?${params.toString()}`, {
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error(`Census geocoder returned ${response.status}`);
+    const found = parseCensusDistrict(await response.json());
+    if (!found) return first; // address not found; later vintages won't find it either
+    if (found.congress === null || found.congress === wanted) return found;
+    first = first ?? found;
+  }
+  return first;
+}
+
+// The House member and two senators for a state and district.
+async function membersForDistrict(env: Env, state: string, district: number | null) {
+  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM legislators WHERE is_current = 1').first<{ n: number }>();
+  if ((count?.n ?? 0) === 0 && env.CONGRESS_API_KEY) await syncMembers(env);
+  const { results } = await env.DB.prepare(
+    `SELECT id, name, state, party, chamber, image_url, district FROM legislators
+     WHERE is_current = 1 AND state = ?
+       AND (chamber = 'Senate'
+         OR (chamber = 'House' AND (district = ? OR (? IS NULL AND (district IS NULL OR district = 0)))))
+     ORDER BY chamber, name`
+  )
+    .bind(state, district, district)
+    .all();
+  return results;
+}
+
+async function findRepresentatives(request: Request, env: Env): Promise<Response> {
+  const noStore = { 'Cache-Control': 'private, no-store' };
+  const address = (new URL(request.url).searchParams.get('address') || '').trim();
+  if (address.length < 5 || address.length > 200) {
+    return json({ error: 'Please enter a full street address, city, and state.' }, 400, noStore);
+  }
+  await ensureSchema(env);
+  // The address goes to the Census Bureau and nowhere else. It is never logged or saved.
+  let found: District | null;
+  try {
+    found = await geocodeDistrict(address);
+  } catch {
+    return json({ error: "We couldn't reach the Census Bureau's address lookup. Please try again in a minute." }, 502, noStore);
+  }
+  if (!found) {
+    return json(
+      { error: "We couldn't find that address. Try the full street address with city and state, or a ZIP code." },
+      404,
+      noStore
+    );
+  }
+  const members = await membersForDistrict(env, found.state, found.district);
+  return json({ ...found, members }, 200, noStore);
+}
+
+async function getMyDistrict(uid: string, env: Env): Promise<Response> {
+  await ensureSchema(env);
+  const row = await env.DB.prepare('SELECT state, district FROM user_districts WHERE user_id = ?')
+    .bind(uid)
+    .first<{ state: string; district: number | null }>();
+  if (!row) return json({ saved: false, members: [] }, 200, { 'Cache-Control': 'private, no-store' });
+  const members = await membersForDistrict(env, row.state, row.district);
+  return json({ saved: true, state: row.state, district: row.district, members }, 200, {
+    'Cache-Control': 'private, no-store',
+  });
+}
+
+async function saveMyDistrict(uid: string, request: Request, env: Env): Promise<Response> {
+  const body: any = await request.json().catch(() => ({}));
+  const state = String(body?.state || '');
+  const district = body?.district === null || body?.district === undefined ? null : Number(body.district);
+  if (district !== null && !(Number.isInteger(district) && district > 0 && district < 100)) {
+    return json({ error: 'Invalid district' }, 400);
+  }
+  await ensureSchema(env);
+  const known = await env.DB.prepare('SELECT 1 AS ok FROM legislators WHERE state = ? LIMIT 1').bind(state).first();
+  if (!known) return json({ error: 'Invalid state' }, 400);
+  await env.DB.prepare(
+    `INSERT INTO user_districts (user_id, state, district, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET state = excluded.state, district = excluded.district, updated_at = excluded.updated_at`
+  )
+    .bind(uid, state, district, new Date().toISOString())
+    .run();
+  return getMyDistrict(uid, env);
+}
+
+async function removeMyDistrict(uid: string, env: Env): Promise<Response> {
+  await ensureSchema(env);
+  await env.DB.prepare('DELETE FROM user_districts WHERE user_id = ?').bind(uid).run();
+  return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -867,6 +1020,17 @@ export default {
       const memberMatch = /^\/api\/members\/([^/]+)$/.exec(pathname);
       if (request.method === 'GET' && memberMatch) {
         return await getMember(decodeURIComponent(memberMatch[1]).toUpperCase(), env, ctx, request);
+      }
+      if (request.method === 'GET' && pathname === '/api/representatives') {
+        return await findRepresentatives(request, env);
+      }
+      if (pathname === '/api/me/district') {
+        const user = await getUser(request, env);
+        if (!user) return json({ error: 'Please sign in.' }, 401);
+        if (request.method === 'GET') return await getMyDistrict(user.uid, env);
+        if (request.method === 'PUT') return await saveMyDistrict(user.uid, request, env);
+        if (request.method === 'DELETE') return await removeMyDistrict(user.uid, env);
+        return json({ error: 'Not found' }, 404);
       }
       if (pathname === '/api/me/tracked' || pathname.startsWith('/api/me/tracked/')) {
         const user = await getUser(request, env);

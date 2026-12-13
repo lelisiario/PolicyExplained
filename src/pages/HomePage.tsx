@@ -1,6 +1,7 @@
 import { FormEvent, useContext, useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { Alert, Box, Button, Card, CardActionArea, CardContent, CircularProgress, Stack, TextField, Typography } from '@mui/material';
+import FindRepresentatives from '../components/FindRepresentatives';
 import LegislationCard from '../components/LegislationCard';
 import { AuthContext } from '../context/AuthContext';
 import { fetchBills } from '../services/bills';
@@ -9,7 +10,7 @@ import { Bill } from '../types/Legislation';
 const SECTIONS = [
   {
     title: 'Legislation',
-    text: 'Search every bill in the current Congress and see where each one stands.',
+    text: 'Search bills from the last three Congresses and see where each one stands.',
     to: '/legislation',
   },
   {
@@ -36,7 +37,7 @@ function Home() {
     let cancelled = false;
     fetchBills({ sort: 'updated' })
       .then((data) => {
-        if (!cancelled) setBills((data.bills || []).slice(0, 5));
+        if (!cancelled) setBills((data.bills || []).slice(0, 3));
       })
       .catch(() => {
         if (!cancelled) setError("The newest bills couldn't load right now. Please try again in a few minutes.");
@@ -59,29 +60,13 @@ function Home() {
     <Box sx={{ maxWidth: 1000, mx: 'auto', p: { xs: 2, md: 3 } }}>
       <Box sx={{ textAlign: 'center', py: { xs: 3, md: 5 } }}>
         <Typography variant="h3" component="h1" sx={{ fontSize: { xs: '2rem', md: '3rem' }, fontWeight: 'bold', mb: 2 }}>
-          What is Congress working on?
+          Who represents you in Congress?
         </Typography>
         <Typography sx={{ fontSize: { xs: '1rem', md: '1.2rem' }, color: 'text.secondary', maxWidth: 640, mx: 'auto', mb: 3 }}>
-          Policy Explained turns federal bills and the people who write them into plain language, straight from
-          official Congress.gov data.
+          Enter your address to meet your representative and two senators, then follow the bills they're working on,
+          in plain language from official Congress.gov data.
         </Typography>
-        <Box
-          component="form"
-          onSubmit={handleSearch}
-          sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, maxWidth: 560, mx: 'auto' }}
-        >
-          <TextField
-            fullWidth
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by topic or bill number, like 'housing' or 'HR 1'"
-            inputProps={{ 'aria-label': 'Search bills' }}
-            sx={{ backgroundColor: '#fff' }}
-          />
-          <Button type="submit" variant="contained" size="large">
-            Search bills
-          </Button>
-        </Box>
+        <FindRepresentatives hero />
       </Box>
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr 1fr' }, mb: 5 }}>
@@ -107,6 +92,21 @@ function Home() {
           See all bills
         </Button>
       </Stack>
+
+      <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', gap: 1, mb: 2, maxWidth: 560 }}>
+        <TextField
+          fullWidth
+          size="small"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search bills by topic or number, like 'housing' or 'HR 1'"
+          inputProps={{ 'aria-label': 'Search bills' }}
+          sx={{ backgroundColor: '#fff' }}
+        />
+        <Button type="submit" variant="outlined">
+          Search
+        </Button>
+      </Box>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
