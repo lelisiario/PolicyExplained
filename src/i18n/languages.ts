@@ -11,6 +11,7 @@ export interface Language {
 
 export const LANGUAGES: Language[] = [
   { code: 'en', name: 'English', englishName: 'English' },
+  { code: 'es', name: 'Español', englishName: 'Spanish' },
   { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Brazilian Portuguese' },
 ];
 

@@ -1021,11 +1021,16 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 // Languages bills can be translated into, with the name the model is given.
 // To add one, add it here and in src/i18n/languages.ts.
 const TRANSLATION_LANGUAGES: Record<string, string> = {
+  es: 'Spanish, in a neutral Latin American style used in the United States (español)',
   'pt-BR': 'Brazilian Portuguese (português do Brasil)',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  es:
+    'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
+    'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +
+    'sponsor = autor; cosponsor = coautor; Act = Ley; resolution = resolución; amendment = enmienda.',
   'pt-BR':
     'Use these Brazilian Portuguese terms: bill = projeto de lei; committee = comissão; subcommittee = subcomissão; ' +
     'House (of Representatives) = Câmara (dos Representantes); Senate = Senado; Speaker of the House = Presidente da Câmara; ' +
