@@ -2,11 +2,13 @@ import { useEffect, useState, FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Alert,
+  Autocomplete,
   Box,
   Button,
   CircularProgress,
   FormControl,
   InputLabel,
+  ListSubheader,
   MenuItem,
   Pagination,
   Select,
@@ -16,11 +18,19 @@ import {
 } from '@mui/material';
 import LegislationCard from '../components/LegislationCard';
 import { fetchBillFilters, fetchBills, ordinal } from '../services/bills';
-import { Bill, BillFilters } from '../types/Legislation';
+import { partyLetter } from '../services/members';
+import { Bill, BillFilters, SponsorOption } from '../types/Legislation';
 
 // Filters live in the page address (for example /legislation?search=health&chamber=House),
 // so a filtered list can be bookmarked or shared.
-const FILTER_KEYS = ['search', 'chamber', 'status', 'congress', 'sort'] as const;
+const FILTER_KEYS = ['search', 'chamber', 'status', 'congress', 'topic', 'sponsor', 'committee', 'sort'] as const;
+
+const sponsorLabel = (s: SponsorOption) => {
+  const tag = [partyLetter(s.party), s.state].filter(Boolean).join('-');
+  return tag ? `${s.name} (${tag})` : s.name;
+};
+
+const CHAMBER_ORDER = ['House', 'Senate', 'Joint'];
 
 export const LegislationListPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -35,6 +45,9 @@ export const LegislationListPage = () => {
   const chamber = searchParams.get('chamber') || '';
   const status = searchParams.get('status') || '';
   const congress = searchParams.get('congress') || '';
+  const topic = searchParams.get('topic') || '';
+  const sponsor = searchParams.get('sponsor') || '';
+  const committee = searchParams.get('committee') || '';
   const sort = searchParams.get('sort') || 'updated';
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
@@ -51,7 +64,7 @@ export const LegislationListPage = () => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fetchBills({ search, chamber, status, congress, sort, page })
+    fetchBills({ search, chamber, status, congress, topic, sponsor, committee, sort, page })
       .then((data) => {
         if (cancelled) return;
         setBills(data.bills || []);
@@ -68,7 +81,7 @@ export const LegislationListPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [search, chamber, status, congress, sort, page]);
+  }, [search, chamber, status, congress, topic, sponsor, committee, sort, page]);
 
   const updateParam = (key: (typeof FILTER_KEYS)[number], value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -97,7 +110,17 @@ export const LegislationListPage = () => {
   };
 
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const hasFilters = Boolean(search || chamber || status || congress);
+  const hasFilters = Boolean(search || chamber || status || congress || topic || sponsor || committee);
+
+  const sponsorOptions = filters?.sponsors || [];
+  const selectedSponsor = sponsorOptions.find((s) => s.id === sponsor) || null;
+  const committees = filters?.committees || [];
+  const committeeGroups = CHAMBER_ORDER.map((c) => ({
+    chamber: c,
+    items: committees.filter((item) => item.chamber === c),
+  })).filter((g) => g.items.length > 0);
+  // Sponsor and committee details are filled in over time in the background.
+  const stillLoadingNote = Boolean(sponsor || committee);
 
   return (
     <Box sx={{ maxWidth: 960, mx: 'auto', p: { xs: 2, md: 3 } }}>
@@ -105,7 +128,8 @@ export const LegislationListPage = () => {
         Legislation
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Search bills by keyword or bill number (like "HR 1234"), then narrow them down by chamber, status or Congress.
+        Search bills by keyword or bill number (like "HR 1234"), then narrow them down by chamber, status, Congress, topic,
+        sponsor or committee.
       </Typography>
 
       <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', gap: 1, mb: 2 }}>
@@ -122,7 +146,7 @@ export const LegislationListPage = () => {
         </Button>
       </Box>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
         <FormControl size="small" sx={{ minWidth: 140 }}>
           <InputLabel id="chamber-label">Chamber</InputLabel>
           <Select labelId="chamber-label" label="Chamber" value={chamber} onChange={(e) => updateParam('chamber', e.target.value)}>
@@ -167,6 +191,55 @@ export const LegislationListPage = () => {
           </Select>
         </FormControl>
 
+      </Stack>
+
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+        <FormControl size="small" sx={{ minWidth: 200, flex: 1 }}>
+          <InputLabel id="topic-label">Topic</InputLabel>
+          <Select labelId="topic-label" label="Topic" value={topic} onChange={(e) => updateParam('topic', e.target.value)}>
+            <MenuItem value="">Any topic</MenuItem>
+            {(filters?.topics || []).map((t) => (
+              <MenuItem key={t} value={t}>
+                {t}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        <Autocomplete
+          size="small"
+          sx={{ minWidth: 220, flex: 1 }}
+          options={sponsorOptions}
+          value={selectedSponsor}
+          onChange={(_, value) => updateParam('sponsor', value ? value.id : '')}
+          getOptionLabel={sponsorLabel}
+          isOptionEqualToValue={(a, b) => a.id === b.id}
+          groupBy={(s) => s.chamber}
+          renderInput={(params) => <TextField {...params} label="Sponsor" placeholder="Type a name" />}
+          noOptionsText="No matching members"
+        />
+
+        <FormControl size="small" sx={{ minWidth: 200, flex: 1 }} disabled={committeeGroups.length === 0 && !committee}>
+          <InputLabel id="committee-label">Committee</InputLabel>
+          <Select
+            labelId="committee-label"
+            label="Committee"
+            value={committees.some((c) => c.code === committee) ? committee : ''}
+            onChange={(e) => updateParam('committee', e.target.value)}
+            MenuProps={{ PaperProps: { sx: { maxHeight: 420 } } }}
+          >
+            <MenuItem value="">Any committee</MenuItem>
+            {committeeGroups.flatMap((g) => [
+              <ListSubheader key={`h-${g.chamber}`}>{g.chamber}</ListSubheader>,
+              ...g.items.map((c) => (
+                <MenuItem key={c.code} value={c.code}>
+                  {c.name}
+                </MenuItem>
+              )),
+            ])}
+          </Select>
+        </FormControl>
+
         {hasFilters && (
           <Button onClick={clearAll} sx={{ alignSelf: { sm: 'center' } }}>
             Clear all
@@ -183,6 +256,7 @@ export const LegislationListPage = () => {
       ) : bills.length === 0 ? (
         <Alert severity="info">
           {hasFilters ? 'No bills match these filters. Try fewer filters or different words.' : 'No bills found yet.'}
+          {stillLoadingNote && ' Sponsor and committee details are still being added for older bills, so more results will show up over the next few days.'}
         </Alert>
       ) : (
         <>

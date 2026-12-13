@@ -108,7 +108,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           disabled={loading}
           sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3, py: 1.25, '&:hover': { backgroundColor: colors.navyHover } }}
         >
-          Find my representatives
+          Find my Representatives
         </Button>
       </Box>
       <Typography
@@ -140,7 +140,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
       {result && (
         <Box sx={{ mt: 3, textAlign: 'left' }} aria-live="polite">
           <Typography variant="h6" component="h2" gutterBottom>
-            Your representatives for {districtLabel(result.state, result.district)}
+            Your Representatives for {districtLabel(result.state, result.district)}
           </Typography>
           {result.members.length === 0 ? (
             <Alert severity="info">

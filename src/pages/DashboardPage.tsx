@@ -76,7 +76,7 @@ function Dashboard() {
       )}
 
       <Typography variant="h5" component="h2" sx={{ mt: 2, mb: 2 }}>
-        My representatives
+        My Representatives
       </Typography>
       {districtError && (
         <Alert severity="warning" sx={{ mb: 2 }}>

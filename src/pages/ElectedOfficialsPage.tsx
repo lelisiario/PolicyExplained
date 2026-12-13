@@ -30,7 +30,7 @@ function ElectedOfficials() {
         sx={{ mb: 4, p: { xs: 2.5, md: 4 }, borderRadius: 4, backgroundColor: colors.cream, border: `1px solid ${colors.creamBorder}` }}
       >
         <Typography variant="h5" component="h2" sx={{ color: colors.navy, mb: 2 }}>
-          Find your representatives
+          Find your Representatives
         </Typography>
         <FindRepresentatives />
       </Box>

@@ -95,6 +95,21 @@ async function ensureSchema(env: Env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_status ON bills(status)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_chamber ON bills(chamber)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_legislators_current ON legislators(is_current, chamber)'),
+    // Committees and which bills were sent to each, for the Committee filter.
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS committees (
+        code TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        chamber TEXT NOT NULL
+      )`
+    ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS bill_committees (
+        committee_code TEXT NOT NULL,
+        bill_id TEXT NOT NULL,
+        PRIMARY KEY (committee_code, bill_id)
+      ) WITHOUT ROWID`
+    ),
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS tracked_items (
         user_id TEXT NOT NULL,
@@ -115,7 +130,24 @@ async function ensureSchema(env: Env) {
       )`
     ),
   ]);
+  await ensureFilterIndexes(env);
   schemaReady = true;
+}
+
+// Indexes for the Topic and Sponsor filters. Building one on a table of about
+// 50,000 bills writes a row per bill, so each is built once and its cost is
+// counted against the day's background write budget (see addWrites).
+async function ensureFilterIndexes(env: Env) {
+  const done = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'filter_indexes'").first<{ value: string }>();
+  if (done?.value === '2') return;
+  const results = await env.DB.batch([
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_policy_area ON bills(policy_area)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_sponsor ON bills(sponsor_id) WHERE sponsor_id IS NOT NULL'),
+    env.DB.prepare(
+      "INSERT INTO sync_state (key, value) VALUES ('filter_indexes', '2') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    ),
+  ]);
+  await addWrites(env, rowsWritten(results));
 }
 
 // ---------- Helpers ----------
@@ -386,11 +418,12 @@ async function syncBackfill(env: Env): Promise<number> {
 }
 
 // Congress.gov's bill list doesn't include each bill's policy area, so it is
-// looked up one bill at a time, newest first. 40 bills every 5 minutes is
-// 480 an hour, well under Congress.gov's limit of 5,000 requests an hour and
-// the free plan's 50 outside requests per run. A bill with no policy area yet
+// looked up one bill at a time, newest first. 25 bills every 5 minutes is
+// 300 an hour, well under Congress.gov's limit of 5,000 requests an hour. With
+// the sponsor and committee jobs below, each 5-minute run makes at most 45
+// outside requests, under the free plan's 50. A bill with no policy area yet
 // is saved as '' and looked up again when Congress.gov next changes it.
-const POLICY_AREAS_PER_RUN = 40;
+const POLICY_AREAS_PER_RUN = 25;
 
 async function savePolicyArea(env: Env, id: string, policyArea: string | null | undefined) {
   const area = policyArea || '';
@@ -407,7 +440,9 @@ async function syncPolicyAreas(env: Env): Promise<number> {
   )
     .bind(POLICY_AREAS_PER_RUN)
     .all<{ id: string }>();
-  const stmt = env.DB.prepare('UPDATE bills SET policy_area = ?, policy_search = ? WHERE id = ?');
+  const stmt = env.DB.prepare(
+    'UPDATE bills SET policy_area = ?, policy_search = ?, sponsor_id = COALESCE(?, sponsor_id) WHERE id = ?'
+  );
   const updates: D1PreparedStatement[] = [];
   for (const { id } of results) {
     const match = /^(\d+)-([a-z]+)-(\d+)$/.exec(id);
@@ -416,7 +451,8 @@ async function syncPolicyAreas(env: Env): Promise<number> {
     try {
       const data = await congressGet(env, `/bill/${congress}/${type}/${number}`);
       const area: string = data?.bill?.policyArea?.name || '';
-      updates.push(stmt.bind(area, area ? searchText(area) : '', id));
+      const sponsor: string | null = data?.bill?.sponsors?.[0]?.bioguideId || null;
+      updates.push(stmt.bind(area, area ? searchText(area) : '', sponsor, id));
     } catch (err) {
       // Stop for this run if Congress.gov is having trouble; try again next time.
       console.error('Policy area lookup failed:', err);
@@ -425,6 +461,235 @@ async function syncPolicyAreas(env: Env): Promise<number> {
   }
   if (updates.length) await env.DB.batch(updates);
   return updates.length;
+}
+
+// ---------- Sponsors and committees (for the Legislation filters) ----------
+
+// D1's free plan allows 100,000 rows written a day. The background jobs that
+// fill in sponsors and committees stop for the day once they've written this
+// many, leaving room for new bills, policy areas and people's tracked items.
+const DAILY_BACKFILL_WRITES = 45000;
+const SPONSOR_REQUESTS_PER_RUN = 10;
+const COMMITTEE_REQUESTS_PER_RUN = 10;
+
+function rowsWritten(results: { meta?: any }[]): number {
+  return results.reduce((sum, r) => sum + (Number(r?.meta?.rows_written) || 0), 0);
+}
+
+function writesKey() {
+  return `writes_${new Date().toISOString().slice(0, 10)}`;
+}
+
+async function writesToday(env: Env): Promise<number> {
+  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(writesKey()).first<{ value: string }>();
+  return Number(row?.value) || 0;
+}
+
+async function addWrites(env: Env, n: number) {
+  if (!n) return;
+  await env.DB.prepare(
+    `INSERT INTO sync_state (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(CAST(value AS INTEGER) + ? AS INTEGER) AS TEXT)`
+  )
+    .bind(writesKey(), String(n), n)
+    .run();
+}
+
+async function getState(env: Env, key: string): Promise<string | null> {
+  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
+  return row?.value ?? null;
+}
+
+async function setState(env: Env, key: string, value: string) {
+  await env.DB.prepare(
+    'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  )
+    .bind(key, value)
+    .run();
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Fills in who sponsored each bill, one member of Congress at a time, from
+// their list of sponsored bills (250 bills per request, newest first). New
+// bills get their sponsor from the policy area job above, so a full pass over
+// all members only needs to run once a week.
+async function syncSponsors(env: Env): Promise<number> {
+  await ensureSchema(env);
+  if ((await writesToday(env)) >= DAILY_BACKFILL_WRITES) return 0;
+
+  const finished = await getState(env, 'sponsors_pass_done');
+  if (finished && Date.now() - Date.parse(finished) < WEEK_MS) return 0;
+
+  const { results: members } = await env.DB.prepare(
+    'SELECT id FROM legislators WHERE is_current = 1 ORDER BY id'
+  ).all<{ id: string }>();
+  if (!members.length) return 0;
+
+  const kept = keptCongresses();
+  const oldest = Math.min(...kept);
+  // Cursor: "<member index>:<offset>"
+  const [startIndex, startOffset] = (await getState(env, 'sponsors_cursor') || '0:0').split(':').map(Number);
+  let index = startIndex || 0;
+  let offset = startOffset || 0;
+  let requests = 0;
+  let written = 0;
+
+  const stmt = env.DB.prepare(
+    `UPDATE bills SET
+       sponsor_id = ?1,
+       policy_area = COALESCE(policy_area, ?2),
+       policy_search = CASE WHEN policy_area IS NULL AND ?3 IS NOT NULL THEN ?3 ELSE policy_search END
+     WHERE id = ?4 AND (sponsor_id IS NOT ?1 OR (policy_area IS NULL AND ?2 IS NOT NULL))`
+  );
+
+  while (index < members.length && requests < SPONSOR_REQUESTS_PER_RUN) {
+    const memberId = members[index].id;
+    let data: any;
+    try {
+      data = await congressGet(env, `/member/${memberId}/sponsored-legislation`, {
+        limit: '250',
+        offset: String(offset),
+      });
+    } catch (err) {
+      console.error('Sponsored bills lookup failed:', err);
+      break;
+    }
+    requests += 1;
+    const items: any[] = data?.sponsoredLegislation ?? [];
+    const updates = items
+      .filter((b) => b?.type && b?.number && kept.includes(Number(b.congress)))
+      .map((b) => {
+        const area: string | null = b.policyArea?.name || null;
+        return stmt.bind(memberId, area, area ? searchText(area) : null, `${b.congress}-${String(b.type).toLowerCase()}-${b.number}`);
+      });
+    if (updates.length) {
+      const n = rowsWritten(await env.DB.batch(updates));
+      written += n;
+    }
+    // The list is newest first, so stop once it reaches bills older than the
+    // Congresses the site keeps.
+    const last = items[items.length - 1];
+    const reachedOld = last && Number(last.congress) < oldest;
+    if (items.length < 250 || reachedOld || offset >= 1000) {
+      index += 1;
+      offset = 0;
+    } else {
+      offset += 250;
+    }
+  }
+
+  await addWrites(env, written);
+  if (index >= members.length) {
+    await setState(env, 'sponsors_cursor', '0:0');
+    await setState(env, 'sponsors_pass_done', new Date().toISOString());
+  } else {
+    await setState(env, 'sponsors_cursor', `${index}:${offset}`);
+  }
+  return written;
+}
+
+// Committees: the list is refreshed once a week (3 requests per Congress),
+// then each committee's referred bills are read 250 at a time. A full pass
+// runs once a day; after the first one it only asks for bills changed since
+// the last pass.
+async function syncCommitteeList(env: Env): Promise<number> {
+  const statements: D1PreparedStatement[] = [];
+  const stmt = env.DB.prepare(
+    'INSERT INTO committees (code, name, chamber) VALUES (?, ?, ?) ON CONFLICT(code) DO UPDATE SET name = excluded.name, chamber = excluded.chamber'
+  );
+  const seen = new Set<string>();
+  // Newest Congress first, so a renamed committee keeps its current name.
+  for (const congress of keptCongresses()) {
+    for (const chamber of ['house', 'senate', 'joint']) {
+      const data = await congressGet(env, `/committee/${congress}/${chamber}`, { limit: '250' });
+      for (const c of data?.committees ?? []) {
+        const code = String(c?.systemCode || '').toLowerCase();
+        // Full committees only; bills are listed under the full committee.
+        if (!code || c?.parent || seen.has(code)) continue;
+        seen.add(code);
+        statements.push(stmt.bind(code, String(c.name || code), String(c.chamber || chamber)));
+      }
+    }
+  }
+  if (statements.length) await addWrites(env, rowsWritten(await env.DB.batch(statements)));
+  await setState(env, 'committees_listed', new Date().toISOString());
+  return statements.length;
+}
+
+async function syncCommitteeBills(env: Env): Promise<number> {
+  await ensureSchema(env);
+  if ((await writesToday(env)) >= DAILY_BACKFILL_WRITES) return 0;
+
+  const listed = await getState(env, 'committees_listed');
+  if (!listed || Date.now() - Date.parse(listed) > WEEK_MS) {
+    await syncCommitteeList(env);
+    return 0; // the list used this run's requests
+  }
+
+  const finished = await getState(env, 'committee_pass_done');
+  if (finished && Date.now() - Date.parse(finished) < 24 * 60 * 60 * 1000) return 0;
+
+  const { results: committees } = await env.DB.prepare('SELECT code, chamber FROM committees ORDER BY code').all<{
+    code: string;
+    chamber: string;
+  }>();
+  if (!committees.length) return 0;
+
+  const kept = keptCongresses();
+  // Only ask for bills changed since two days before the last full pass, or
+  // since the oldest kept Congress began, the first time.
+  const since = finished
+    ? new Date(Date.parse(finished) - 2 * 24 * 60 * 60 * 1000)
+    : new Date(Date.UTC(1789 + (Math.min(...kept) - 1) * 2, 0, 1));
+  const fromDateTime = since.toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  const [startIndex, startOffset] = (await getState(env, 'committee_cursor') || '0:0').split(':').map(Number);
+  let index = startIndex || 0;
+  let offset = startOffset || 0;
+  let requests = 0;
+  let written = 0;
+  const stmt = env.DB.prepare('INSERT OR IGNORE INTO bill_committees (committee_code, bill_id) VALUES (?, ?)');
+
+  while (index < committees.length && requests < COMMITTEE_REQUESTS_PER_RUN) {
+    const { code, chamber } = committees[index];
+    let data: any;
+    try {
+      data = await congressGet(env, `/committee/${chamber.toLowerCase()}/${code}/bills`, {
+        limit: '250',
+        offset: String(offset),
+        fromDateTime,
+      });
+    } catch (err) {
+      // A committee Congress.gov no longer lists: skip it.
+      console.error(`Committee bills lookup failed for ${code}:`, err);
+      requests += 1;
+      index += 1;
+      offset = 0;
+      continue;
+    }
+    requests += 1;
+    const items: any[] = data?.['committee-bills']?.bills ?? data?.committeeBills?.bills ?? [];
+    const inserts = items
+      .filter((b) => b?.type && b?.number && kept.includes(Number(b.congress)))
+      .map((b) => stmt.bind(code, `${b.congress}-${String(b.type).toLowerCase()}-${b.number}`));
+    if (inserts.length) written += rowsWritten(await env.DB.batch(inserts));
+    if (items.length < 250 || offset >= 50000) {
+      index += 1;
+      offset = 0;
+    } else {
+      offset += 250;
+    }
+  }
+
+  await addWrites(env, written);
+  if (index >= committees.length) {
+    await setState(env, 'committee_cursor', '0:0');
+    await setState(env, 'committee_pass_done', new Date().toISOString());
+  } else {
+    await setState(env, 'committee_cursor', `${index}:${offset}`);
+  }
+  return written;
 }
 
 // Removes bills from Congresses older than the ones the site keeps, unless
@@ -464,6 +729,9 @@ async function getBills(request: Request, env: Env): Promise<Response> {
   const chamber = url.searchParams.get('chamber') || '';
   const status = url.searchParams.get('status') || '';
   const congress = url.searchParams.get('congress') || '';
+  const topic = (url.searchParams.get('topic') || '').trim();
+  const sponsor = (url.searchParams.get('sponsor') || '').trim().toUpperCase();
+  const committee = (url.searchParams.get('committee') || '').trim().toLowerCase();
   const sort = SORTS[url.searchParams.get('sort') || ''] || SORTS.updated;
   const page = Math.max(1, Math.floor(Number(url.searchParams.get('page')) || 1));
 
@@ -489,6 +757,18 @@ async function getBills(request: Request, env: Env): Promise<Response> {
     where += ' AND congress = ?';
     params.push(Number(congress));
   }
+  if (topic) {
+    where += ' AND policy_area = ?';
+    params.push(topic);
+  }
+  if (sponsor) {
+    where += ' AND sponsor_id = ?';
+    params.push(sponsor);
+  }
+  if (committee) {
+    where += ' AND id IN (SELECT bill_id FROM bill_committees WHERE committee_code = ?)';
+    params.push(committee);
+  }
 
   await ensureSchema(env);
   if (search) await fillSearchText(env);
@@ -498,7 +778,7 @@ async function getBills(request: Request, env: Env): Promise<Response> {
   let total = countRow?.total ?? 0;
 
   // First visit with an empty database: fill it once so the page isn't blank.
-  if (total === 0 && !search && !chamber && !status && !congress && env.CONGRESS_API_KEY) {
+  if (total === 0 && !search && !chamber && !status && !congress && !topic && !sponsor && !committee && env.CONGRESS_API_KEY) {
     await syncLatest(env);
     total = (await env.DB.prepare('SELECT COUNT(*) AS total FROM bills').first<{ total: number }>())?.total ?? 0;
   }
@@ -510,7 +790,51 @@ async function getBills(request: Request, env: Env): Promise<Response> {
   return json({ bills: results, total, page, pageSize: PAGE_SIZE }, 200, { 'Cache-Control': 'public, max-age=60' });
 }
 
-async function getFilters(env: Env): Promise<Response> {
+// Congress.gov's fixed list of policy areas (each bill gets one).
+const POLICY_AREAS = [
+  'Agriculture and Food',
+  'Animals',
+  'Armed Forces and National Security',
+  'Arts, Culture, Religion',
+  'Civil Rights and Liberties, Minority Issues',
+  'Commerce',
+  'Congress',
+  'Crime and Law Enforcement',
+  'Economics and Public Finance',
+  'Education',
+  'Emergency Management',
+  'Energy',
+  'Environmental Protection',
+  'Families',
+  'Finance and Financial Sector',
+  'Foreign Trade and International Finance',
+  'Government Operations and Politics',
+  'Health',
+  'Housing and Community Development',
+  'Immigration',
+  'International Affairs',
+  'Labor and Employment',
+  'Law',
+  'Native Americans',
+  'Private Legislation',
+  'Public Lands and Natural Resources',
+  'Science, Technology, Communications',
+  'Social Sciences and History',
+  'Social Welfare',
+  'Sports and Recreation',
+  'Taxation',
+  'Transportation and Public Works',
+  'Water Resources Development',
+];
+
+async function getFilters(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  // The lists change at most daily, so keep a copy at Cloudflare's edge for
+  // an hour instead of reading about 600 rows on every visit.
+  const cache = (caches as any).default as Cache;
+  const cacheKey = new Request(new URL('/api/bill-filters?v=2', request.url).toString());
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached as unknown as Response;
+
   await ensureSchema(env);
   // List the current Congress, plus each older kept Congress once all of its
   // bills have loaded, so the menu never offers a half-empty Congress.
@@ -522,11 +846,29 @@ async function getFilters(env: Env): Promise<Response> {
       .first<{ value: string }>();
     if (row?.value === 'done') congresses.push(congress);
   }
-  return json(
-    { congresses, statuses: STATUSES, chambers: ['House', 'Senate'] },
+  const { results: sponsors } = await env.DB.prepare(
+    `SELECT id, name, state, party, chamber FROM legislators WHERE is_current = 1 ORDER BY name`
+  ).all();
+  // Only committees that have bills loaded so far.
+  const { results: committees } = await env.DB.prepare(
+    `SELECT code, name, chamber FROM committees c
+     WHERE EXISTS (SELECT 1 FROM bill_committees bc WHERE bc.committee_code = c.code)
+     ORDER BY chamber, name`
+  ).all();
+  const response = json(
+    {
+      congresses,
+      statuses: STATUSES,
+      chambers: ['House', 'Senate'],
+      topics: POLICY_AREAS,
+      sponsors,
+      committees,
+    },
     200,
-    { 'Cache-Control': 'public, max-age=300' }
+    { 'Cache-Control': 'public, max-age=3600' }
   );
+  ctx.waitUntil(cache.put(cacheKey, response.clone() as any));
+  return response;
 }
 
 // One bill, with details fetched live from Congress.gov (sponsor, summary, etc.).
@@ -1073,7 +1415,7 @@ export default {
         return await getBills(request, env);
       }
       if (request.method === 'GET' && pathname === '/api/bill-filters') {
-        return await getFilters(env);
+        return await getFilters(request, env, ctx);
       }
       const billMatch = /^\/api\/bills\/([^/]+)$/.exec(pathname);
       if (request.method === 'GET' && billMatch) {
@@ -1134,12 +1476,28 @@ export default {
   // Runs on the cron schedule in wrangler.json: refreshes the newest bills,
   // adds 250 older ones from the current Congress, and refreshes members daily.
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
-    // Every 5 minutes: look up policy areas. Every hour: everything else.
+    // Every 5 minutes: look up policy areas, sponsors and committees. Every hour: everything else.
     if (controller.cron === '*/5 * * * *') {
+      // One after another, so the three jobs never run more than 45 outside
+      // requests at once.
       ctx.waitUntil(
-        syncPolicyAreas(env)
-          .then((n) => console.log(`Saved policy areas for ${n} bills`))
-          .catch((err) => console.error('Policy area sync failed:', err))
+        (async () => {
+          try {
+            console.log(`Saved policy areas for ${await syncPolicyAreas(env)} bills`);
+          } catch (err) {
+            console.error('Policy area sync failed:', err);
+          }
+          try {
+            console.log(`Saved sponsors (${await syncSponsors(env)} rows)`);
+          } catch (err) {
+            console.error('Sponsor sync failed:', err);
+          }
+          try {
+            console.log(`Saved committee referrals (${await syncCommitteeBills(env)} rows)`);
+          } catch (err) {
+            console.error('Committee sync failed:', err);
+          }
+        })()
       );
       return;
     }
