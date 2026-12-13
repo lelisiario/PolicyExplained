@@ -1023,10 +1023,23 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 const TRANSLATION_LANGUAGES: Record<string, string> = {
   es: 'Spanish, in a neutral Latin American style used in the United States (español)',
   'pt-BR': 'Brazilian Portuguese (português do Brasil)',
+  'zh-Hans': 'Simplified Chinese (简体中文), written in standard Mandarin Chinese',
+  'zh-Hant': 'Traditional Chinese (繁體中文), using the vocabulary used in Taiwan',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  'zh-Hans':
+    'Use these Simplified Chinese terms: bill = 法案; committee = 委员会; subcommittee = 小组委员会; ' +
+    'House (of Representatives) = 众议院; Senate = 参议院; Speaker of the House = 众议院议长; ' +
+    'sponsor = 提案人; cosponsor = 联署人; resolution = 决议案; amendment = 修正案. ' +
+    'Translate an Act\'s name ending in 法案 and use full-width Chinese punctuation, but put the English name in ordinary parentheses.',
+  'zh-Hant':
+    'Use these Traditional Chinese terms: bill = 法案; committee = 委員會; subcommittee = 小組委員會; ' +
+    'House (of Representatives) = 眾議院; Senate = 參議院; Speaker of the House = 眾議院議長; ' +
+    'sponsor = 提案人; cosponsor = 連署人; resolution = 決議案; amendment = 修正案. ' +
+    'Write only Traditional characters, never Simplified. ' +
+    'Translate an Act\'s name ending in 法案 and use full-width Chinese punctuation, but put the English name in ordinary parentheses.',
   es:
     'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
     'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +
