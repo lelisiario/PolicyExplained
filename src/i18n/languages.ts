@@ -16,6 +16,7 @@ export const LANGUAGES: Language[] = [
   { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Brazilian Portuguese' },
   { code: 'zh-Hans', name: '简体中文', englishName: 'Chinese (Simplified)', short: '简' },
   { code: 'zh-Hant', name: '繁體中文', englishName: 'Chinese (Traditional)', short: '繁' },
+  { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
 ];
 
 export const DEFAULT_LANGUAGE = 'en';

@@ -1025,6 +1025,7 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   'pt-BR': 'Brazilian Portuguese (português do Brasil)',
   'zh-Hans': 'Simplified Chinese (简体中文), written in standard Mandarin Chinese',
   'zh-Hant': 'Traditional Chinese (繁體中文), using the vocabulary used in Taiwan',
+  vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
@@ -1040,6 +1041,12 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'sponsor = 提案人; cosponsor = 連署人; resolution = 決議案; amendment = 修正案. ' +
     'Write only Traditional characters, never Simplified. ' +
     'Translate an Act\'s name ending in 法案 and use full-width Chinese punctuation, but put the English name in ordinary parentheses.',
+  vi:
+    'Use these Vietnamese terms: bill = dự luật; Act = Đạo luật; committee = ủy ban; subcommittee = tiểu ban; ' +
+    'House (of Representatives) = Hạ viện; Senate = Thượng viện; Congress = Quốc hội; Speaker of the House = Chủ tịch Hạ viện; ' +
+    'Representative = dân biểu; Senator = thượng nghị sĩ; sponsor = người đề xuất; cosponsor = người đồng đề xuất; ' +
+    'resolution = nghị quyết; amendment = sửa đổi (tu chính án for the Constitution). ' +
+    'Always write every Vietnamese tone mark and accent.',
   es:
     'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
     'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +

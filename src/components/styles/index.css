@@ -26,6 +26,16 @@ html {
 :root:lang(zh) .MuiTypography-root {
   letter-spacing: normal;
 }
+/* Vietnamese: Inter's Vietnamese letters load from Google Fonts on their own.
+   Headings get a little more line height so stacked accent marks (like ế, ỗ)
+   don't touch the line above. */
+:root:lang(vi) .MuiTypography-h1,
+:root:lang(vi) .MuiTypography-h2,
+:root:lang(vi) .MuiTypography-h3,
+:root:lang(vi) .MuiTypography-h4,
+:root:lang(vi) .MuiTypography-h5 {
+  line-height: 1.35;
+}
 
 body {
   font-family: var(--pe-font);
