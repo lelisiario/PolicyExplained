@@ -1,5 +1,6 @@
 import type { User } from 'firebase/auth';
 import { Official } from '../types/Official';
+import { en, Messages } from '../i18n/en';
 
 export interface DistrictResult {
   state: string;
@@ -51,6 +52,7 @@ export function removeMyDistrict(user: User): Promise<void> {
   return authed(user, { method: 'DELETE' });
 }
 
-export function districtLabel(state: string, district: number | null | undefined): string {
-  return district ? `${state}, District ${district}` : `${state} (at large)`;
+export function districtLabel(state: string, district: number | null | undefined, m: Messages = en): string {
+  const place = m.states[state] || state;
+  return district ? m.reps.district(place, district) : m.reps.atLarge(place);
 }

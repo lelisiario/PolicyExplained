@@ -5,6 +5,7 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import { AuthContext } from '../context/AuthContext';
 import { TrackedContext, TrackedType } from '../context/TrackedContext';
+import { useI18n, label } from '../i18n/I18nContext';
 
 interface TrackButtonProps {
   type: TrackedType;
@@ -18,6 +19,7 @@ const TrackButton = ({ type, id }: TrackButtonProps) => {
   const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const { m } = useI18n();
 
   if (!auth?.currentUser || !tracked) {
     return (
@@ -26,7 +28,7 @@ const TrackButton = ({ type, id }: TrackButtonProps) => {
         startIcon={<BookmarkBorderIcon />}
         onClick={() => navigate('/login', { state: { from: location.pathname } })}
       >
-        Sign in to track
+        {m.track.signInToTrack}
       </Button>
     );
   }
@@ -40,7 +42,7 @@ const TrackButton = ({ type, id }: TrackButtonProps) => {
       if (isOn) await tracked.untrack(type, id);
       else await tracked.track(type, id);
     } catch (err: any) {
-      setError(err.message || "That didn't save. Please try again.");
+      setError(err.message ? label(m.serverErrors, err.message) : m.common.saveError);
     } finally {
       setBusy(false);
     }
@@ -55,7 +57,7 @@ const TrackButton = ({ type, id }: TrackButtonProps) => {
         disabled={busy}
         aria-pressed={isOn}
       >
-        {isOn ? 'Tracking' : 'Track'}
+        {isOn ? m.track.tracking : m.track.track}
       </Button>
       {error && (
         <span role="alert" style={{ color: '#8A4B08', marginLeft: 8, fontSize: 14 }}>

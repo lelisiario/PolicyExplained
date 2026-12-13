@@ -1,0 +1,27 @@
+// Languages the site can be read in. To add one:
+// 1. Copy src/i18n/pt-BR.tsx to a new file named for the language code and translate it.
+// 2. Add the language below, and to the loaders list in I18nContext.tsx.
+// 3. Add it to TRANSLATION_LANGUAGES in worker/index.ts so bills can be translated too.
+export interface Language {
+  code: string; // BCP 47 code, like "pt-BR"
+  name: string; // the language's name in that language
+  englishName: string;
+  dir?: 'ltr' | 'rtl';
+}
+
+export const LANGUAGES: Language[] = [
+  { code: 'en', name: 'English', englishName: 'English' },
+  { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Brazilian Portuguese' },
+];
+
+export const DEFAULT_LANGUAGE = 'en';
+
+export function findLanguage(code: string | null | undefined): Language | undefined {
+  if (!code) return undefined;
+  const lower = code.toLowerCase();
+  return (
+    LANGUAGES.find((l) => l.code.toLowerCase() === lower) ||
+    // "pt", "pt-PT" or "pt-br" all find Brazilian Portuguese until other varieties are added.
+    LANGUAGES.find((l) => l.code.toLowerCase().split('-')[0] === lower.split('-')[0])
+  );
+}

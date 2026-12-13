@@ -1,0 +1,501 @@
+import { ReactNode } from 'react';
+
+// Every word the site shows, in English. Other languages copy this file's
+// shape exactly (TypeScript checks that nothing is missing).
+// Entries that are functions fill in numbers, names or links.
+
+const ordinal = (n: number) => {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+};
+
+export const en = {
+  locale: 'en-US',
+
+  common: {
+    loading: 'Loading',
+    clearAll: 'Clear all',
+    search: 'Search',
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    dashboard: 'Dashboard',
+    cancel: 'Cancel',
+    go: 'Go',
+    tryAgainError: 'Something went wrong. Please try again.',
+    saveError: "That didn't save. Please try again.",
+  },
+
+  language: {
+    label: 'Language',
+    choose: 'Choose a language',
+  },
+
+  header: {
+    openMenu: 'Open menu',
+    homeLabel: 'PolicyExplained home',
+    searchPlaceholder: 'Search bills...',
+    searchLabel: 'Search bills',
+  },
+
+  nav: {
+    home: 'Home',
+    dashboard: 'Dashboard',
+    legislation: 'Legislation',
+    electedOfficials: 'Elected Officials',
+    allOfficials: 'All officials',
+    house: 'House of Representatives',
+    senators: 'Senators',
+    president: 'President',
+    vicePresident: 'Vice President',
+    scotus: 'SCOTUS',
+    educationalResources: 'Educational Resources',
+    interactiveMap: 'Interactive Map',
+  },
+
+  footer: {
+    label: 'Footer',
+    patreon: 'Support me on Patreon',
+    dataSource: 'Bill information comes from the official Congress.gov API.',
+  },
+
+  // Labels for values that come from Congress.gov. Anything not listed shows as is.
+  chambers: {
+    House: 'House',
+    Senate: 'Senate',
+    Joint: 'Joint',
+  } as Record<string, string>,
+  statuses: {
+    Introduced: 'Introduced',
+    'In Committee': 'In Committee',
+    'Passed House': 'Passed House',
+    'Passed Senate': 'Passed Senate',
+    'Sent to President': 'Sent to President',
+    'Became Law': 'Became Law',
+    Vetoed: 'Vetoed',
+  } as Record<string, string>,
+  parties: {
+    Democratic: 'Democratic',
+    Republican: 'Republican',
+    Independent: 'Independent',
+  } as Record<string, string>,
+  policyAreas: {} as Record<string, string>,
+  states: {} as Record<string, string>,
+
+  // Error messages the server sends, so they can be shown in other languages.
+  serverErrors: {} as Record<string, string>,
+
+  bills: {
+    congress: (n: number) => `${ordinal(n)} Congress`,
+    latestAction: 'Latest action',
+    latestActionOn: (date: string) => `Latest action (${date})`,
+  },
+
+  home: {
+    heroTitle: 'Who represents you in Congress?',
+    heroText:
+      "Enter your address to meet your representative and two senators, then follow the bills they're working on, in plain language from official Congress.gov data.",
+    sections: {
+      legislation: {
+        title: 'Legislation',
+        text: 'Search bills from the last three Congresses and see where each one stands.',
+        link: 'Browse bills',
+      },
+      officials: {
+        title: 'Elected Officials',
+        text: 'Find your senators and representative, and see the bills they sponsor.',
+        link: 'Meet your officials',
+      },
+      learn: {
+        title: 'How Congress Works',
+        text: 'Plain-language guides to how a bill becomes law, the three branches, and common terms.',
+        link: 'Start learning',
+      },
+    },
+    latestTitle: 'Latest activity in Congress',
+    seeAll: 'See all bills',
+    loadingLatest: 'Loading the newest bills',
+    latestError: "The newest bills couldn't load right now. Please try again in a few minutes.",
+    noBills: 'No bills have loaded yet. Check back soon.',
+    followTitle: 'Follow the bills you care about',
+    followText: 'Make a free account to track bills and officials on your own Dashboard.',
+    followButton: 'Sign in or sign up',
+  },
+
+  reps: {
+    placeholder: 'Your home address, like 123 Main St, Sacramento, CA',
+    addressLabel: 'Your home address',
+    button: 'Find My Representatives',
+    privacy:
+      "Enter your full street address, city and state. We send it to the U.S. Census Bureau only to find your district, and we don't keep it.",
+    looking: 'Looking up your district',
+    zipHint:
+      "A ZIP code alone isn't enough, because many ZIP codes are split between more than one district. Please add your street address, city and state, like 123 Main St, Vacaville, CA.",
+    searchFailed: "That search didn't work. Please try again.",
+    resultsFor: (place: string) => `Your Representatives for ${place}`,
+    noMembers: "We found your district but don't have its members loaded yet. Please check back soon.",
+    saved: (dashboardLink: ReactNode): ReactNode => (
+      <>Saved. Your representatives now show on your {dashboardLink}.</>
+    ),
+    saveButton: 'Save to my Dashboard',
+    saveNote: 'This saves your state and district, not your street address.',
+    signInToSave: (signInLink: ReactNode): ReactNode => (
+      <>{signInLink} to save your representatives to your Dashboard.</>
+    ),
+    district: (state: string, district: number) => `${state}, District ${district}`,
+    atLarge: (state: string) => `${state} (at large)`,
+  },
+
+  track: {
+    signInToTrack: 'Sign in to track',
+    tracking: 'Tracking',
+    track: 'Track',
+  },
+
+  legislation: {
+    title: 'Legislation',
+    intro:
+      'Search bills by keyword or bill number (like "HR 1234"), then narrow them down by chamber, status, Congress, topic, sponsor or committee.',
+    searchLabel: 'Search bills',
+    searchPlaceholder: 'Try health care, veterans or HR 1234',
+    englishSearchNote: '',
+    chamber: 'Chamber',
+    bothChambers: 'Both',
+    status: 'Status',
+    anyStatus: 'Any status',
+    congress: 'Congress',
+    anyCongress: 'Any Congress',
+    sortBy: 'Sort by',
+    sortLatest: 'Latest action',
+    sortIntroduced: 'Recently introduced',
+    topic: 'Topic',
+    anyTopic: 'Any topic',
+    sponsor: 'Sponsor',
+    sponsorPlaceholder: 'Type a name',
+    noSponsors: 'No matching members',
+    committee: 'Committee',
+    anyCommittee: 'Any committee',
+    loadingBills: 'Loading bills',
+    loadError: "Bills couldn't load right now. Please try again later.",
+    noMatches: 'No bills match these filters. Try fewer filters or different words.',
+    noneYet: 'No bills found yet.',
+    stillLoading:
+      ' Sponsor and committee details are still being added for older bills, so more results will show up over the next few days.',
+    count: (total: string, n: number, search: string) =>
+      `${total} ${n === 1 ? 'bill' : 'bills'}${search ? ` matching "${search}"` : ''}`,
+  },
+
+  bill: {
+    loading: 'Loading bill',
+    notFound: "We couldn't find that bill, or it couldn't load right now.",
+    back: 'Back to all bills',
+    sponsor: 'Sponsor',
+    cosponsors: 'Cosponsors',
+    introduced: 'Introduced',
+    latestAction: 'Latest action',
+    plainEnglish: 'In plain English',
+    officialSummary: 'Official summary',
+    writtenByCrs: 'Written by the Congressional Research Service',
+    noSummary: 'No official summary yet. Summaries are usually added a few weeks after a bill is introduced.',
+    readFull: 'Read the full bill on Congress.gov',
+    // Shown only when the page is in another language.
+    translating: '',
+    machineNote: '',
+    showEnglish: '',
+    showTranslation: '',
+    limitNote: '',
+    errorNote: '',
+    summaryTooLong: '',
+  },
+
+  officials: {
+    title: 'Elected Officials',
+    intro: "Find who represents you in Washington, what they're working on, and how each office works.",
+    findTitle: 'Find your Representatives',
+    learnMore: 'Learn more',
+    sections: {
+      house: { title: 'House of Representatives', text: '435 voting members, one for each district.' },
+      senate: { title: 'Senators', text: 'Two senators for each state.' },
+      president: { title: 'Office of the President', text: 'Leads the executive branch and signs or vetoes bills.' },
+      vicePresident: { title: 'Office of the Vice President', text: 'Breaks ties in the Senate.' },
+      scotus: { title: 'Supreme Court', text: 'Nine justices who decide if laws follow the Constitution.' },
+    },
+  },
+
+  members: {
+    house: {
+      title: 'House of Representatives',
+      intro: 'The House has 435 voting members, each elected every two years to represent one district. Find yours by state.',
+    },
+    senate: {
+      title: 'Senators',
+      intro: 'Each state has two senators, elected to six-year terms. Find yours by state.',
+    },
+    searchByName: 'Search by name',
+    state: 'State',
+    allStates: 'All states',
+    party: 'Party',
+    allParties: 'All parties',
+    loading: 'Loading members',
+    loadError: "Members of Congress couldn't load right now. Please try again later.",
+    noMatches: 'No members match these filters.',
+    count: (n: number) => `${n} ${n === 1 ? 'member' : 'members'}`,
+    senatorFrom: (state: string) => `Senator from ${state}`,
+    repAtLarge: (state: string) => `Representative for ${state} (at large)`,
+    repForDistrict: (state: string, district: number) => `Representative for ${state}, District ${district}`,
+  },
+
+  member: {
+    loading: 'Loading member',
+    notFound: "We couldn't find that member of Congress, or their page couldn't load right now.",
+    backToOfficials: 'Back to elected officials',
+    backToSenators: 'Back to all senators',
+    backToHouse: 'Back to the House',
+    since: (year: string | number) => `In Congress since ${year}`,
+    notServing: 'No longer serving',
+    sponsored: 'Bills sponsored',
+    cosponsored: 'Bills cosponsored',
+    phone: 'DC office phone',
+    office: 'DC office',
+    website: 'Official website',
+    recentBills: 'Recent bills they sponsored',
+    noRecent: 'No recent bills found.',
+    showingRecent: 'Showing their 10 most recent bills.',
+  },
+
+  offices: {
+    president: {
+      title: 'Office of the President',
+      paragraphs: [
+        'The President leads the executive branch, which carries out the laws Congress passes. The President is elected every four years and can serve two terms.',
+        'When Congress passes a bill, the President can sign it into law or veto it. Congress can override a veto with a two-thirds vote in both the House and the Senate.',
+        "The President also commands the armed forces, makes treaties with the Senate's approval, and nominates federal judges, Supreme Court justices and cabinet members.",
+      ],
+      linkLabel: 'See the current administration at WhiteHouse.gov',
+    },
+    vicePresident: {
+      title: 'Office of the Vice President',
+      paragraphs: [
+        'The Vice President is elected on the same ticket as the President and is first in line to take over if the President can no longer serve.',
+        "The Vice President is also President of the Senate. They don't vote on most bills, but they cast the deciding vote when the Senate is tied 50 to 50.",
+      ],
+      linkLabel: 'See the current administration at WhiteHouse.gov',
+    },
+    scotus: {
+      title: 'Supreme Court',
+      paragraphs: [
+        'The Supreme Court is the highest court in the country. It has nine justices: one Chief Justice and eight Associate Justices.',
+        'Justices are nominated by the President and confirmed by the Senate, and they can serve for life.',
+        'The Court decides whether laws and government actions follow the Constitution. Its rulings apply nationwide and can only be changed by a later ruling or a constitutional amendment.',
+      ],
+      linkLabel: 'See the current justices at SupremeCourt.gov',
+    },
+  },
+
+  dashboard: {
+    title: 'Your Dashboard',
+    signedOutText: 'Sign in to keep a list of the bills and elected officials you want to follow.',
+    signedInAs: (who: string) => `Signed in as ${who}`,
+    loadingTracked: 'Loading your tracked items',
+    myReps: 'My Representatives',
+    districtLoadError: "Your saved representatives couldn't load. Please refresh the page.",
+    removeError: "That didn't remove. Please try again.",
+    changeAddress: 'Change address',
+    remove: 'Remove',
+    enterAddress: 'Enter your address, then choose Save to keep your representatives here.',
+    billsTracked: (n: number) => `Bills you track (${n})`,
+    noBills: (legislationLink: ReactNode): ReactNode => (
+      <>You aren't tracking any bills yet. Open a bill from {legislationLink} and choose Track.</>
+    ),
+    billLoadError: (id: string) => `We couldn't load the details for bill ${id}.`,
+    openIt: 'Open it',
+    officialsTracked: (n: number) => `Officials you track (${n})`,
+    noOfficials: (officialsLink: ReactNode): ReactNode => (
+      <>You aren't tracking any officials yet. Find yours under {officialsLink} and choose Track.</>
+    ),
+  },
+
+  login: {
+    unavailable: "Sign-in isn't available right now.",
+    createTitle: 'Create an account',
+    welcomeTitle: 'Welcome back',
+    createText: 'An account lets you track bills and officials on your Dashboard.',
+    welcomeText: 'Sign in to see the bills and officials you track.',
+    email: 'Email address',
+    password: 'Password',
+    forgot: 'Forgot your password?',
+    signUp: 'Sign up',
+    signIn: 'Sign in',
+    or: 'or',
+    google: 'Continue with Google',
+    haveAccount: 'Already have an account?',
+    noAccount: "Don't have an account yet?",
+    signInHere: 'Sign in here',
+    signUpHere: 'Sign up here',
+    typeEmailFirst: 'Type your email above first, then choose "Forgot your password?" again.',
+    resetSent: (email: string) => `If there's an account for ${email}, a reset link is on its way.`,
+    errors: {
+      wrongPassword: "That email and password don't match an account.",
+      emailInUse: 'There is already an account with that email. Try signing in.',
+      weakPassword: 'Please use a password with at least 6 characters.',
+      invalidEmail: 'Please enter a valid email address.',
+      popupClosed: 'The Google window was closed before signing in finished.',
+      unauthorizedDomain: "Sign-in isn't set up for this web address yet.",
+      tooManyRequests: 'Too many tries. Please wait a few minutes and try again.',
+    },
+  },
+
+  comingSoon: {
+    text: 'This section is coming soon.',
+    meanwhile: (link: ReactNode): ReactNode => <>In the meantime, you can browse {link}.</>,
+    currentLegislation: 'current legislation',
+  },
+
+  notFound: {
+    title: 'Page not found',
+    text: "We couldn't find that page.",
+    home: 'Go to the home page',
+  },
+
+  learn: {
+    title: 'How Congress Works',
+    intro: 'Short, plain-language guides to how federal laws are made and who makes them.',
+    onThisPage: 'On this page',
+    nav: {
+      steps: 'How a bill becomes law',
+      branches: 'The three branches',
+      types: 'Types of bills',
+      statuses: 'What our statuses mean',
+      faq: 'FAQ',
+      glossary: 'Glossary',
+    },
+    stepsTitle: 'How a bill becomes law',
+    steps: [
+      {
+        title: 'A member introduces the bill',
+        text: 'Only a member of Congress can introduce a bill. The member who introduces it is the sponsor, and others who sign on are cosponsors. Bills that raise taxes must start in the House.',
+      },
+      {
+        title: 'A committee reviews it',
+        text: 'The bill is sent to the committee that covers its subject. The committee can hold hearings, change the text in a meeting called a markup, and vote to send it to the full chamber. Most bills never get past this step.',
+      },
+      {
+        title: 'The full chamber votes',
+        text: 'If the committee sends the bill on, the full House or Senate can debate it, change it and vote on it. In the Senate, ending debate on most bills takes 60 votes.',
+      },
+      {
+        title: 'The other chamber does the same',
+        text: 'A bill that passes one chamber goes to the other, which can pass it as is, change it, or ignore it.',
+      },
+      {
+        title: 'Both chambers agree on one text',
+        text: 'The House and Senate must pass exactly the same words. If their versions differ, they work it out by sending changes back and forth or through a conference committee.',
+      },
+      {
+        title: 'The President acts',
+        text: 'The President can sign the bill into law or veto it. Congress can override a veto with a two-thirds vote in both chambers. If the President does nothing for 10 days (not counting Sundays) while Congress is in session, the bill becomes law without a signature. If Congress has adjourned in that time, the bill dies, which is called a pocket veto.',
+      },
+    ],
+    fullDetails: (link: ReactNode): ReactNode => <>For the full details, see the {link}.</>,
+    fullDetailsLink: 'legislative process guides on Congress.gov',
+    branchesTitle: 'The three branches of government',
+    branchesIntro: 'The Constitution splits federal power three ways so that each branch can check the others.',
+    who: 'Who:',
+    whatItDoes: 'What it does:',
+    branches: [
+      {
+        name: 'Legislative branch',
+        who: 'Congress: the Senate (100 senators, 2 per state, 6-year terms) and the House of Representatives (435 voting members elected by district, 2-year terms, plus 6 non-voting members).',
+        does: 'Writes and passes laws, sets the federal budget, confirms many presidential nominees (Senate), and can impeach and remove federal officials.',
+      },
+      {
+        name: 'Executive branch',
+        who: 'The President, the Vice President, the Cabinet and federal agencies.',
+        does: 'Carries out and enforces the laws, leads the military, makes treaties with the Senate’s approval, and can sign or veto bills. The Vice President also presides over the Senate and breaks tie votes there.',
+      },
+      {
+        name: 'Judicial branch',
+        who: 'The Supreme Court (9 justices appointed for life) and the lower federal courts.',
+        does: 'Decides cases about federal law and the Constitution, and can strike down laws or actions that break the Constitution.',
+      },
+    ],
+    typesTitle: 'Reading a bill number',
+    typesIntro:
+      'The letters before a bill’s number tell you where it started and what kind of measure it is. HR 1234 is House bill number 1234.',
+    types: [
+      { code: 'H.R. / S.', text: 'A bill that starts in the House (H.R.) or Senate (S.). If both chambers pass it and the President signs it, it becomes law.' },
+      { code: 'H.J.Res. / S.J.Res.', text: 'A joint resolution. It works like a bill and can become law. It is also how Congress proposes amendments to the Constitution, which go to the states instead of the President.' },
+      { code: 'H.Con.Res. / S.Con.Res.', text: 'A concurrent resolution. Both chambers pass it, but it does not go to the President and is not a law. It is used for things like the budget outline or joint rules.' },
+      { code: 'H.Res. / S.Res.', text: 'A simple resolution. Only one chamber votes on it. It is used for that chamber’s own rules or to express an opinion.' },
+    ],
+    statusesTitle: 'What the statuses on this site mean',
+    statuses: [
+      { name: 'Introduced', text: 'The bill was filed and is waiting for action.' },
+      { name: 'In Committee', text: 'A committee is reviewing the bill.' },
+      { name: 'Passed House / Passed Senate', text: 'One chamber has passed the bill, and it now needs the other.' },
+      { name: 'Sent to President', text: 'Both chambers passed the same text, and it is waiting for the President.' },
+      { name: 'Became Law', text: 'The bill was signed, or became law without a signature or by a veto override.' },
+      { name: 'Vetoed', text: 'The President rejected the bill. Congress can still try to override the veto.' },
+    ],
+    statusesNote: 'We work these out from each bill’s latest official action, so a bill’s page on Congress.gov is the final word.',
+    faqTitle: 'Frequently asked questions',
+    faq: {
+      whoQ: 'Who represents me in Congress?',
+      whoA: (home: ReactNode, officials: ReactNode): ReactNode => (
+        <>
+          Every state has two senators and at least one representative. Enter your street address in Find your
+          representatives on our {home} or {officials} page to see your representative and both senators.
+        </>
+      ),
+      homePage: 'home page',
+      officialsPage: 'Elected Officials',
+      contactQ: 'How do I contact my senators or representative?',
+      contactA: (link: ReactNode): ReactNode => (
+        <>
+          Each official’s page here lists their phone number and website when Congress.gov has them. The Senate also
+          keeps a {link}.
+        </>
+      ),
+      contactLink: 'contact list for every senator',
+      whyQ: 'Why do so many bills never move?',
+      whyIntro: 'Thousands of bills are introduced in each Congress, and only a small share become law.',
+      whyReasons: [
+        'Nearly every bill is sent to a committee, and committees choose which ones get hearings and votes, so most stop there.',
+        'Some bills respond to an issue back home or a request from constituents.',
+        'Some show where a member stands or put a priority on the record.',
+        'Some build cosponsor support over time, often across several Congresses.',
+        'Some are meant to be added later to a larger bill, like the annual defense bill or a spending bill.',
+        'Some are companion bills: a matching version in the other chamber so both move together.',
+      ],
+      sourceQ: 'Where does this information come from?',
+      sourceA:
+        'Bill and member details come from the official Congress.gov API, run by the Library of Congress. Our copy refreshes every hour, so the newest actions can take a little while to appear.',
+      sidesQ: 'Does Policy Explained take sides?',
+      sidesA: 'No. The goal is to explain what bills say and where they stand, not to tell you what to think about them.',
+      languageQ: 'Can I read this site in another language?',
+      languageA:
+        'Yes. Choose a language from the menu at the top of any page. Menus and guides are translated ahead of time. Bill titles and summaries are translated automatically the first time someone opens them, so the official English text on Congress.gov is always the final word.',
+    },
+    glossaryTitle: 'Glossary',
+    glossary: [
+      { term: 'Amendment', text: 'A proposed change to a bill’s text, or a change to the Constitution.' },
+      { term: 'Appropriations', text: 'Bills that set how much money federal programs can actually spend each year.' },
+      { term: 'Authorization', text: 'A law that creates or continues a program and says how much it may be funded. The money itself comes from appropriations.' },
+      { term: 'Cloture', text: 'A Senate vote to end debate. On most bills it takes 60 votes.' },
+      { term: 'Committee', text: 'A smaller group of members that studies bills on one subject, like agriculture or armed services.' },
+      { term: 'Congress (numbered)', text: 'Each Congress lasts two years. For example, the 119th Congress runs from January 2025 to January 2027. Bills that have not passed by the end of a Congress have to be introduced again.' },
+      { term: 'Cosponsor', text: 'A member who formally supports a bill someone else introduced.' },
+      { term: 'Filibuster', text: 'Using the Senate’s long debate rules to delay or block a vote.' },
+      { term: 'Markup', text: 'The committee meeting where members change a bill’s text before voting on it.' },
+      { term: 'Override', text: 'Passing a bill despite a veto, which takes a two-thirds vote in both chambers.' },
+      { term: 'Pocket veto', text: 'When a bill dies because the President does not sign it and Congress has adjourned.' },
+      { term: 'Public law', text: 'A bill that has become law. It gets a number like P.L. 119-1.' },
+      { term: 'Quorum', text: 'The minimum number of members who must be present to do business.' },
+      { term: 'Reconciliation', text: 'A budget process that lets some tax and spending bills pass the Senate with a simple majority and limited debate.' },
+      { term: 'Sponsor', text: 'The member who introduces a bill.' },
+      { term: 'Veto', text: 'The President’s rejection of a bill.' },
+    ],
+  },
+};
+
+export type Messages = typeof en;

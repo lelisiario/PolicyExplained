@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n/I18nContext';
 
 const ErrorPage = () => {
+  const { m } = useI18n();
   return (
     <div style={{ padding: '20px' }}>
-      <h1>Page not found</h1>
-      <p>We couldn't find that page.</p>
+      <h1>{m.notFound.title}</h1>
+      <p>{m.notFound.text}</p>
       <p>
-        <Link to="/">Go to the home page</Link>
+        <Link to="/">{m.notFound.home}</Link>
       </p>
     </div>
   );

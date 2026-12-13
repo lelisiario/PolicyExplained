@@ -5,11 +5,13 @@ import App from "./App";
 import AuthProvider from "./context/AuthContext";
 import TrackedProvider from "./context/TrackedContext";
 import theme from "./theme";
+import { I18nProvider } from "./i18n/I18nContext";
 import "./components/styles/index.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 root.render(
+  <I18nProvider>
   <ThemeProvider theme={theme}>
     <CssBaseline />
     <BrowserRouter>
@@ -20,4 +22,5 @@ root.render(
       </AuthProvider>
     </BrowserRouter>
   </ThemeProvider>
+  </I18nProvider>
 );

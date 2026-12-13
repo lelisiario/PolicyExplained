@@ -3,6 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mui/material';
 import { AuthContext } from '../context/AuthContext';
 import { colors } from '../theme';
+import { useI18n, label } from '../i18n/I18nContext';
 import RepresentativeList from './RepresentativeList';
 import { DistrictResult, districtLabel, findRepresentatives, saveMyDistrict } from '../services/representatives';
 
@@ -26,6 +27,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
   const [zipHint, setZipHint] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [saveError, setSaveError] = useState('');
+  const { m } = useI18n();
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,7 +48,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
     try {
       setResult(await findRepresentatives(query));
     } catch (err: any) {
-      setError(err.message || "That search didn't work. Please try again.");
+      setError(err.message ? label(m.serverErrors, err.message) : m.reps.searchFailed);
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
       onSaved?.();
     } catch (err: any) {
       setSaveState('idle');
-      setSaveError(err.message || "That didn't save. Please try again.");
+      setSaveError(err.message ? label(m.serverErrors, err.message) : m.common.saveError);
     }
   };
 
@@ -97,8 +99,8 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           fullWidth
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          placeholder="Your home address, like 123 Main St, Sacramento, CA"
-          inputProps={{ 'aria-label': 'Your home address', autoComplete: 'street-address', maxLength: 200 }}
+          placeholder={m.reps.placeholder}
+          inputProps={{ 'aria-label': m.reps.addressLabel, autoComplete: 'street-address', maxLength: 200 }}
           sx={{ '& .MuiOutlinedInput-root': { borderRadius: 999 } }}
         />
         <Button
@@ -108,7 +110,7 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
           disabled={loading}
           sx={{ whiteSpace: 'nowrap', flexShrink: 0, px: 3, py: 1.25, '&:hover': { backgroundColor: colors.navyHover } }}
         >
-          Find My Representatives
+          {m.reps.button}
         </Button>
       </Box>
       <Typography
@@ -116,19 +118,17 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
         color="text.secondary"
         sx={{ mt: 1.5, maxWidth: 640, mx: hero ? 'auto' : 0, textAlign: hero ? 'center' : 'left' }}
       >
-        Enter your full street address, city and state. We send it to the U.S. Census Bureau only to find your
-        district, and we don't keep it.
+        {m.reps.privacy}
       </Typography>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-          <CircularProgress aria-label="Looking up your district" />
+          <CircularProgress aria-label={m.reps.looking} />
         </Box>
       )}
       {zipHint && (
         <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }}>
-          A ZIP code alone isn't enough, because many ZIP codes are split between more than one district. Please add
-          your street address, city and state, like 123 Main St, Vacaville, CA.
+          {m.reps.zipHint}
         </Alert>
       )}
       {error && (
@@ -140,11 +140,11 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
       {result && (
         <Box sx={{ mt: 3, textAlign: 'left' }} aria-live="polite">
           <Typography variant="h6" component="h2" gutterBottom>
-            Your Representatives for {districtLabel(result.state, result.district)}
+            {m.reps.resultsFor(districtLabel(result.state, result.district, m))}
           </Typography>
           {result.members.length === 0 ? (
             <Alert severity="info">
-              We found your district but don't have its members loaded yet. Please check back soon.
+              {m.reps.noMembers}
             </Alert>
           ) : (
             <RepresentativeList members={result.members} />
@@ -154,22 +154,21 @@ const FindRepresentatives = ({ onSaved, hero = false }: FindRepresentativesProps
             {user ? (
               saveState === 'saved' ? (
                 <Alert severity="success">
-                  Saved. Your representatives now show on your{' '}
-                  <RouterLink to="/dashboard">Dashboard</RouterLink>.
+                  {m.reps.saved(<RouterLink to="/dashboard">{m.common.dashboard}</RouterLink>)}
                 </Alert>
               ) : (
                 <>
                   <Button variant="outlined" onClick={handleSave} disabled={saveState === 'saving'}>
-                    Save to my Dashboard
+                    {m.reps.saveButton}
                   </Button>
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                    This saves your state and district, not your street address.
+                    {m.reps.saveNote}
                   </Typography>
                 </>
               )
             ) : (
               <Typography variant="body2" color="text.secondary">
-                <RouterLink to="/login">Sign in</RouterLink> to save your representatives to your Dashboard.
+                {m.reps.signInToSave(<RouterLink to="/login">{m.common.signIn}</RouterLink>)}
               </Typography>
             )}
             {saveError && (

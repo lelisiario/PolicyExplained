@@ -1,9 +1,10 @@
 // Cloudflare Worker entry point.
 // Handles /api/* routes and hands every other request to the static React build in ./dist.
-import type { D1Database, Fetcher, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
+import type { Ai, D1Database, Fetcher, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
 
 interface Env {
   DB: D1Database;
+  AI?: Ai; // Cloudflare Workers AI, used to translate bills (see "Translations" below)
   ASSETS: Fetcher;
   CONGRESS_API_KEY?: string; // add as a Secret in the Cloudflare dashboard, never in code
   SYNC_TOKEN?: string; // optional Secret; lets you trigger /api/sync by hand
@@ -132,6 +133,23 @@ async function setUpSchema(env: Env) {
         created_at TEXT NOT NULL,
         PRIMARY KEY (user_id, item_type, item_id)
       )`
+    ),
+    // Saved machine translations of each bill's title, latest action and
+    // summary, one row per bill and language. The English text each was made
+    // from is kept, so a bill is only translated again when its English changes.
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS bill_translations (
+        bill_id TEXT NOT NULL,
+        lang TEXT NOT NULL,
+        source_title TEXT,
+        title TEXT,
+        source_action TEXT,
+        latest_action TEXT,
+        source_summary TEXT,
+        summary TEXT,
+        updated_at TEXT,
+        PRIMARY KEY (bill_id, lang)
+      ) WITHOUT ROWID`
     ),
     // Only a state and district, never a street address, and only when a
     // signed-in user chooses to save them for their Dashboard.
@@ -992,6 +1010,287 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 }
 
 
+// ---------- Translations ----------
+//
+// Bill titles, latest actions and official summaries are translated with
+// Cloudflare Workers AI the first time someone opens a bill in another
+// language, then saved, so each bill is translated only once per language.
+// The site's own words (menus, guides) are translated ahead of time in
+// src/i18n and cost nothing here.
+
+// Languages bills can be translated into, with the name the model is given.
+// To add one, add it here and in src/i18n/languages.ts.
+const TRANSLATION_LANGUAGES: Record<string, string> = {
+  'pt-BR': 'Brazilian Portuguese (português do Brasil)',
+};
+
+// Words each language should use for Congress, so bills match the site's own menus.
+const TRANSLATION_TERMS: Record<string, string> = {
+  'pt-BR':
+    'Use these Brazilian Portuguese terms: bill = projeto de lei; committee = comissão; subcommittee = subcomissão; ' +
+    'House (of Representatives) = Câmara (dos Representantes); Senate = Senado; Speaker of the House = Presidente da Câmara; ' +
+    'sponsor = autor; cosponsor = coautor; Act = Lei; resolution = resolução; amendment = emenda.',
+};
+
+// Google's Gemma 4 on Workers AI. It's on the free plan, and it can be told
+// exactly which variety of a language to use.
+const TRANSLATION_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+// What that model costs, in Cloudflare's "neurons" per million tokens.
+const NEURONS_PER_M_INPUT = 9091;
+const NEURONS_PER_M_OUTPUT = 27273;
+// The free plan includes 10,000 neurons a day for the whole account, reset at
+// midnight UTC (4 PM Pacific). Translating stops for the day at this share,
+// which leaves a margin, and bills show in English until the reset.
+const DAILY_TRANSLATION_NEURONS = 8000;
+// The longest official summaries (huge spending bills) could use most of a
+// day's allowance on their own, so those stay in English.
+const MAX_SUMMARY_CHARS = 12000;
+const MAX_IDS_PER_LOOKUP = 60;
+
+function neuronsKey() {
+  return `neurons_${new Date().toISOString().slice(0, 10)}`;
+}
+
+// Usage this Worker couldn't save (for example when the database has hit its
+// daily write limit), so the budget still holds while that lasts.
+const unsavedNeurons: Record<string, number> = {};
+
+async function neuronsToday(env: Env): Promise<number> {
+  const key = neuronsKey();
+  let saved = 0;
+  try {
+    saved = Number(await getState(env, key)) || 0;
+  } catch (err) {
+    console.error('Could not read translation usage:', err);
+  }
+  return saved + (unsavedNeurons[key] || 0);
+}
+
+async function addNeurons(env: Env, n: number) {
+  const amount = Math.ceil(n);
+  if (amount <= 0) return;
+  const key = neuronsKey();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO sync_state (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT)`
+    )
+      .bind(key, String(amount), amount)
+      .run();
+  } catch (err) {
+    console.error('Could not save translation usage:', err);
+    unsavedNeurons[key] = (unsavedNeurons[key] || 0) + amount;
+  }
+}
+
+type TranslatableField = 'title' | 'latest_action' | 'summary';
+
+class TranslationLimitError extends Error {}
+
+// Pulls the JSON object out of the model's answer, even if it wrapped it in
+// a code block or added a sentence around it.
+function parseModelJson(text: string): Record<string, unknown> | null {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try {
+    const value = JSON.parse(text.slice(start, end + 1));
+    return value && typeof value === 'object' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function translateFields(
+  env: Env,
+  lang: string,
+  fields: Partial<Record<TranslatableField, string>>
+): Promise<{ out: Partial<Record<TranslatableField, string>>; neurons: number }> {
+  const languageName = TRANSLATION_LANGUAGES[lang];
+  const system =
+    `You translate United States legislative text from English into ${languageName} for a nonpartisan civic education website. ` +
+    'Translate accurately and neutrally, in clear everyday language, without adding, removing or explaining anything. ' +
+    'Keep bill numbers (like H.R. 1234 or S. 56), public law numbers, dates, dollar amounts, U.S. Code citations and people\'s names exactly as written. ' +
+    'Translate the names of committees and agencies. ' +
+    'Always translate a bill\'s title, including the name of an Act, and then add the original English name of the Act in parentheses so readers can find it, ' +
+    'for example "Lei do Ar Limpo (Clean Air Act)". If the name is an acronym (like the READ Act), keep the acronym. ' +
+    (TRANSLATION_TERMS[lang] ? TRANSLATION_TERMS[lang] + ' ' : '') +
+    'Reply with only a JSON object that has exactly the same keys as the input and the translated text as each value.';
+  let result: any;
+  try {
+    result = await (env.AI as any).run(TRANSLATION_MODEL, {
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: JSON.stringify(fields) },
+      ],
+      temperature: 0.2,
+      max_completion_tokens: 6000,
+      chat_template_kwargs: { enable_thinking: false },
+    });
+  } catch (err: any) {
+    const message = String(err?.message || err);
+    // 3036: the account's free daily allowance is used up.
+    if (/3036|daily free allocation|neurons/i.test(message)) throw new TranslationLimitError(message);
+    throw err;
+  }
+
+  const text: string = result?.choices?.[0]?.message?.content ?? result?.response ?? '';
+  const usage = result?.usage;
+  const inputTokens = Number(usage?.prompt_tokens) || Math.ceil((system.length + JSON.stringify(fields).length) / 3.5);
+  const outputTokens = Number(usage?.completion_tokens) || Math.ceil(text.length / 3);
+  const neurons = (inputTokens * NEURONS_PER_M_INPUT + outputTokens * NEURONS_PER_M_OUTPUT) / 1_000_000;
+
+  const parsed = parseModelJson(text);
+  const out: Partial<Record<TranslatableField, string>> = {};
+  for (const key of Object.keys(fields) as TranslatableField[]) {
+    const value = parsed?.[key];
+    if (typeof value === 'string' && value.trim()) out[key] = value.trim();
+  }
+  return { out, neurons };
+}
+
+// GET /api/bills/:id/translation?lang=pt-BR
+// Answers with the bill's translated title, latest action and summary. Uses
+// the saved translation when the English hasn't changed; otherwise
+// translates what's new and saves it.
+async function getBillTranslation(id: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const lang = new URL(request.url).searchParams.get('lang') || '';
+  if (!TRANSLATION_LANGUAGES[lang]) return json({ error: 'Unknown language' }, 400);
+  if (!/^\d+-[a-z]+-\d+$/.test(id)) return json({ error: 'Not found' }, 404);
+  const noStore = { 'Cache-Control': 'no-store' };
+
+  // The English version, from the same cache the bill page uses.
+  const englishUrl = new URL(`/api/bills/${encodeURIComponent(id)}`, request.url).toString();
+  const englishResponse = await getBill(id, env, ctx, new Request(englishUrl));
+  if (!englishResponse.ok) return json({ error: 'Not found' }, 404);
+  const bill: any = ((await englishResponse.json()) as any).bill;
+
+  const source: Record<TranslatableField, string> = {
+    title: bill?.title || '',
+    latest_action: bill?.latest_action || '',
+    summary: bill?.official_summary?.text || '',
+  };
+  const summaryTooLong = source.summary.length > MAX_SUMMARY_CHARS;
+
+  await ensureSchema(env);
+  let row: any = null;
+  try {
+    row = await env.DB.prepare('SELECT * FROM bill_translations WHERE bill_id = ? AND lang = ?')
+      .bind(id, lang)
+      .first<any>();
+  } catch (err) {
+    // The table may not exist yet if the database refused to create it today.
+    console.error('Could not read saved translation:', err);
+  }
+
+  // Saved translations that still match today's English.
+  const current: Partial<Record<TranslatableField, string>> = {};
+  if (row?.title && row.source_title === source.title) current.title = row.title;
+  if (row?.latest_action && row.source_action === source.latest_action) current.latest_action = row.latest_action;
+  if (row?.summary && row.source_summary === source.summary) current.summary = row.summary;
+
+  const needed: Partial<Record<TranslatableField, string>> = {};
+  for (const key of ['title', 'latest_action', 'summary'] as TranslatableField[]) {
+    if (!source[key] || current[key]) continue;
+    if (key === 'summary' && summaryTooLong) continue;
+    needed[key] = source[key];
+  }
+
+  const answer = (status: string, headers: Record<string, string> = noStore) =>
+    json({ status, lang, ...current, summary_too_long: summaryTooLong }, 200, headers);
+
+  if (Object.keys(needed).length === 0) return answer('ok', { 'Cache-Control': 'public, max-age=300' });
+  if (!env.AI) return answer('unavailable');
+  if ((await neuronsToday(env)) >= DAILY_TRANSLATION_NEURONS) return answer('limit');
+
+  let translated: Partial<Record<TranslatableField, string>>;
+  try {
+    const result = await translateFields(env, lang, needed);
+    translated = result.out;
+    await addNeurons(env, result.neurons);
+  } catch (err) {
+    if (err instanceof TranslationLimitError) {
+      // Cloudflare says the allowance is gone; stop trying until tomorrow.
+      await addNeurons(env, DAILY_TRANSLATION_NEURONS);
+      return answer('limit');
+    }
+    console.error('Translation failed:', err);
+    return json(
+      { status: 'error', lang, ...current, summary_too_long: summaryTooLong, reason: String(err).slice(0, 200) },
+      200,
+      noStore
+    );
+  }
+
+  Object.assign(current, translated);
+  if (Object.keys(translated).length > 0) {
+    const keep = (key: TranslatableField, sourceKey: string) =>
+      translated[key] ? [source[key], translated[key]] : [row?.[sourceKey] ?? null, row?.[key] ?? null];
+    const [sourceTitle, title] = keep('title', 'source_title');
+    const [sourceAction, action] = keep('latest_action', 'source_action');
+    const [sourceSummary, summary] = keep('summary', 'source_summary');
+    try {
+      await env.DB.prepare(
+        `INSERT INTO bill_translations
+           (bill_id, lang, source_title, title, source_action, latest_action, source_summary, summary, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(bill_id, lang) DO UPDATE SET
+           source_title = excluded.source_title, title = excluded.title,
+           source_action = excluded.source_action, latest_action = excluded.latest_action,
+           source_summary = excluded.source_summary, summary = excluded.summary,
+           updated_at = excluded.updated_at`
+      )
+        .bind(id, lang, sourceTitle, title, sourceAction, action, sourceSummary, summary, new Date().toISOString())
+        .run();
+    } catch (err) {
+      // Still show the translation; it just isn't saved for the next reader.
+      console.error('Could not save translation:', err);
+    }
+  }
+  const complete = Object.keys(needed).every((key) => translated[key as TranslatableField]);
+  return answer(complete ? 'ok' : 'error');
+}
+
+// GET /api/bill-translations?lang=pt-BR&ids=119-hr-1,119-s-2
+// Saved translated titles and latest actions for a list of bills, so lists
+// can show them without translating anything new. Each comes with the
+// English it was made from, so the page can skip any that are out of date.
+async function getSavedTranslations(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const lang = url.searchParams.get('lang') || '';
+  if (!TRANSLATION_LANGUAGES[lang]) return json({ error: 'Unknown language' }, 400);
+  const ids = (url.searchParams.get('ids') || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => /^\d+-[a-z]+-\d+$/.test(s))
+    .slice(0, MAX_IDS_PER_LOOKUP);
+  if (ids.length === 0) return json({ translations: {} });
+
+  await ensureSchema(env);
+  let results: any[] = [];
+  try {
+    const found = await env.DB.prepare(
+      `SELECT bill_id, source_title, title, source_action, latest_action FROM bill_translations
+       WHERE lang = ? AND bill_id IN (${ids.map(() => '?').join(',')})`
+    )
+      .bind(lang, ...ids)
+      .all<any>();
+    results = found.results || [];
+  } catch (err) {
+    console.error('Could not read saved translations:', err);
+  }
+  const translations: Record<string, unknown> = {};
+  for (const r of results || []) {
+    translations[r.bill_id] = {
+      source_title: r.source_title,
+      title: r.title,
+      source_action: r.source_action,
+      latest_action: r.latest_action,
+    };
+  }
+  return json({ translations }, 200, { 'Cache-Control': 'public, max-age=60' });
+}
+
 // ---------- Members of Congress ----------
 
 // Congress.gov lists names as "Last, First M." Show them as "First M. Last".
@@ -1467,6 +1766,13 @@ export default {
       }
       if (request.method === 'GET' && pathname === '/api/bill-filters') {
         return await getFilters(request, env, ctx);
+      }
+      if (request.method === 'GET' && pathname === '/api/bill-translations') {
+        return await getSavedTranslations(request, env);
+      }
+      const translationMatch = /^\/api\/bills\/([^/]+)\/translation$/.exec(pathname);
+      if (request.method === 'GET' && translationMatch) {
+        return await getBillTranslation(decodeURIComponent(translationMatch[1]).toLowerCase(), request, env, ctx);
       }
       const billMatch = /^\/api\/bills\/([^/]+)$/.exec(pathname);
       if (request.method === 'GET' && billMatch) {
