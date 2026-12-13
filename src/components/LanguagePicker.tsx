@@ -1,13 +1,18 @@
 import { useState, MouseEvent } from 'react';
-import { Button, IconButton, ListItemText, Menu, MenuItem } from '@mui/material';
+import { Button, ListItem, ListItemIcon, ListItemText, Menu, MenuItem } from '@mui/material';
 import TranslateIcon from '@mui/icons-material/Translate';
 import CheckIcon from '@mui/icons-material/Check';
 import { LANGUAGES, useI18n } from '../i18n/I18nContext';
 import { colors } from '../theme';
 
-// The language menu in the header: a globe-style button that lists every
-// language by its own name, so readers can find theirs.
-const LanguagePicker = () => {
+// The language menu: a header button (translate icon plus a short code like
+// TL or 简) or a row in the side menu. Both open the same list, which shows
+// every language by its own name so readers can find theirs.
+interface LanguagePickerProps {
+  variant?: 'header' | 'menuRow';
+}
+
+const LanguagePicker = ({ variant = 'header' }: LanguagePickerProps) => {
   const { lang, setLang, m } = useI18n();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const current = LANGUAGES.find((l) => l.code === lang);
@@ -22,24 +27,37 @@ const LanguagePicker = () => {
 
   return (
     <>
-      {/* Short label on wide screens, icon only on phones */}
-      <Button
-        onClick={open}
-        startIcon={<TranslateIcon />}
-        aria-label={m.language.choose}
-        aria-haspopup="menu"
-        sx={{ ...buttonSx, display: { xs: 'none', md: 'inline-flex' }, whiteSpace: 'nowrap', fontWeight: 600 }}
-      >
-        {current?.short || current?.code.split('-')[0].toUpperCase()}
-      </Button>
-      <IconButton
-        onClick={open}
-        aria-label={m.language.choose}
-        aria-haspopup="menu"
-        sx={{ ...buttonSx, display: { xs: 'inline-flex', md: 'none' } }}
-      >
-        <TranslateIcon />
-      </IconButton>
+      {variant === 'header' ? (
+        <Button
+          onClick={open}
+          startIcon={<TranslateIcon />}
+          aria-label={m.language.choose}
+          aria-haspopup="menu"
+          sx={{
+            ...buttonSx,
+            minWidth: 0,
+            px: { xs: 1, md: 1.25 },
+            whiteSpace: 'nowrap',
+            fontWeight: 600,
+            '& .MuiButton-startIcon': { mr: 0.75 },
+          }}
+        >
+          {current?.short || current?.code.split('-')[0].toUpperCase()}
+        </Button>
+      ) : (
+        <ListItem
+          component="li"
+          onClick={open}
+          aria-haspopup="menu"
+          aria-label={m.language.choose}
+          sx={{ cursor: 'pointer' }}
+        >
+          <ListItemIcon sx={{ minWidth: 36 }}>
+            <TranslateIcon />
+          </ListItemIcon>
+          <ListItemText primary={m.language.label} secondary={current?.name} secondaryTypographyProps={{ sx: { color: 'rgba(255, 255, 255, 0.7)' }, lang: current?.code }} />
+        </ListItem>
+      )}
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
         {LANGUAGES.map((language) => (
           <MenuItem

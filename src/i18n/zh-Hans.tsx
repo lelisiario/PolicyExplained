@@ -30,6 +30,7 @@ const zhHans: Messages = {
     openMenu: '打开菜单',
     homeLabel: 'PolicyExplained 首页',
     searchPlaceholder: '搜索法案……',
+    searchShort: '搜索法案', // shorter hint for phones
     searchLabel: '搜索法案',
   },
 

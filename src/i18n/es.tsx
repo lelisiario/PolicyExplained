@@ -30,6 +30,7 @@ const es: Messages = {
     openMenu: 'Abrir menú',
     homeLabel: 'Página de inicio de PolicyExplained',
     searchPlaceholder: 'Buscar proyectos de ley...',
+    searchShort: 'Buscar', // shorter hint for phones
     searchLabel: 'Buscar proyectos de ley',
   },
 
