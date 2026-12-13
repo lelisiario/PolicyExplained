@@ -1024,6 +1024,14 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   'pt-BR': 'Brazilian Portuguese (português do Brasil)',
 };
 
+// Words each language should use for Congress, so bills match the site's own menus.
+const TRANSLATION_TERMS: Record<string, string> = {
+  'pt-BR':
+    'Use these Brazilian Portuguese terms: bill = projeto de lei; committee = comissão; subcommittee = subcomissão; ' +
+    'House (of Representatives) = Câmara (dos Representantes); Senate = Senado; Speaker of the House = Presidente da Câmara; ' +
+    'sponsor = autor; cosponsor = coautor; Act = Lei; resolution = resolução; amendment = emenda.',
+};
+
 // Google's Gemma 4 on Workers AI. It's on the free plan, and it can be told
 // exactly which variety of a language to use.
 const TRANSLATION_MODEL = '@cf/google/gemma-4-26b-a4b-it';
@@ -1103,7 +1111,10 @@ async function translateFields(
     `You translate United States legislative text from English into ${languageName} for a nonpartisan civic education website. ` +
     'Translate accurately and neutrally, in clear everyday language, without adding, removing or explaining anything. ' +
     'Keep bill numbers (like H.R. 1234 or S. 56), public law numbers, dates, dollar amounts, U.S. Code citations and people\'s names exactly as written. ' +
-    'Translate the names of committees and agencies, and if a bill\'s short title is an acronym (like the READ Act), keep the acronym. ' +
+    'Translate the names of committees and agencies. ' +
+    'Always translate a bill\'s title, including the name of an Act, and then add the original English name of the Act in parentheses so readers can find it, ' +
+    'for example "Lei do Ar Limpo (Clean Air Act)". If the name is an acronym (like the READ Act), keep the acronym. ' +
+    (TRANSLATION_TERMS[lang] ? TRANSLATION_TERMS[lang] + ' ' : '') +
     'Reply with only a JSON object that has exactly the same keys as the input and the translated text as each value.';
   let result: any;
   try {
