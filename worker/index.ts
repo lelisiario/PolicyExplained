@@ -1037,10 +1037,23 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   ht: 'Haitian Creole (Kreyòl ayisyen), in standard Haitian Creole spelling as Haitians in the United States read it, never French',
   de: 'standard German (Deutsch), clear and plain, in the formal Sie form, as German speakers living in the United States read it',
   hi: 'standard Hindi (हिन्दी) in Devanagari script, clear and plain everyday Hindi as Hindi speakers living in the United States read it, not overly Sanskritized',
+  ja: 'standard Japanese (日本語), clear and plain, in the polite です・ます form, as Japanese speakers living in the United States read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  ja:
+    'Write natural Japanese with kanji, hiragana and katakana; never leave English words in the Japanese part except acronyms. ' +
+    'Use these Japanese terms: bill = 法案; Act (in a name) = 法; committee = 委員会; subcommittee = 小委員会; ' +
+    'House (of Representatives) = 下院; Senate = 上院; Congress = 連邦議会; Speaker of the House = 下院議長; ' +
+    'sponsor = 提出者; cosponsor = 共同提出者; resolution = 決議; amendment = 修正; introduced = 提出; ' +
+    'passed (a chamber) = 下院で可決 / 上院で可決; voice vote = 発声投票 (as in "上院で修正の上、発声投票により可決"); unanimous consent = 全会一致の同意; ' +
+    'veteran(s) = 退役軍人; Department of Veterans Affairs (VA) = 退役軍人省 (VA). ' +
+    'Military ranks in names are written in Japanese (Major = 少佐, Sergeant = 軍曹, Staff Sergeant = 二等軍曹), and people\'s names in katakana. ' +
+    'Translate the meaning of every word of an Act\'s name into Japanese, ending in 法, keeping the year as written (2025年); never copy the English words of the name into the Japanese part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "米国退役軍人ケア法 (Take Care of America\'s Veterans Act)". ' +
+    'When an Act\'s name starts with a person\'s name, the Act is named in their honor: write it as "<rank> <name>" + the Act name, for example "Major Richard Star Take Care of America\'s Veterans Act" = "リチャード・スター少佐米国退役軍人ケア法 (Major Richard Star Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, use ordinary digits 0-9, and write dollar amounts the Japanese way ($5 million = 500万ドル; $2 billion = 20億ドル).',
   hi:
     'Write in Devanagari script only; never write Hindi words in Latin letters, and never switch to Urdu script. ' +
     'Use these Hindi terms: bill = विधेयक; Act (in a name) = अधिनियम; committee = समिति; subcommittee = उपसमिति; ' +
