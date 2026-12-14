@@ -9,6 +9,9 @@ interface Env {
   CONGRESS_API_KEY?: string; // add as a Secret in the Cloudflare dashboard, never in code
   SYNC_TOKEN?: string; // optional Secret; lets you trigger /api/sync by hand
   FIREBASE_PROJECT_ID?: string; // defaults to "policy-explained" (from src/firebase.ts)
+  // Secret: the site owner's sign-in email (or account ID). Only that account
+  // can open the translation usage page at /usage.
+  OWNER_EMAIL?: string;
 }
 
 const CONGRESS_API = 'https://api.congress.gov/v3';
@@ -1117,8 +1120,8 @@ const DAILY_TRANSLATION_NEURONS = 8000;
 const MAX_SUMMARY_CHARS = 12000;
 const MAX_IDS_PER_LOOKUP = 60;
 
-function neuronsKey() {
-  return `neurons_${new Date().toISOString().slice(0, 10)}`;
+function neuronsKey(date = new Date()) {
+  return `neurons_${date.toISOString().slice(0, 10)}`;
 }
 
 // Usage this Worker couldn't save (for example when the database has hit its
@@ -1136,21 +1139,79 @@ async function neuronsToday(env: Env): Promise<number> {
   return saved + (unsavedNeurons[key] || 0);
 }
 
-async function addNeurons(env: Env, n: number) {
+// Adds to today's total and, when given, to that language's share of it
+// (key "neurons_YYYY-MM-DD:lang"), which the usage page shows.
+async function addNeurons(env: Env, n: number, lang?: string) {
   const amount = Math.ceil(n);
   if (amount <= 0) return;
   const key = neuronsKey();
+  const upsert = `INSERT INTO sync_state (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT)`;
   try {
-    await env.DB.prepare(
-      `INSERT INTO sync_state (key, value) VALUES (?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT)`
-    )
-      .bind(key, String(amount), amount)
-      .run();
+    const statements = [env.DB.prepare(upsert).bind(key, String(amount), amount)];
+    if (lang) statements.push(env.DB.prepare(upsert).bind(`${key}:${lang}`, String(amount), amount));
+    await env.DB.batch(statements);
   } catch (err) {
     console.error('Could not save translation usage:', err);
     unsavedNeurons[key] = (unsavedNeurons[key] || 0) + amount;
   }
+}
+
+// GET /api/admin/usage
+// Today's translation use for the site owner only: the total, each
+// language's share, and the last 7 days. One small indexed read of
+// sync_state, so opening it costs next to nothing.
+async function getTranslationUsage(request: Request, env: Env): Promise<Response> {
+  const noStore = { 'Cache-Control': 'private, no-store' };
+  const user = await getUser(request, env);
+  if (!user) return json({ error: 'Please sign in.' }, 401, noStore);
+  const owner = (env.OWNER_EMAIL || '').trim().toLowerCase();
+  const isOwner =
+    !!owner &&
+    (user.uid.toLowerCase() === owner || (!!user.emailVerified && (user.email || '').toLowerCase() === owner));
+  if (!isOwner) {
+    return json({ error: 'not_owner', owner_set: !!owner, your_id: user.uid }, 403, noStore);
+  }
+
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 6 * 86400000);
+  await ensureSchema(env);
+  const rows =
+    (
+      await env.DB.prepare('SELECT key, value FROM sync_state WHERE key >= ? AND key <= ?')
+        .bind(neuronsKey(weekAgo), `${neuronsKey(now)};`)
+        .all<{ key: string; value: string }>()
+    ).results || [];
+
+  const todayKey = neuronsKey(now);
+  const days: Record<string, number> = {};
+  const byLanguage: Record<string, number> = {};
+  for (const r of rows) {
+    const value = Number(r.value) || 0;
+    const [dayKey, lang] = r.key.split(':');
+    if (lang) {
+      if (dayKey === todayKey) byLanguage[lang] = value;
+    } else {
+      days[dayKey.slice('neurons_'.length)] = value;
+    }
+  }
+  const today = (days[todayKey.slice('neurons_'.length)] || 0) + (unsavedNeurons[todayKey] || 0);
+  const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+
+  return json(
+    {
+      today,
+      cap: DAILY_TRANSLATION_NEURONS,
+      free_limit: 10000,
+      resets_at: reset.toISOString(),
+      by_language: byLanguage,
+      days: Object.entries(days)
+        .map(([date, used]) => ({ date, used }))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    },
+    200,
+    noStore
+  );
 }
 
 type TranslatableField = 'title' | 'latest_action' | 'summary';
@@ -1318,7 +1379,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
   try {
     const result = await translateFields(env, lang, needed);
     translated = result.out;
-    await addNeurons(env, result.neurons);
+    await addNeurons(env, result.neurons, lang);
   } catch (err) {
     if (err instanceof TranslationLimitError) {
       // Cloudflare says the allowance is gone; stop trying until tomorrow.
@@ -1621,7 +1682,10 @@ function base64UrlToBytes(input: string): Uint8Array {
   return bytes;
 }
 
-async function getUser(request: Request, env: Env): Promise<{ uid: string; email?: string } | null> {
+async function getUser(
+  request: Request,
+  env: Env
+): Promise<{ uid: string; email?: string; emailVerified?: boolean } | null> {
   const header = request.headers.get('Authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   const parts = token.split('.');
@@ -1655,7 +1719,7 @@ async function getUser(request: Request, env: Env): Promise<{ uid: string; email
       base64UrlToBytes(parts[2]),
       new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
     );
-    return valid ? { uid: claims.sub, email: claims.email } : null;
+    return valid ? { uid: claims.sub, email: claims.email, emailVerified: claims.email_verified === true } : null;
   } catch (err) {
     console.error('Token check failed:', err);
     return null;
@@ -1896,6 +1960,9 @@ export default {
       const memberMatch = /^\/api\/members\/([^/]+)$/.exec(pathname);
       if (request.method === 'GET' && memberMatch) {
         return await getMember(decodeURIComponent(memberMatch[1]).toUpperCase(), env, ctx, request);
+      }
+      if (request.method === 'GET' && pathname === '/api/admin/usage') {
+        return await getTranslationUsage(request, env);
       }
       if (request.method === 'GET' && pathname === '/api/representatives') {
         return await findRepresentatives(request, env);
