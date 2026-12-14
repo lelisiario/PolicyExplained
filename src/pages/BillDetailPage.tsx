@@ -4,7 +4,7 @@ import { Alert, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typog
 import { congressGovUrl, fetchBill, formatDate } from '../services/bills';
 import { BillTranslation, fetchBillTranslation } from '../services/translations';
 import { useI18n, label } from '../i18n/I18nContext';
-import { DEFAULT_LANGUAGE } from '../i18n/languages';
+import { DEFAULT_LANGUAGE, colonFor } from '../i18n/languages';
 import { isolateLatin } from '../i18n/bidi';
 import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
@@ -182,7 +182,7 @@ const BillDetailPage = () => {
           <>
             <dt>{m.bill.latestAction}</dt>
             <dd>
-              {bill.latest_action_date ? `${formatDate(bill.latest_action_date, m.locale)}: ` : ''}
+              {bill.latest_action_date ? `${formatDate(bill.latest_action_date, m.locale)}${colonFor(lang)} ` : ''}
               <bdi>{latestAction}</bdi>
             </dd>
           </>

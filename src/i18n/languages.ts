@@ -24,6 +24,9 @@ export const LANGUAGES: Language[] = [
 
 export const DEFAULT_LANGUAGE = 'en';
 
+// French puts a non-breaking space before a colon, so "11 déc. 2026 : ...".
+export const colonFor = (lang: string) => (lang.toLowerCase().startsWith('fr') ? '\u00a0:' : ':');
+
 export function findLanguage(code: string | null | undefined): Language | undefined {
   if (!code) return undefined;
   let lower = code.toLowerCase();
