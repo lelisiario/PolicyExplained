@@ -1025,6 +1025,7 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 // To add one, add it here and in src/i18n/languages.ts.
 const TRANSLATION_LANGUAGES: Record<string, string> = {
   es: 'Spanish, in a neutral Latin American style used in the United States (español)',
+  it: 'standard Italian (italiano), clear and plain, as Italian speakers living in the United States read it',
   'pt-BR': 'Brazilian Portuguese (português do Brasil)',
   'zh-Hans': 'Simplified Chinese (简体中文), written in standard Mandarin Chinese',
   'zh-Hant': 'Traditional Chinese (繁體中文), using the vocabulary used in Taiwan',
@@ -1147,6 +1148,15 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
     'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +
     'sponsor = autor; cosponsor = coautor; Act = Ley; resolution = resolución; amendment = enmienda.',
+  it:
+    'Use these Italian terms: bill = proposta di legge; Act (in a name) = Legge; committee = commissione; subcommittee = sottocommissione; ' +
+    'House (of Representatives) = Camera dei Rappresentanti (or la Camera); Senate = Senato; Congress = Congresso; Speaker of the House = presidente della Camera; ' +
+    'sponsor = proponente; cosponsor = co-proponente; resolution = risoluzione; amendment = emendamento; introduced = presentata; ' +
+    'passed (a chamber) = approvata da (la Camera / il Senato); voice vote = votazione a voce; unanimous consent = consenso unanime; ' +
+    'veteran(s) = veterani; Department of Veterans Affairs (VA) = Dipartimento per gli Affari dei Veterani (VA); military ranks in names, like Major or Sergeant, are kept and translated (Major = maggiore, Sergeant = sergente). ' +
+    'Translate the meaning of every word of an Act\'s name into Italian, starting with Legge, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Italian part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Legge per l\'assistenza ai veterani americani (Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Italian way ($5 million = 5 milioni di dollari).',
   'pt-BR':
     'Use these Brazilian Portuguese terms: bill = projeto de lei; committee = comissão; subcommittee = subcomissão; ' +
     'House (of Representatives) = Câmara (dos Representantes); Senate = Senado; Speaker of the House = Presidente da Câmara; ' +
