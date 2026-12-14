@@ -22,6 +22,7 @@ const LANGUAGE_LIST: Language[] = [
   { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
   { code: 'tl', name: 'Tagalog', englishName: 'Tagalog' },
   { code: 'ar', name: 'العربية', englishName: 'Arabic', dir: 'rtl', short: 'ع' },
+  { code: 'fa', name: 'فارسی', englishName: 'Farsi (Persian)', dir: 'rtl', short: 'فا' },
   { code: 'fr', name: 'Français', englishName: 'French' },
   { code: 'pl', name: 'Polski', englishName: 'Polish' },
   { code: 'ko', name: '한국어', englishName: 'Korean', short: '한' },

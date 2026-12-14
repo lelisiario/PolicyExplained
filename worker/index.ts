@@ -1032,6 +1032,7 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
+  fa: 'standard Persian (فارسی) in Persian script, clear and plain, as Persian speakers living in the United States read it, not Arabic and not Dari',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
   pl: 'standard Polish (polski), clear and plain, as Polish speakers living in the United States read it',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
@@ -1132,6 +1133,16 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'passed (a chamber) = أقرّه (المجلس), as in "أقرّه مجلس الشيوخ"; military ranks in names, like Major or Sergeant, are kept and translated. ' +
     'Translate an Act\'s name starting with قانون. Keep bill numbers (like H.R. 1234), dollar amounts and U.S. Code citations exactly as written, ' +
     'and write numbers with Western digits (0-9), not Arabic-Indic digits.',
+  fa:
+    'Write Persian with Persian letters (ی and ک, never Arabic ي and ك) and use the zero-width non-joiner where Persian spelling needs it (می‌شود, لایحه‌ها). ' +
+    'Use these Persian terms: bill = لایحه; Act (in a name) = قانون; committee = کمیته; subcommittee = کمیتهٔ فرعی; ' +
+    'House (of Representatives) = مجلس نمایندگان; Senate = سنا; Congress = کنگره; Speaker of the House = رئیس مجلس نمایندگان; ' +
+    'sponsor = پیشنهاددهنده; cosponsor = هم‌پیشنهاددهنده; resolution = قطعنامه; amendment = اصلاحیه; introduced = ارائه شد; ' +
+    'passed (a chamber) = تصویب شد, as in "در سنا تصویب شد"; voice vote = رأی‌گیری شفاهی; unanimous consent = رضایت همگانی; ' +
+    'veteran(s) = کهنه‌سربازان; Department of Veterans Affairs (VA) = وزارت امور کهنه‌سربازان (VA); military ranks in names, like Major or Sergeant, are kept and translated (Major = سرگرد, Sergeant = گروهبان). ' +
+    'Translate the meaning of every word of an Act\'s name into Persian, starting with قانون, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Persian part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "قانون مراقبت از کهنه‌سربازان آمریکا (Take Care of America\'s Veterans Act)". Use Persian quotation marks (« »). ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, use Gregorian dates, never the Iranian calendar, write numbers with Western digits (0-9), not Persian digits, and write dollar amounts the Persian way ($5 million = 5 میلیون دلار).',
   'zh-Hans':
     'Use these Simplified Chinese terms: bill = 法案; committee = 委员会; subcommittee = 小组委员会; ' +
     'House (of Representatives) = 众议院; Senate = 参议院; Speaker of the House = 众议院议长; ' +
@@ -1387,6 +1398,8 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
     if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
     // The model sometimes writes veterans as दिग्गज ("stalwarts"); the right word is पूर्व सैनिक.
     if (lang === 'hi' && text) text = text.replace(/दिग्गजों के मामलों के विभाग/g, 'पूर्व सैनिक मामलों के विभाग').replace(/दिग्गजों/g, 'पूर्व सैनिकों').replace(/दिग्गज/g, 'पूर्व सैनिक');
+    // Farsi: Persian letters, not the Arabic look-alikes, and Western digits to match bill numbers.
+    if (lang === 'fa' && text) text = text.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
     out[key] = text;
   }
   return out;
