@@ -1033,6 +1033,7 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
+  pl: 'standard Polish (polski), clear and plain, as Polish speakers living in the United States read it',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
   ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
   ht: 'Haitian Creole (Kreyòl ayisyen), in standard Haitian Creole spelling as Haitians in the United States read it, never French',
@@ -1114,6 +1115,16 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Translate the meaning of every word of an Act\'s name into French, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the French part, ' +
     'for example "Take Care of America\'s Veterans Act" = "Loi pour prendre soin des anciens combattants américains (Take Care of America\'s Veterans Act)". Use French typography (« » quotes, a space before : ; ? !). ' +
     'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the French way ($5 million = 5 millions de dollars).',
+  pl:
+    'Use these Polish terms: bill = projekt ustawy; Act (in a name) = Ustawa; committee = komisja; subcommittee = podkomisja; ' +
+    'House (of Representatives) = Izba Reprezentantów (or Izba); Senate = Senat; Congress = Kongres; Speaker of the House = Spiker Izby Reprezentantów; ' +
+    'sponsor = wnioskodawca; cosponsor = współwnioskodawca; resolution = rezolucja; amendment = poprawka; introduced = złożony; ' +
+    'passed (a chamber) = przyjęty przez (Izbę / Senat); voice vote = głosowanie głosowe; unanimous consent = jednomyślna zgoda; ' +
+    'veteran(s) = weterani; Department of Veterans Affairs (VA) = Departament ds. Weteranów (VA); military ranks in names, like Major or Sergeant, are kept and translated (Major = major, Sergeant = sierżant). ' +
+    'Use correct Polish grammar and cases, with all Polish letters (ą, ć, ę, ł, ń, ó, ś, ź, ż). ' +
+    'Translate the meaning of every word of an Act\'s name into Polish, starting with Ustawa, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Polish part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Ustawa o opiece nad amerykańskimi weteranami (Take Care of America\'s Veterans Act)". Use Polish quotation marks („ ”). ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Polish way ($5 million = 5 mln dolarów).',
   ar:
     'Use these Arabic terms: bill = مشروع قانون; Act (in a name) = قانون; committee = لجنة; subcommittee = لجنة فرعية; ' +
     'House (of Representatives) = مجلس النواب; Senate = مجلس الشيوخ; Congress = الكونغرس; Speaker of the House = رئيس مجلس النواب; ' +
