@@ -1030,10 +1030,20 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
+  ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  ru:
+    'Use these Russian terms: bill = законопроект; Act (in a name) = Закон; committee = комитет; subcommittee = подкомитет; ' +
+    'House (of Representatives) = Палата представителей (or Палата); Senate = Сенат; Congress = Конгресс; Speaker of the House = спикер Палаты представителей; ' +
+    'sponsor = автор; cosponsor = соавтор; resolution = резолюция; amendment = поправка; introduced = внесён; ' +
+    'passed (a chamber) = принят (Палатой представителей / Сенатом); voice vote = устное голосование (as in "принят Сенатом с поправкой устным голосованием"); unanimous consent = единогласное согласие; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated (Major = майор, Sergeant = сержант), and people\'s names are written in Cyrillic. ' +
+    'Translate the meaning of every word of an Act\'s name into Russian, starting with Закон, keeping only acronyms in Latin letters; never copy the English words of the name into the Russian part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Закон о заботе о ветеранах Америки (Take Care of America\'s Veterans Act)". Use Russian quotation marks « ». ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Russian way ($5 million = 5 млн долларов).',
   ko:
     'Use these Korean terms: bill = 법안; Act (in a name) = 법; committee = 위원회; subcommittee = 소위원회; ' +
     'House (of Representatives) = 하원; Senate = 상원; Congress = 의회; Speaker of the House = 하원의장; ' +
@@ -1223,6 +1233,33 @@ async function translateFields(
   return { out, neurons };
 }
 
+// The model sometimes slips a Latin letter that looks the same (like "a" or
+// "o") into a Russian word, as in "Старa". It reads fine but breaks search and
+// screen readers, so in Cyrillic text swap such letters for their Cyrillic twins.
+const CYRILLIC_LANGUAGES = new Set(['ru']);
+const LATIN_TO_CYRILLIC: Record<string, string> = {
+  a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у',
+  A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х',
+};
+function fixMixedScript(lang: string, text: string): string {
+  if (!CYRILLIC_LANGUAGES.has(lang) || !text) return text;
+  return text.replace(/[\p{L}]+/gu, (word) =>
+    /\p{Script=Cyrillic}/u.test(word) && /[A-Za-z]/.test(word)
+      ? word.replace(/[A-Za-z]/g, (ch) => LATIN_TO_CYRILLIC[ch] ?? ch)
+      : word
+  );
+}
+function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField, string>>) {
+  const out: Partial<Record<TranslatableField, string>> = {};
+  for (const [key, value] of Object.entries(fields) as [TranslatableField, string][]) {
+    let text = fixMixedScript(lang, value);
+    // Early Russian translations rendered "voice vote" word for word.
+    if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
+    out[key] = text;
+  }
+  return out;
+}
+
 // GET /api/bills/:id/translation?lang=pt-BR
 // Answers with the bill's translated title, latest action and summary. Uses
 // the saved translation when the English hasn't changed; otherwise
@@ -1271,7 +1308,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
   }
 
   const answer = (status: string, headers: Record<string, string> = noStore) =>
-    json({ status, lang, ...current, summary_too_long: summaryTooLong }, 200, headers);
+    json({ status, lang, ...tidyTranslation(lang, current), summary_too_long: summaryTooLong }, 200, headers);
 
   if (Object.keys(needed).length === 0) return answer('ok', { 'Cache-Control': 'public, max-age=300' });
   if (!env.AI) return answer('unavailable');
@@ -1290,7 +1327,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
     }
     console.error('Translation failed:', err);
     return json(
-      { status: 'error', lang, ...current, summary_too_long: summaryTooLong, reason: String(err).slice(0, 200) },
+      { status: 'error', lang, ...tidyTranslation(lang, current), summary_too_long: summaryTooLong, reason: String(err).slice(0, 200) },
       200,
       noStore
     );
@@ -1355,11 +1392,12 @@ async function getSavedTranslations(request: Request, env: Env): Promise<Respons
   }
   const translations: Record<string, unknown> = {};
   for (const r of results || []) {
+    const tidy = tidyTranslation(lang, { title: r.title, latest_action: r.latest_action });
     translations[r.bill_id] = {
       source_title: r.source_title,
-      title: r.title,
+      title: tidy.title ?? r.title,
       source_action: r.source_action,
-      latest_action: r.latest_action,
+      latest_action: tidy.latest_action ?? r.latest_action,
     };
   }
   return json({ translations }, 200, { 'Cache-Control': 'public, max-age=60' });
