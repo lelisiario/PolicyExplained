@@ -1039,7 +1039,7 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Use these Russian terms: bill = законопроект; Act (in a name) = Закон; committee = комитет; subcommittee = подкомитет; ' +
     'House (of Representatives) = Палата представителей (or Палата); Senate = Сенат; Congress = Конгресс; Speaker of the House = спикер Палаты представителей; ' +
     'sponsor = автор; cosponsor = соавтор; resolution = резолюция; amendment = поправка; introduced = внесён; ' +
-    'passed (a chamber) = принят (Палатой представителей / Сенатом); voice vote = голосование с голоса; unanimous consent = единогласное согласие; ' +
+    'passed (a chamber) = принят (Палатой представителей / Сенатом); voice vote = устное голосование (as in "принят Сенатом с поправкой устным голосованием"); unanimous consent = единогласное согласие; ' +
     'military ranks in names, like Major or Sergeant, are kept and translated (Major = майор, Sergeant = сержант), and people\'s names are written in Cyrillic. ' +
     'Translate the meaning of every word of an Act\'s name into Russian, starting with Закон, keeping only acronyms in Latin letters; never copy the English words of the name into the Russian part, ' +
     'for example "Take Care of America\'s Veterans Act" = "Закон о заботе о ветеранах Америки (Take Care of America\'s Veterans Act)". Use Russian quotation marks « ». ' +
@@ -1233,6 +1233,28 @@ async function translateFields(
   return { out, neurons };
 }
 
+// The model sometimes slips a Latin letter that looks the same (like "a" or
+// "o") into a Russian word, as in "Старa". It reads fine but breaks search and
+// screen readers, so in Cyrillic text swap such letters for their Cyrillic twins.
+const CYRILLIC_LANGUAGES = new Set(['ru']);
+const LATIN_TO_CYRILLIC: Record<string, string> = {
+  a: 'а', c: 'с', e: 'е', o: 'о', p: 'р', x: 'х', y: 'у',
+  A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х',
+};
+function fixMixedScript(lang: string, text: string): string {
+  if (!CYRILLIC_LANGUAGES.has(lang) || !text) return text;
+  return text.replace(/[\p{L}]+/gu, (word) =>
+    /\p{Script=Cyrillic}/u.test(word) && /[A-Za-z]/.test(word)
+      ? word.replace(/[A-Za-z]/g, (ch) => LATIN_TO_CYRILLIC[ch] ?? ch)
+      : word
+  );
+}
+function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField, string>>) {
+  const out: Partial<Record<TranslatableField, string>> = {};
+  for (const [key, value] of Object.entries(fields) as [TranslatableField, string][]) out[key] = fixMixedScript(lang, value);
+  return out;
+}
+
 // GET /api/bills/:id/translation?lang=pt-BR
 // Answers with the bill's translated title, latest action and summary. Uses
 // the saved translation when the English hasn't changed; otherwise
@@ -1281,7 +1303,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
   }
 
   const answer = (status: string, headers: Record<string, string> = noStore) =>
-    json({ status, lang, ...current, summary_too_long: summaryTooLong }, 200, headers);
+    json({ status, lang, ...tidyTranslation(lang, current), summary_too_long: summaryTooLong }, 200, headers);
 
   if (Object.keys(needed).length === 0) return answer('ok', { 'Cache-Control': 'public, max-age=300' });
   if (!env.AI) return answer('unavailable');
@@ -1300,7 +1322,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
     }
     console.error('Translation failed:', err);
     return json(
-      { status: 'error', lang, ...current, summary_too_long: summaryTooLong, reason: String(err).slice(0, 200) },
+      { status: 'error', lang, ...tidyTranslation(lang, current), summary_too_long: summaryTooLong, reason: String(err).slice(0, 200) },
       200,
       noStore
     );
