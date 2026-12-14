@@ -55,6 +55,7 @@ const zhHant: Messages = {
     label: '頁尾',
     patreon: '在 Patreon 上支持我們',
     dataSource: '法案資訊來自 Congress.gov 的官方 API。',
+    privacy: '隱私',
   },
 
   chambers: {
@@ -412,6 +413,60 @@ const zhHant: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>你還沒有追蹤任何官員。在{officialsLink}中找到你的官員，然後選擇「追蹤」。</>
     ),
+  },
+
+  privacy: {
+    title: '隱私',
+    updated: (date: string) => `最後更新：${date}`,
+    intro: 'PolicyExplained 盡可能少地保存關於你的資訊。本頁說明網站保存什麼、向其他服務傳送什麼，以及你可以刪除什麼。',
+    sections: [
+      {
+        title: '如果你只是瀏覽',
+        items: [
+          '閱讀法案、查找你的代表或使用指南都不需要帳戶。',
+          '你選擇的語言只儲存在你自己的瀏覽器中，下次開啟網站時會使用該語言。',
+          '網站使用 Google Analytics for Firebase 統計造訪次數並了解哪些頁面被使用。Google 會收集你瀏覽的頁面、裝置和瀏覽器以及大致地區等資訊，並使用 Cookie 區分不同的造訪。',
+          '字型從 Google Fonts 載入，國會議員的照片從 Congress.gov 載入，因此這些服務會收到你的瀏覽器請求。',
+        ],
+      },
+      {
+        title: '如果你查詢地址',
+        items: [
+          '我們的伺服器會把你的地址傳送到美國人口普查局的地址查詢服務，以找到你所在的選區。人口普查局能看到地址，但不知道你是誰。',
+          'PolicyExplained 不保存該地址。',
+        ],
+      },
+      {
+        title: '如果你建立帳戶',
+        items: [
+          '登入由 Google Firebase 處理，它會保存你的電子郵件地址；如果你用 Google 登入，還會保存你的姓名。你的密碼直接傳送給 Firebase，PolicyExplained 從不保存。',
+          'PolicyExplained 會把你的帳戶 ID 和你關注的法案及官員一起保存。',
+          '如果你在個人頁面上儲存選區，只會保存州和選區編號，絕不保存你的街道地址。',
+          '你可以隨時在個人頁面上移除關注的項目和已儲存的選區。如需刪除帳戶，請在「回報問題」頁面提出請求。',
+        ],
+      },
+      {
+        title: '如果你回報錯誤',
+        items: [
+          '你的回報、相關頁面和你的語言會保存到回報處理完畢，然後刪除。',
+          '只有你填寫電子郵件時才會保存，並且只用於回覆你。',
+          '為了限制垃圾訊息，你的網路連線只會以每天更換的加密代碼形式保存。',
+        ],
+      },
+      {
+        title: '翻譯',
+        items: [
+          '翻譯頁面時，只會把法案的公開文字傳送到 Cloudflare 的人工智慧服務，不會傳送任何關於你的資訊。',
+        ],
+      },
+      {
+        title: 'PolicyExplained 不做的事',
+        items: [
+          'PolicyExplained 不出售你的資訊，也沒有廣告。',
+          '網站執行在 Cloudflare 上，它像任何網站託管服務一樣處理你的連線以顯示頁面。',
+        ],
+      },
+    ],
   },
 
   login: {

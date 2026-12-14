@@ -56,6 +56,7 @@ const fr: Messages = {
     label: 'Pied de page',
     patreon: 'Soutenez-moi sur Patreon',
     dataSource: "Les informations sur les projets de loi proviennent de l’API officielle de Congress.gov.",
+    privacy: 'Confidentialité',
   },
 
   chambers: {
@@ -386,6 +387,60 @@ const fr: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Vous ne suivez encore aucun élu. Trouvez les vôtres dans {officialsLink} et choisissez Suivre.</>
     ),
+  },
+
+  privacy: {
+    title: 'Confidentialité',
+    updated: (date: string) => `Dernière mise à jour : ${date}`,
+    intro: 'PolicyExplained conserve le moins d’informations possible sur vous. Cette page explique ce que le site enregistre, ce qu’il envoie à d’autres services et ce que vous pouvez supprimer.',
+    sections: [
+      {
+        title: 'Si vous naviguez simplement',
+        items: [
+          'Aucun compte n’est nécessaire pour lire les projets de loi, trouver vos représentants ou consulter les guides.',
+          'La langue choisie est enregistrée uniquement dans votre navigateur, pour que le site s’ouvre dans cette langue la prochaine fois.',
+          'Le site utilise Google Analytics pour Firebase pour compter les visites et voir quelles pages sont utilisées. Google recueille des informations comme les pages consultées, votre appareil et votre navigateur et votre zone approximative, et utilise des cookies pour distinguer les visites.',
+          'Les polices se chargent depuis Google Fonts et les photos des membres du Congrès depuis Congress.gov : ces services reçoivent donc la requête de votre navigateur.',
+        ],
+      },
+      {
+        title: 'Si vous cherchez votre adresse',
+        items: [
+          'Notre serveur envoie votre adresse au service de recherche d’adresses du Bureau du recensement des États-Unis pour trouver votre circonscription. Le Bureau du recensement voit l’adresse, mais pas qui vous êtes.',
+          'PolicyExplained n’enregistre pas l’adresse.',
+        ],
+      },
+      {
+        title: 'Si vous créez un compte',
+        items: [
+          'La connexion est gérée par Google Firebase, qui conserve votre adresse e-mail, et votre nom si vous vous connectez avec Google. Votre mot de passe va directement à Firebase et n’est jamais enregistré par PolicyExplained.',
+          'PolicyExplained enregistre l’identifiant de votre compte avec les projets et les élus que vous suivez.',
+          'Si vous enregistrez votre circonscription sur votre tableau de bord, seuls l’État et le numéro de circonscription sont conservés, jamais votre adresse.',
+          'Vous pouvez retirer les éléments suivis et votre circonscription depuis votre tableau de bord à tout moment. Pour supprimer votre compte, envoyez une demande depuis la page Signaler un problème.',
+        ],
+      },
+      {
+        title: 'Si vous signalez une erreur',
+        items: [
+          'Votre signalement, la page concernée et votre langue sont conservés jusqu’au traitement du signalement, puis supprimés.',
+          'Votre e-mail n’est conservé que si vous l’indiquez, et ne sert qu’à vous répondre.',
+          'Pour limiter le spam, votre connexion n’est conservée que sous forme de code brouillé qui change chaque jour.',
+        ],
+      },
+      {
+        title: 'Traductions',
+        items: [
+          'Quand une page est traduite, seul le texte public du projet de loi est envoyé au service d’intelligence artificielle de Cloudflare. Rien vous concernant n’est envoyé.',
+        ],
+      },
+      {
+        title: 'Ce que PolicyExplained ne fait pas',
+        items: [
+          'PolicyExplained ne vend pas vos informations et n’affiche aucune publicité.',
+          'Le site fonctionne sur Cloudflare, qui gère votre connexion pour afficher les pages, comme tout hébergeur web.',
+        ],
+      },
+    ],
   },
 
   login: {

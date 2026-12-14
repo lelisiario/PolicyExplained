@@ -56,6 +56,7 @@ const de: Messages = {
     label: 'Fußzeile',
     patreon: 'Unterstützen Sie mich auf Patreon',
     dataSource: 'Die Angaben zu Gesetzentwürfen stammen aus der offiziellen API von Congress.gov.',
+    privacy: 'Datenschutz',
   },
 
   chambers: {
@@ -371,6 +372,60 @@ const de: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Sie verfolgen noch keine Amtsträger. Finden Sie Ihre unter {officialsLink} und wählen Sie Verfolgen.</>
     ),
+  },
+
+  privacy: {
+    title: 'Datenschutz',
+    updated: (date: string) => `Zuletzt aktualisiert: ${date}`,
+    intro: 'PolicyExplained speichert so wenig über Sie wie möglich. Diese Seite erklärt, was die Website speichert, was sie an andere Dienste sendet und was Sie löschen können.',
+    sections: [
+      {
+        title: 'Wenn Sie nur lesen',
+        items: [
+          'Sie brauchen kein Konto, um Gesetzentwürfe zu lesen, Ihre Abgeordneten zu finden oder die Leitfäden zu nutzen.',
+          'Ihre gewählte Sprache wird nur in Ihrem eigenen Browser gespeichert, damit die Website beim nächsten Mal in dieser Sprache öffnet.',
+          'Die Website nutzt Google Analytics für Firebase, um Besuche zu zählen und zu sehen, welche Seiten genutzt werden. Google erfasst dabei etwa die aufgerufenen Seiten, Ihr Gerät und Ihren Browser sowie Ihre ungefähre Region und nutzt Cookies, um Besuche zu unterscheiden.',
+          'Schriften werden von Google Fonts geladen und Fotos der Kongressmitglieder von Congress.gov, daher erhalten diese Dienste die Anfrage Ihres Browsers.',
+        ],
+      },
+      {
+        title: 'Wenn Sie Ihre Adresse suchen',
+        items: [
+          'Unser Server sendet Ihre Adresse an die Adresssuche des U.S. Census Bureau, um Ihren Wahlbezirk zu finden. Das Census Bureau sieht die Adresse, aber nicht, wer Sie sind.',
+          'PolicyExplained speichert die Adresse nicht.',
+        ],
+      },
+      {
+        title: 'Wenn Sie ein Konto anlegen',
+        items: [
+          'Die Anmeldung übernimmt Google Firebase. Dort werden Ihre E-Mail-Adresse und, bei Anmeldung mit Google, Ihr Name gespeichert. Ihr Passwort geht direkt an Firebase und wird von PolicyExplained nie gespeichert.',
+          'PolicyExplained speichert Ihre Konto-ID zusammen mit den Gesetzentwürfen und Abgeordneten, denen Sie folgen.',
+          'Wenn Sie Ihren Wahlbezirk in der Übersicht speichern, werden nur Bundesstaat und Bezirksnummer gespeichert, nie Ihre Adresse.',
+          'Sie können verfolgte Einträge und Ihren gespeicherten Wahlbezirk jederzeit in Ihrer Übersicht entfernen. Um Ihr Konto zu löschen, senden Sie eine Anfrage über die Seite Problem melden.',
+        ],
+      },
+      {
+        title: 'Wenn Sie einen Fehler melden',
+        items: [
+          'Ihre Meldung, die betroffene Seite und Ihre Sprache werden gespeichert, bis die Meldung bearbeitet ist, und dann gelöscht.',
+          'Ihre E-Mail-Adresse wird nur gespeichert, wenn Sie sie angeben, und nur für eine Antwort genutzt.',
+          'Gegen Spam wird Ihre Verbindung nur als verschlüsselter Code gespeichert, der sich täglich ändert.',
+        ],
+      },
+      {
+        title: 'Übersetzungen',
+        items: [
+          'Wird eine Seite übersetzt, geht nur der öffentliche Text des Gesetzentwurfs an den KI-Dienst von Cloudflare. Nichts über Sie wird gesendet.',
+        ],
+      },
+      {
+        title: 'Was PolicyExplained nicht tut',
+        items: [
+          'PolicyExplained verkauft Ihre Daten nicht und zeigt keine Werbung.',
+          'Die Website läuft bei Cloudflare, das wie jeder Webhoster Ihre Verbindung verarbeitet, um Seiten auszuliefern.',
+        ],
+      },
+    ],
   },
 
   login: {

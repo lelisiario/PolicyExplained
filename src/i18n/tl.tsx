@@ -56,6 +56,7 @@ const tl: Messages = {
     label: 'Footer',
     patreon: 'Suportahan kami sa Patreon',
     dataSource: 'Ang impormasyon tungkol sa mga panukalang batas ay mula sa opisyal na API ng Congress.gov.',
+    privacy: 'Privacy',
   },
 
   chambers: {
@@ -371,6 +372,60 @@ const tl: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Wala ka pang tina-track na opisyal. Hanapin ang sa iyo sa {officialsLink} at piliin ang I-track.</>
     ),
+  },
+
+  privacy: {
+    title: 'Privacy',
+    updated: (date: string) => `Huling na-update: ${date}`,
+    intro: 'Kaunti lang hangga’t maaari ang impormasyong itinatago ng PolicyExplained tungkol sa iyo. Ipinapaliwanag ng pahinang ito kung ano ang iniimbak ng site, ano ang ipinapadala nito sa ibang serbisyo, at ano ang maaari mong burahin.',
+    sections: [
+      {
+        title: 'Kung nagba-browse ka lang',
+        items: [
+          'Hindi mo kailangan ng account para magbasa ng mga panukalang batas, hanapin ang iyong mga kinatawan o gamitin ang mga gabay.',
+          'Ang wikang pinili mo ay naka-save lang sa sarili mong browser, para bumukas ang site sa wikang iyon sa susunod.',
+          'Gumagamit ang site ng Google Analytics para sa Firebase para bilangin ang mga pagbisita at makita kung aling mga pahina ang ginagamit. Kinokolekta ng Google ang impormasyon gaya ng mga pahinang tinitingnan mo, ang iyong device at browser at ang iyong pangkalahatang lugar, at gumagamit ito ng cookies para paghiwalayin ang mga pagbisita.',
+          'Ang mga font ay galing sa Google Fonts at ang mga larawan ng mga miyembro ng Kongreso ay galing sa Congress.gov, kaya natatanggap ng mga serbisyong iyon ang request ng iyong browser.',
+        ],
+      },
+      {
+        title: 'Kung hahanapin mo ang iyong address',
+        items: [
+          'Ipinapadala ng aming server ang iyong address sa address lookup ng U.S. Census Bureau para hanapin ang iyong distrito. Nakikita ng Census Bureau ang address, pero hindi kung sino ka.',
+          'Hindi iniimbak ng PolicyExplained ang address.',
+        ],
+      },
+      {
+        title: 'Kung gagawa ka ng account',
+        items: [
+          'Ang pag-sign in ay hinahawakan ng Google Firebase, na nagtatago ng iyong email address, at ng iyong pangalan kung mag-sign in ka gamit ang Google. Ang iyong password ay diretsong napupunta sa Firebase at hindi kailanman iniimbak ng PolicyExplained.',
+          'Iniimbak ng PolicyExplained ang ID ng iyong account kasama ang mga panukala at opisyal na sinusundan mo.',
+          'Kung ise-save mo ang iyong distrito sa Dashboard, ang estado at numero ng distrito lang ang itinatago, hindi kailanman ang iyong address.',
+          'Maaari mong alisin ang mga sinusundan mo at ang naka-save na distrito sa iyong Dashboard anumang oras. Para burahin ang iyong account, magpadala ng request sa pahinang Mag-ulat ng problema.',
+        ],
+      },
+      {
+        title: 'Kung mag-uulat ka ng mali',
+        items: [
+          'Ang iyong ulat, ang pahinang tinutukoy nito at ang iyong wika ay itinatago hanggang maasikaso ang ulat, saka binubura.',
+          'Itinatago lang ang iyong email kung ilalagay mo ito, at ginagamit lang ito para sumagot sa iyo.',
+          'Para limitahan ang spam, ang iyong koneksyon ay itinatago lang bilang isang ginulong code na nagbabago araw-araw.',
+        ],
+      },
+      {
+        title: 'Mga pagsasalin',
+        items: [
+          'Kapag isinalin ang isang pahina, ang pampublikong teksto lang ng panukalang batas ang ipinapadala sa AI service ng Cloudflare. Walang ipinapadalang tungkol sa iyo.',
+        ],
+      },
+      {
+        title: 'Ang hindi ginagawa ng PolicyExplained',
+        items: [
+          'Hindi ibinebenta ng PolicyExplained ang iyong impormasyon, at walang mga ad.',
+          'Tumatakbo ang site sa Cloudflare, na humahawak sa iyong koneksyon para ipakita ang mga pahina, gaya ng anumang web host.',
+        ],
+      },
+    ],
   },
 
   login: {
