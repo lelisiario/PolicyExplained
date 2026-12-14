@@ -1375,6 +1375,13 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
     let text = fixMixedScript(lang, value);
     // Punjabi: Gurmukhi digits become 0-9 to match bill numbers.
     if (lang === 'pa' && text) text = text.replace(/[੦-੯]/g, (d) => String(d.charCodeAt(0) - 0x0a66));
+    // Now and then the model slips a letter from an unrelated script into Punjabi or Hindi
+    // (once Burmese ဦး in place of ਤਰਜੀਹੀ, "priority"). Keep only the language's own script and Latin.
+    if ((lang === 'pa' || lang === 'hi') && text) {
+      if (lang === 'pa') text = text.replace(/ဦး\s*ਲੰਘਣ/g, 'ਤਰਜੀਹੀ');
+      const own = lang === 'pa' ? /\p{Script=Gurmukhi}/u : /\p{Script=Devanagari}/u;
+      text = text.replace(/[\p{L}\p{M}]/gu, (ch) => (own.test(ch) || /\p{Script=Latin}/u.test(ch) || /\p{Script=Inherited}/u.test(ch) ? ch : ''));
+    }
     // Early Russian translations rendered "voice vote" word for word.
     if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
     // The model sometimes writes veterans as दिग्गज ("stalwarts"); the right word is पूर्व सैनिक.
