@@ -4,6 +4,7 @@ import { Bill } from '../types/Legislation';
 import { formatDate } from '../services/bills';
 import { statusStyle } from '../theme';
 import { useI18n, label } from '../i18n/I18nContext';
+import { colonFor } from '../i18n/languages';
 
 interface LegislationCardProps {
   bill: Bill;
@@ -13,7 +14,7 @@ const LegislationCard = ({ bill }: LegislationCardProps) => {
   const action = bill.latest_action || bill.summary;
   const actionDate = bill.latest_action_date || bill.update_date;
   const status = statusStyle(bill.status);
-  const { m } = useI18n();
+  const { m, lang } = useI18n();
 
   return (
     <Card
@@ -37,7 +38,7 @@ const LegislationCard = ({ bill }: LegislationCardProps) => {
           </Typography>
           {action && (
             <Typography variant="body2" color="text.secondary">
-              <strong>{actionDate ? m.bills.latestActionOn(formatDate(actionDate, m.locale)) : m.bills.latestAction}:</strong> <bdi>{action}</bdi>
+              <strong>{actionDate ? m.bills.latestActionOn(formatDate(actionDate, m.locale)) : m.bills.latestAction}{colonFor(lang)}</strong> <bdi>{action}</bdi>
             </Typography>
           )}
         </CardContent>

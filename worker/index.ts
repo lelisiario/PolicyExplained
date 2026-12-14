@@ -1028,10 +1028,20 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
+  fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  fr:
+    'Use these French terms: bill = projet de loi; Act (in a name) = Loi; committee = commission; subcommittee = sous-commission; ' +
+    'House (of Representatives) = Chambre des représentants (or la Chambre); Senate = Sénat; Congress = Congrès; Speaker of the House = président de la Chambre; ' +
+    'sponsor = auteur; cosponsor = coauteur; resolution = résolution; amendment = amendement; introduced = déposé; ' +
+    'passed (a chamber) = adopté par (la Chambre / le Sénat); voice vote = vote à main levée; unanimous consent = consentement unanime; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated. ' +
+    'Translate the meaning of every word of an Act\'s name into French, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the French part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Loi pour prendre soin des anciens combattants américains (Take Care of America\'s Veterans Act)". Use French typography (« » quotes, a space before : ; ? !). ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the French way ($5 million = 5 millions de dollars).',
   ar:
     'Use these Arabic terms: bill = مشروع قانون; Act (in a name) = قانون; committee = لجنة; subcommittee = لجنة فرعية; ' +
     'House (of Representatives) = مجلس النواب; Senate = مجلس الشيوخ; Congress = الكونغرس; Speaker of the House = رئيس مجلس النواب; ' +
@@ -1141,13 +1151,17 @@ function parseModelJson(text: string): Record<string, unknown> | null {
   }
 }
 
-// True when the model gave back the English title instead of translating it,
-// alone or as "English (English)". Such titles are shown in plain English and
-// translated again the next time someone opens the bill.
+// True when the model gave back the English title instead of translating it:
+// alone, as "English (English)", or with only a word like "Loi" put in front
+// ("Loi Take Care Act (Take Care Act)"). Such titles are shown in plain
+// English and translated again the next time someone opens the bill.
 function titleLeftInEnglish(translated: string, english: string): boolean {
   const t = translated.trim();
   const e = english.trim();
-  return t === e || t === `${e} (${e})`;
+  if (!e) return false;
+  if (t === e || t === `${e} (${e})`) return true;
+  const withoutEnglishName = t.endsWith(`(${e})`) ? t.slice(0, -(e.length + 2)).trim() : t;
+  return withoutEnglishName.includes(e);
 }
 
 async function translateFields(

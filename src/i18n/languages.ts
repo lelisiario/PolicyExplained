@@ -19,9 +19,13 @@ export const LANGUAGES: Language[] = [
   { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
   { code: 'tl', name: 'Tagalog', englishName: 'Tagalog' },
   { code: 'ar', name: 'العربية', englishName: 'Arabic', dir: 'rtl', short: 'ع' },
+  { code: 'fr', name: 'Français', englishName: 'French' },
 ];
 
 export const DEFAULT_LANGUAGE = 'en';
+
+// French puts a non-breaking space before a colon, so "11 déc. 2026 : ...".
+export const colonFor = (lang: string) => (lang.toLowerCase().startsWith('fr') ? '\u00a0:' : ':');
 
 export function findLanguage(code: string | null | undefined): Language | undefined {
   if (!code) return undefined;
