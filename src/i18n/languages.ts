@@ -26,6 +26,7 @@ const LANGUAGE_LIST: Language[] = [
   { code: 'fr', name: 'Français', englishName: 'French' },
   { code: 'pl', name: 'Polski', englishName: 'Polish' },
   { code: 'ko', name: '한국어', englishName: 'Korean', short: '한' },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', englishName: 'Punjabi', short: 'ਪੰ' },
   { code: 'ru', name: 'Русский', englishName: 'Russian' },
   { code: 'ht', name: 'Kreyòl ayisyen', englishName: 'Haitian Creole' },
   { code: 'de', name: 'Deutsch', englishName: 'German' },
