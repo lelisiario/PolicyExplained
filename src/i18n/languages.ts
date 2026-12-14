@@ -19,6 +19,7 @@ export const LANGUAGES: Language[] = [
   { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
   { code: 'tl', name: 'Tagalog', englishName: 'Tagalog' },
   { code: 'ar', name: 'العربية', englishName: 'Arabic', dir: 'rtl', short: 'ع' },
+  { code: 'fr', name: 'Français', englishName: 'French' },
 ];
 
 export const DEFAULT_LANGUAGE = 'en';

@@ -1028,10 +1028,18 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
+  fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  fr:
+    'Use these French terms: bill = projet de loi; Act (in a name) = Loi; committee = commission; subcommittee = sous-commission; ' +
+    'House (of Representatives) = Chambre des représentants (or la Chambre); Senate = Sénat; Congress = Congrès; Speaker of the House = président de la Chambre; ' +
+    'sponsor = auteur; cosponsor = coauteur; resolution = résolution; amendment = amendement; introduced = déposé; ' +
+    'passed (a chamber) = adopté par (la Chambre / le Sénat); voice vote = vote à main levée; unanimous consent = consentement unanime; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated. Use French typography (« » quotes, a space before : ; ? !). ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the French way ($5 million = 5 millions de dollars).',
   ar:
     'Use these Arabic terms: bill = مشروع قانون; Act (in a name) = قانون; committee = لجنة; subcommittee = لجنة فرعية; ' +
     'House (of Representatives) = مجلس النواب; Senate = مجلس الشيوخ; Congress = الكونغرس; Speaker of the House = رئيس مجلس النواب; ' +
