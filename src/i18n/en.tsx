@@ -207,6 +207,11 @@ export const en = {
     limitNote: '',
     errorNote: '',
     summaryTooLong: '',
+    sourcesTitle: 'Where this information comes from',
+    sourceData: 'Bill details come from Congress.gov, the official website for federal legislation, run by the Library of Congress.',
+    sourceSummary: 'The official summary is written by the Congressional Research Service, a nonpartisan office that works for Congress.',
+    aiNote: 'PolicyExplained does not use AI to write or summarize bills. AI is used only to translate pages into other languages, and the English text is always the official version.',
+    lastUpdated: (date: string) => `Congress.gov last updated this bill on ${date}.`,
   },
 
   officials: {

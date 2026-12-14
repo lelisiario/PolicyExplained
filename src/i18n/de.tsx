@@ -258,6 +258,11 @@ const de: Messages = {
       'Das heutige Limit für automatische Übersetzungen ist erreicht, daher wird dieser Gesetzentwurf vorerst auf Englisch angezeigt. Bitte versuchen Sie es später erneut.',
     errorNote: 'Dieser Gesetzentwurf konnte gerade nicht übersetzt werden und wird daher auf Englisch angezeigt. Bitte versuchen Sie es später erneut.',
     summaryTooLong: 'Diese Zusammenfassung ist für die automatische Übersetzung zu lang und wird daher auf Englisch angezeigt.',
+    sourcesTitle: 'Woher diese Informationen stammen',
+    sourceData: 'Die Angaben zum Gesetzentwurf stammen von Congress.gov, der offiziellen Website für Bundesgesetzgebung, betrieben von der Library of Congress.',
+    sourceSummary: 'Die offizielle Zusammenfassung schreibt der Congressional Research Service (CRS), eine überparteiliche Stelle, die für den Kongress arbeitet.',
+    aiNote: 'PolicyExplained nutzt keine KI, um Gesetzentwürfe zu schreiben oder zusammenzufassen. KI wird nur genutzt, um Seiten in andere Sprachen zu übersetzen, und der englische Text ist immer die offizielle Fassung.',
+    lastUpdated: (date: string) => `Congress.gov hat diesen Gesetzentwurf zuletzt am ${date} aktualisiert.`,
   },
 
   officials: {

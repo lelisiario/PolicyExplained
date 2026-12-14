@@ -256,6 +256,11 @@ const vi: Messages = {
       'Hôm nay đã hết hạn mức dịch tự động, nên dự luật này tạm thời hiện bằng tiếng Anh. Vui lòng thử lại sau.',
     errorNote: 'Hiện không dịch được dự luật này, nên dự luật hiện bằng tiếng Anh. Vui lòng thử lại sau.',
     summaryTooLong: 'Bản tóm tắt này quá dài để dịch tự động, nên được hiện bằng tiếng Anh.',
+    sourcesTitle: 'Thông tin này lấy từ đâu',
+    sourceData: 'Thông tin về dự luật lấy từ Congress.gov, trang web chính thức về luật liên bang, do Thư viện Quốc hội quản lý.',
+    sourceSummary: 'Bản tóm tắt chính thức do Cơ quan Nghiên cứu Quốc hội (CRS) viết, một cơ quan phi đảng phái làm việc cho Quốc hội.',
+    aiNote: 'PolicyExplained không dùng AI để viết hay tóm tắt dự luật. AI chỉ được dùng để dịch các trang sang ngôn ngữ khác, và văn bản tiếng Anh luôn là bản chính thức.',
+    lastUpdated: (date: string) => `Congress.gov cập nhật dự luật này lần cuối vào ${date}.`,
   },
 
   officials: {

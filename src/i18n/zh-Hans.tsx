@@ -298,6 +298,11 @@ const zhHans: Messages = {
     limitNote: '今天的机器翻译额度已用完，这项法案暂时以英文显示，请稍后再试。',
     errorNote: '暂时无法翻译这项法案，所以以英文显示，请稍后再试。',
     summaryTooLong: '这份摘要太长，无法机器翻译，所以以英文显示。',
+    sourcesTitle: '这些信息的来源',
+    sourceData: '法案信息来自 Congress.gov，这是由美国国会图书馆运营的联邦立法官方网站。',
+    sourceSummary: '官方摘要由国会研究服务处（CRS）撰写，这是一个为国会工作的无党派机构。',
+    aiNote: 'PolicyExplained 不使用人工智能撰写或总结法案。人工智能只用于把页面翻译成其他语言，英文文本始终是官方版本。',
+    lastUpdated: (date: string) => `Congress.gov 最近一次更新此法案的日期：${date}。`,
   },
 
   officials: {

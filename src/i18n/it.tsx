@@ -264,6 +264,11 @@ const it: Messages = {
       'Abbiamo raggiunto il limite giornaliero di traduzioni automatiche, quindi per ora questa proposta è in inglese. Riprova più tardi.',
     errorNote: 'Non è stato possibile tradurre questa proposta in questo momento, quindi è mostrata in inglese. Riprova più tardi.',
     summaryTooLong: 'Questa sintesi è troppo lunga per la traduzione automatica, quindi è mostrata in inglese.',
+    sourcesTitle: 'Da dove vengono queste informazioni',
+    sourceData: 'I dati sul disegno di legge vengono da Congress.gov, il sito ufficiale della legislazione federale, gestito dalla Biblioteca del Congresso.',
+    sourceSummary: 'Il riassunto ufficiale è scritto dal Congressional Research Service (CRS), un ufficio apartitico che lavora per il Congresso.',
+    aiNote: 'PolicyExplained non usa l’intelligenza artificiale per scrivere o riassumere i disegni di legge. La usa solo per tradurre le pagine in altre lingue, e il testo inglese è sempre la versione ufficiale.',
+    lastUpdated: (date: string) => `Congress.gov ha aggiornato questo disegno di legge l’ultima volta il ${date}.`,
   },
 
   officials: {

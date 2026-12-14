@@ -306,6 +306,11 @@ const ko: Messages = {
     limitNote: '오늘 사용할 수 있는 자동 번역 한도에 도달해 이 법안은 당분간 영어로 표시됩니다. 나중에 다시 시도해 주세요.',
     errorNote: '지금은 이 법안을 번역할 수 없어 영어로 표시됩니다. 나중에 다시 시도해 주세요.',
     summaryTooLong: '이 요약은 자동 번역하기에는 너무 길어 영어로 표시됩니다.',
+    sourcesTitle: '이 정보의 출처',
+    sourceData: '법안 정보는 미국 의회도서관이 운영하는 연방 입법 공식 웹사이트인 Congress.gov에서 가져옵니다.',
+    sourceSummary: '공식 요약은 의회를 위해 일하는 초당파 기관인 의회조사국(CRS)이 작성합니다.',
+    aiNote: 'PolicyExplained는 AI로 법안을 작성하거나 요약하지 않습니다. AI는 페이지를 다른 언어로 번역하는 데만 쓰이며, 영어 원문이 항상 공식 버전입니다.',
+    lastUpdated: (date: string) => `Congress.gov 최종 업데이트: ${date}`,
   },
 
   officials: {
