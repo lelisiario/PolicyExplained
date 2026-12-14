@@ -37,6 +37,31 @@ html {
   line-height: 1.35;
 }
 
+/* Korean: Inter for Latin letters and numbers, then the system fonts made for
+   Hangul (Mac, Windows, Android/Linux). No large web font is downloaded.
+   Korean breaks lines between words, so whole words stay together, and tight
+   Latin letter spacing would crowd Hangul. */
+:root:lang(ko) {
+  --pe-font: "Inter", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", "Nanum Gothic",
+    sans-serif;
+}
+:root:lang(ko) body {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:root:lang(ko) .MuiTypography-root,
+:root:lang(ko) .MuiButton-root,
+:root:lang(ko) .MuiChip-root {
+  letter-spacing: normal;
+}
+:root:lang(ko) .MuiTypography-h1,
+:root:lang(ko) .MuiTypography-h2,
+:root:lang(ko) .MuiTypography-h3,
+:root:lang(ko) .MuiTypography-h4,
+:root:lang(ko) .MuiTypography-h5 {
+  line-height: 1.4;
+}
+
 /* Arabic: Inter for Latin letters and numbers, Noto Sans Arabic for Arabic.
    Google Fonts only sends the Arabic font to pages that show Arabic letters.
    Arabic letters join together, so no extra letter spacing, and a little more

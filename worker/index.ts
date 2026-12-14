@@ -1029,10 +1029,20 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
+  ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  ko:
+    'Use these Korean terms: bill = 법안; Act (in a name) = 법; committee = 위원회; subcommittee = 소위원회; ' +
+    'House (of Representatives) = 하원; Senate = 상원; Congress = 의회; Speaker of the House = 하원의장; ' +
+    'sponsor = 대표 발의자; cosponsor = 공동 발의자; resolution = 결의안; amendment = 수정안; introduced = 발의됨; ' +
+    'passed (a chamber) = (하원/상원) 통과; voice vote = 구두 표결; unanimous consent = 만장일치 동의; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated (Major = 소령, Sergeant = 병장 or 하사 as fits). ' +
+    'Translate the meaning of every word of an Act\'s name into Korean, ending it in 법, keeping only people\'s names (written in Hangul), place names and acronyms; never copy the English words of the name into the Korean part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "미국 재향군인 돌봄법 (Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Korean way ($5 million = 500만 달러).',
   fr:
     'Use these French terms: bill = projet de loi; Act (in a name) = Loi; committee = commission; subcommittee = sous-commission; ' +
     'House (of Representatives) = Chambre des représentants (or la Chambre); Senate = Sénat; Congress = Congrès; Speaker of the House = président de la Chambre; ' +
