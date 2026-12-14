@@ -310,6 +310,11 @@ const ja: Messages = {
       '本日の自動翻訳の上限に達したため、この法案は英語で表示しています。後でもう一度お試しください。',
     errorNote: 'この法案を今は翻訳できなかったため、英語で表示しています。後でもう一度お試しください。',
     summaryTooLong: 'この要約は自動翻訳するには長すぎるため、英語で表示しています。',
+    sourcesTitle: 'この情報の出典',
+    sourceData: '法案の情報は、米国議会図書館が運営する連邦法の公式サイト Congress.gov から取得しています。',
+    sourceSummary: '公式要約は、議会のために働く超党派の機関である議会調査局（CRS）が作成しています。',
+    aiNote: 'PolicyExplained は法案の作成や要約に AI を使っていません。AI はページを他の言語に翻訳するためだけに使っており、正式な版は常に英語の原文です。',
+    lastUpdated: (date: string) => `Congress.gov での最終更新日：${date}`,
   },
 
   officials: {

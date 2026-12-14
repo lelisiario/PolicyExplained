@@ -299,6 +299,11 @@ const zhHant: Messages = {
     limitNote: '今天的機器翻譯額度已經用完，這項法案暫時以英文顯示，請稍後再試。',
     errorNote: '暫時無法翻譯這項法案，所以以英文顯示，請稍後再試。',
     summaryTooLong: '這份摘要太長，無法機器翻譯，所以以英文顯示。',
+    sourcesTitle: '這些資訊的來源',
+    sourceData: '法案資訊來自 Congress.gov，這是由美國國會圖書館營運的聯邦立法官方網站。',
+    sourceSummary: '官方摘要由國會研究服務處（CRS）撰寫，這是一個為國會工作的無黨派機構。',
+    aiNote: 'PolicyExplained 不使用人工智慧撰寫或摘要法案。人工智慧只用於把頁面翻譯成其他語言，英文文本始終是官方版本。',
+    lastUpdated: (date: string) => `Congress.gov 最近一次更新此法案的日期：${date}。`,
   },
 
   officials: {

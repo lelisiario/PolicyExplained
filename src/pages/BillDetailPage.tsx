@@ -232,13 +232,33 @@ const BillDetailPage = () => {
         </Typography>
       )}
 
-      {officialUrl && (
-        <Typography sx={{ mt: 3 }}>
-          <Link href={officialUrl} target="_blank" rel="noopener noreferrer">
-            {m.bill.readFull}
-          </Link>
+      {/* Where everything on this page comes from, so readers can check it. */}
+      <Box
+        component="section"
+        aria-labelledby="bill-sources-title"
+        sx={{ mt: 4, p: { xs: 2, md: 2.5 }, borderRadius: 2, border: '1px solid #EADFC4', backgroundColor: '#FFFDF8' }}
+      >
+        <Typography id="bill-sources-title" variant="h6" component="h2" sx={{ mb: 1 }}>
+          {m.bill.sourcesTitle}
         </Typography>
-      )}
+        <Box component="ul" sx={{ pl: 2.5, my: 0, '& li': { mb: 0.75 } }}>
+          <li>{m.bill.sourceData}</li>
+          {bill.official_summary && <li>{m.bill.sourceSummary}</li>}
+          <li>{m.bill.aiNote}</li>
+        </Box>
+        {bill.update_date && (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            {m.bill.lastUpdated(formatDate(bill.update_date, m.locale))}
+          </Typography>
+        )}
+        {officialUrl && (
+          <Typography sx={{ mt: 1.5 }}>
+            <Link href={officialUrl} target="_blank" rel="noopener noreferrer" sx={{ fontWeight: 600 }}>
+              {m.bill.readFull}
+            </Link>
+          </Typography>
+        )}
+      </Box>
     </Box>
   );
 };

@@ -273,6 +273,11 @@ const ht: Messages = {
       'Nou rive nan limit tradiksyon otomatik pou jodi a, kidonk pwojè lwa sa a parèt an anglè pou kounye a. Tanpri eseye ankò pita.',
     errorNote: 'Nou pa t ka tradui pwojè lwa sa a kounye a, kidonk li parèt an anglè. Tanpri eseye ankò pita.',
     summaryTooLong: 'Rezime sa a twò long pou tradiksyon otomatik, kidonk li parèt an anglè.',
+    sourcesTitle: 'Ki kote enfòmasyon sa yo soti',
+    sourceData: 'Enfòmasyon sou pwojè lwa a soti nan Congress.gov, sit ofisyèl lejislasyon federal la, ke Bibliyotèk Kongrè a jere.',
+    sourceSummary: 'Se Congressional Research Service (CRS) ki ekri rezime ofisyèl la, yon biwo ki pa pran pati pou okenn pati politik e ki travay pou Kongrè a.',
+    aiNote: 'PolicyExplained pa itilize entèlijans atifisyèl pou ekri oswa rezime pwojè lwa. Li sèvi ak li sèlman pou tradui paj yo nan lòt lang, e tèks angle a toujou vèsyon ofisyèl la.',
+    lastUpdated: (date: string) => `Dènye fwa Congress.gov mete pwojè sa a ajou se ${date}.`,
   },
 
   officials: {

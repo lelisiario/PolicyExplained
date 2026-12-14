@@ -257,6 +257,11 @@ const tl: Messages = {
       'Naabot na namin ang limit ng awtomatikong pagsasalin para sa araw na ito, kaya nasa Ingles muna ang panukalang batas na ito. Pakisubukang muli mamaya.',
     errorNote: 'Hindi maisalin ang panukalang batas na ito ngayon, kaya nasa Ingles ito. Pakisubukang muli mamaya.',
     summaryTooLong: 'Masyadong mahaba ang buod na ito para sa awtomatikong pagsasalin, kaya nasa Ingles ito.',
+    sourcesTitle: 'Saan galing ang impormasyong ito',
+    sourceData: 'Ang mga detalye ng panukalang batas ay galing sa Congress.gov, ang opisyal na website para sa pederal na batas, na pinapatakbo ng Library of Congress.',
+    sourceSummary: 'Ang opisyal na buod ay isinusulat ng Congressional Research Service (CRS), isang tanggapang walang kinikilingang partido na nagtatrabaho para sa Kongreso.',
+    aiNote: 'Hindi gumagamit ang PolicyExplained ng AI para sumulat o magbuod ng mga panukalang batas. Ginagamit lang ang AI para isalin ang mga pahina sa ibang wika, at ang tekstong Ingles ang laging opisyal na bersyon.',
+    lastUpdated: (date: string) => `Huling in-update ng Congress.gov ang panukalang batas na ito noong ${date}.`,
   },
 
   officials: {

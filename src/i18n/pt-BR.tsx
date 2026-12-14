@@ -274,6 +274,11 @@ const ptBR: Messages = {
       'Atingimos o limite diário de traduções automáticas, então este projeto aparece em inglês por enquanto. Tente novamente mais tarde.',
     errorNote: 'Não foi possível traduzir este projeto agora, então ele aparece em inglês. Tente novamente mais tarde.',
     summaryTooLong: 'Este resumo é longo demais para a tradução automática, então aparece em inglês.',
+    sourcesTitle: 'De onde vêm estas informações',
+    sourceData: 'Os dados do projeto vêm do Congress.gov, o site oficial da legislação federal, mantido pela Biblioteca do Congresso.',
+    sourceSummary: 'O resumo oficial é escrito pelo Serviço de Pesquisa do Congresso (CRS), um órgão apartidário que trabalha para o Congresso.',
+    aiNote: 'O PolicyExplained não usa inteligência artificial para escrever nem resumir projetos de lei. Ela é usada apenas para traduzir as páginas para outros idiomas, e o texto em inglês é sempre a versão oficial.',
+    lastUpdated: (date: string) => `O Congress.gov atualizou este projeto pela última vez em ${date}.`,
   },
 
   officials: {
