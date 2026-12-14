@@ -10,10 +10,12 @@ export interface Language {
   short?: string; // label on the header button, when the code's first part isn't clear (like 简 and 繁 for Chinese)
 }
 
-export const LANGUAGES: Language[] = [
+// Shown in A to Z order of the English name (the gray line under each name), so the
+// order is the same whatever language the page is in. New languages can go anywhere.
+const LANGUAGE_LIST: Language[] = [
   { code: 'en', name: 'English', englishName: 'English' },
   { code: 'es', name: 'Español', englishName: 'Spanish' },
-  { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Brazilian Portuguese' },
+  { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Portuguese (Brazil)' },
   { code: 'zh-Hans', name: '简体中文', englishName: 'Chinese (Simplified)', short: '简' },
   { code: 'zh-Hant', name: '繁體中文', englishName: 'Chinese (Traditional)', short: '繁' },
   { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
@@ -22,6 +24,8 @@ export const LANGUAGES: Language[] = [
   { code: 'fr', name: 'Français', englishName: 'French' },
   { code: 'ko', name: '한국어', englishName: 'Korean', short: '한' },
 ];
+
+export const LANGUAGES: Language[] = [...LANGUAGE_LIST].sort((a, b) => a.englishName.localeCompare(b.englishName, 'en'));
 
 export const DEFAULT_LANGUAGE = 'en';
 
