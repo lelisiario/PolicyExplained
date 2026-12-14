@@ -20,6 +20,7 @@ import MemberDetail from './pages/MemberDetailPage';
 import Members from './pages/MembersPage';
 import Office from './pages/OfficePage';
 import SearchResults from './pages/SearchResultsPage';
+import Usage from './pages/UsagePage';
 
 function App() {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,6 +46,8 @@ function App() {
           <Route path="/legislation/:id" element={<BillDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/search" element={<SearchResults />} />
+          {/* Owner-only, not linked anywhere. */}
+          <Route path="/usage" element={<Usage />} />
 
           {/* Planned sections (see README). Swap each for its real page as it's built. */}
           <Route path="/house-of-representatives" element={<Members key="House" chamber="House" />} />
