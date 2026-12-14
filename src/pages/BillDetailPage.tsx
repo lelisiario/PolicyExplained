@@ -211,7 +211,7 @@ const BillDetailPage = () => {
               <>
                 {' ('}
                 {summaryNoteLabel && <bdi>{summaryNoteLabel}</bdi>}
-                {summaryNoteLabel && summaryNoteDate ? ', ' : ''}
+                {summaryNoteLabel && summaryNoteDate ? (dir === 'rtl' ? '\u060C \u200F' : ', ') : ''}
                 {summaryNoteDate}
                 {')'}
               </>
