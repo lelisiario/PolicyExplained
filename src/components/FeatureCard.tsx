@@ -55,7 +55,7 @@ const FeatureCard = ({ to, title, text, icon, linkText }: FeatureCardProps) => {
           sx={{ mt: 2, display: 'inline-flex', alignItems: 'center', gap: 0.5, color: colors.goldDark, fontWeight: 600, fontSize: '0.9rem' }}
         >
           {linkText ?? m.common.go}
-          <ArrowForwardIcon sx={{ fontSize: 18 }} />
+          <ArrowForwardIcon className="pe-flip-rtl" sx={{ fontSize: 18 }} />
         </Box>
       </CardContent>
     </CardActionArea>

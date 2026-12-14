@@ -1027,10 +1027,18 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   'zh-Hant': 'Traditional Chinese (繁體中文), using the vocabulary used in Taiwan',
   vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
+  ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  ar:
+    'Use these Arabic terms: bill = مشروع قانون; Act (in a name) = قانون; committee = لجنة; subcommittee = لجنة فرعية; ' +
+    'House (of Representatives) = مجلس النواب; Senate = مجلس الشيوخ; Congress = الكونغرس; Speaker of the House = رئيس مجلس النواب; ' +
+    'sponsor = مقدّم المشروع; cosponsor = مشارك في تقديم المشروع; resolution = قرار; amendment = تعديل; ' +
+    'passed (a chamber) = أقرّه (المجلس), as in "أقرّه مجلس الشيوخ"; military ranks in names, like Major or Sergeant, are kept and translated. ' +
+    'Translate an Act\'s name starting with قانون. Keep bill numbers (like H.R. 1234), dollar amounts and U.S. Code citations exactly as written, ' +
+    'and write numbers with Western digits (0-9), not Arabic-Indic digits.',
   'zh-Hans':
     'Use these Simplified Chinese terms: bill = 法案; committee = 委员会; subcommittee = 小组委员会; ' +
     'House (of Representatives) = 众议院; Senate = 参议院; Speaker of the House = 众议院议长; ' +

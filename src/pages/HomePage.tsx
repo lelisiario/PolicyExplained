@@ -90,7 +90,7 @@ function Home() {
         <Typography variant="h5" component="h2">
           {m.home.latestTitle}
         </Typography>
-        <Button component={RouterLink} to="/legislation" endIcon={<ArrowForwardIcon />} sx={{ color: colors.goldDark }}>
+        <Button component={RouterLink} to="/legislation" endIcon={<ArrowForwardIcon className="pe-flip-rtl" />} sx={{ color: colors.goldDark }}>
           {m.home.seeAll}
         </Button>
       </Stack>

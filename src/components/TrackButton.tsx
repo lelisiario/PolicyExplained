@@ -60,7 +60,7 @@ const TrackButton = ({ type, id }: TrackButtonProps) => {
         {isOn ? m.track.tracking : m.track.track}
       </Button>
       {error && (
-        <span role="alert" style={{ color: '#8A4B08', marginLeft: 8, fontSize: 14 }}>
+        <span role="alert" style={{ color: '#8A4B08', marginInlineStart: 8, fontSize: 14 }}>
           {error}
         </span>
       )}

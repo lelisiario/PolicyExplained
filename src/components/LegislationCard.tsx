@@ -32,12 +32,12 @@ const LegislationCard = ({ bill }: LegislationCardProps) => {
             <Chip label={label(m.chambers, bill.chamber)} size="small" variant="outlined" />
             <Chip label={m.bills.congress(bill.congress)} size="small" variant="outlined" />
           </Stack>
-          <Typography variant="h6" component="h3" sx={{ fontSize: '1.08rem', fontWeight: 700, lineHeight: 1.35, mb: 1 }}>
+          <Typography variant="h6" component="h3" sx={{ fontSize: '1.08rem', fontWeight: 700, lineHeight: 1.35, mb: 1 }} dir="auto">
             {bill.title}
           </Typography>
           {action && (
             <Typography variant="body2" color="text.secondary">
-              <strong>{actionDate ? m.bills.latestActionOn(formatDate(actionDate, m.locale)) : m.bills.latestAction}:</strong> {action}
+              <strong>{actionDate ? m.bills.latestActionOn(formatDate(actionDate, m.locale)) : m.bills.latestAction}:</strong> <bdi>{action}</bdi>
             </Typography>
           )}
         </CardContent>
