@@ -1025,13 +1025,16 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 // To add one, add it here and in src/i18n/languages.ts.
 const TRANSLATION_LANGUAGES: Record<string, string> = {
   es: 'Spanish, in a neutral Latin American style used in the United States (español)',
+  it: 'standard Italian (italiano), clear and plain, as Italian speakers living in the United States read it',
   'pt-BR': 'Brazilian Portuguese (português do Brasil)',
   'zh-Hans': 'Simplified Chinese (简体中文), written in standard Mandarin Chinese',
   'zh-Hant': 'Traditional Chinese (繁體中文), using the vocabulary used in Taiwan',
   vi: 'Vietnamese (Tiếng Việt), with all tone marks, in the style Vietnamese Americans read',
   tl: 'Tagalog (Filipino), in clear standard Tagalog as Filipino Americans read it',
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
+  fa: 'standard Persian (فارسی) in Persian script, clear and plain, as Persian speakers living in the United States read it, not Arabic and not Dari',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
+  pl: 'standard Polish (polski), clear and plain, as Polish speakers living in the United States read it',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
   pa: 'standard Punjabi (ਪੰਜਾਬੀ) in Gurmukhi script, clear and plain everyday Punjabi as Punjabi speakers living in the United States read it, never Shahmukhi and never Hindi',
   ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
@@ -1114,6 +1117,16 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Translate the meaning of every word of an Act\'s name into French, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the French part, ' +
     'for example "Take Care of America\'s Veterans Act" = "Loi pour prendre soin des anciens combattants américains (Take Care of America\'s Veterans Act)". Use French typography (« » quotes, a space before : ; ? !). ' +
     'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the French way ($5 million = 5 millions de dollars).',
+  pl:
+    'Use these Polish terms: bill = projekt ustawy; Act (in a name) = Ustawa; committee = komisja; subcommittee = podkomisja; ' +
+    'House (of Representatives) = Izba Reprezentantów (or Izba); Senate = Senat; Congress = Kongres; Speaker of the House = Spiker Izby Reprezentantów; ' +
+    'sponsor = wnioskodawca; cosponsor = współwnioskodawca; resolution = rezolucja; amendment = poprawka; introduced = złożony; ' +
+    'passed (a chamber) = przyjęty przez (Izbę / Senat); voice vote = głosowanie głosowe; unanimous consent = jednomyślna zgoda; ' +
+    'veteran(s) = weterani; Department of Veterans Affairs (VA) = Departament ds. Weteranów (VA); military ranks in names, like Major or Sergeant, are kept and translated (Major = major, Sergeant = sierżant). ' +
+    'Use correct Polish grammar and cases, with all Polish letters (ą, ć, ę, ł, ń, ó, ś, ź, ż). ' +
+    'Translate the meaning of every word of an Act\'s name into Polish, starting with Ustawa, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Polish part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Ustawa o opiece nad amerykańskimi weteranami (Take Care of America\'s Veterans Act)". Use Polish quotation marks („ ”). ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Polish way ($5 million = 5 mln dolarów).',
   ar:
     'Use these Arabic terms: bill = مشروع قانون; Act (in a name) = قانون; committee = لجنة; subcommittee = لجنة فرعية; ' +
     'House (of Representatives) = مجلس النواب; Senate = مجلس الشيوخ; Congress = الكونغرس; Speaker of the House = رئيس مجلس النواب; ' +
@@ -1121,6 +1134,16 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'passed (a chamber) = أقرّه (المجلس), as in "أقرّه مجلس الشيوخ"; military ranks in names, like Major or Sergeant, are kept and translated. ' +
     'Translate an Act\'s name starting with قانون. Keep bill numbers (like H.R. 1234), dollar amounts and U.S. Code citations exactly as written, ' +
     'and write numbers with Western digits (0-9), not Arabic-Indic digits.',
+  fa:
+    'Write Persian with Persian letters (ی and ک, never Arabic ي and ك) and use the zero-width non-joiner where Persian spelling needs it (می‌شود, لایحه‌ها). ' +
+    'Use these Persian terms: bill = لایحه; Act (in a name) = قانون; committee = کمیته; subcommittee = کمیتهٔ فرعی; ' +
+    'House (of Representatives) = مجلس نمایندگان; Senate = سنا; Congress = کنگره; Speaker of the House = رئیس مجلس نمایندگان; ' +
+    'sponsor = پیشنهاددهنده; cosponsor = هم‌پیشنهاددهنده; resolution = قطعنامه; amendment = اصلاحیه; introduced = ارائه شد; ' +
+    'passed (a chamber) = تصویب شد, as in "در سنا تصویب شد"; voice vote = رأی‌گیری شفاهی; unanimous consent = رضایت همگانی; ' +
+    'veteran(s) = کهنه‌سربازان; Department of Veterans Affairs (VA) = وزارت امور کهنه‌سربازان (VA); military ranks in names, like Major or Sergeant, are kept and translated (Major = سرگرد, Sergeant = گروهبان). ' +
+    'Translate the meaning of every word of an Act\'s name into Persian, starting with قانون, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Persian part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "قانون مراقبت از کهنه‌سربازان آمریکا (Take Care of America\'s Veterans Act)". Use Persian quotation marks (« »). ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, use Gregorian dates, never the Iranian calendar, write numbers with Western digits (0-9), not Persian digits, and write dollar amounts the Persian way ($5 million = 5 میلیون دلار).',
   'zh-Hans':
     'Use these Simplified Chinese terms: bill = 法案; committee = 委员会; subcommittee = 小组委员会; ' +
     'House (of Representatives) = 众议院; Senate = 参议院; Speaker of the House = 众议院议长; ' +
@@ -1158,6 +1181,15 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Use these Spanish terms: bill = proyecto de ley; committee = comité; subcommittee = subcomité; ' +
     'House (of Representatives) = Cámara (de Representantes); Senate = Senado; Speaker of the House = Presidente de la Cámara; ' +
     'sponsor = autor; cosponsor = coautor; Act = Ley; resolution = resolución; amendment = enmienda.',
+  it:
+    'Use these Italian terms: bill = proposta di legge; Act (in a name) = Legge; committee = commissione; subcommittee = sottocommissione; ' +
+    'House (of Representatives) = Camera dei Rappresentanti (or la Camera); Senate = Senato; Congress = Congresso; Speaker of the House = presidente della Camera; ' +
+    'sponsor = proponente; cosponsor = co-proponente; resolution = risoluzione; amendment = emendamento; introduced = presentata; ' +
+    'passed (a chamber) = approvata da (la Camera / il Senato); voice vote = votazione a voce; unanimous consent = consenso unanime; ' +
+    'veteran(s) = veterani; Department of Veterans Affairs (VA) = Dipartimento per gli Affari dei Veterani (VA); military ranks in names, like Major or Sergeant, are kept and translated (Major = maggiore, Sergeant = sergente). ' +
+    'Translate the meaning of every word of an Act\'s name into Italian, starting with Legge, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Italian part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Legge per l\'assistenza ai veterani americani (Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Italian way ($5 million = 5 milioni di dollari).',
   'pt-BR':
     'Use these Brazilian Portuguese terms: bill = projeto de lei; committee = comissão; subcommittee = subcomissão; ' +
     'House (of Representatives) = Câmara (dos Representantes); Senate = Senado; Speaker of the House = Presidente da Câmara; ' +
@@ -1382,10 +1414,14 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
       const own = lang === 'pa' ? /\p{Script=Gurmukhi}/u : /\p{Script=Devanagari}/u;
       text = text.replace(/[\p{L}\p{M}]/gu, (ch) => (own.test(ch) || /\p{Script=Latin}/u.test(ch) || /\p{Script=Inherited}/u.test(ch) ? ch : ''));
     }
+    // Polish: "voice vote" sometimes comes out word for word as "głosowanie głosowe"; the usual term is "głosowanie przez aklamację".
+    if (lang === 'pl' && text) text = text.replace(/w głosowaniu głosowym/g, 'przez aklamację').replace(/głosowani(e|a|u|em) głosow(?:ego|ym|e)\b/g, 'głosowani$1 przez aklamację');
     // Early Russian translations rendered "voice vote" word for word.
     if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
     // The model sometimes writes veterans as दिग्गज ("stalwarts"); the right word is पूर्व सैनिक.
     if (lang === 'hi' && text) text = text.replace(/दिग्गजों के मामलों के विभाग/g, 'पूर्व सैनिक मामलों के विभाग').replace(/दिग्गजों/g, 'पूर्व सैनिकों').replace(/दिग्गज/g, 'पूर्व सैनिक');
+    // Farsi: Persian letters, not the Arabic look-alikes, and Western digits to match bill numbers.
+    if (lang === 'fa' && text) text = text.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
     out[key] = text;
   }
   return out;

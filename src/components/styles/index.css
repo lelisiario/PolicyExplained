@@ -136,6 +136,24 @@ html {
   line-height: 1.45;
 }
 
+/* Farsi (Persian): the same Arabic-script fonts as Arabic, which include the
+   Persian letters, with no extra letter spacing and taller heading lines. */
+:root:lang(fa) {
+  --pe-font: "Inter", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+}
+:root:lang(fa) .MuiTypography-root,
+:root:lang(fa) .MuiButton-root,
+:root:lang(fa) .MuiChip-root {
+  letter-spacing: normal;
+}
+:root:lang(fa) .MuiTypography-h1,
+:root:lang(fa) .MuiTypography-h2,
+:root:lang(fa) .MuiTypography-h3,
+:root:lang(fa) .MuiTypography-h4,
+:root:lang(fa) .MuiTypography-h5 {
+  line-height: 1.45;
+}
+
 /* In right-to-left pages, "forward" arrows point left. */
 :root[dir="rtl"] .pe-flip-rtl {
   transform: scaleX(-1);
