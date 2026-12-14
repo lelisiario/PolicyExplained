@@ -4,6 +4,7 @@ import { Alert, Box, Button, CircularProgress, LinearProgress, Paper, Typography
 import { AuthContext } from '../context/AuthContext';
 import { LANGUAGES } from '../i18n/languages';
 import { colors } from '../theme';
+import OwnerReports from '../components/OwnerReports';
 
 // Owner-only page at /usage: how much of today's free translation allowance
 // the site has used. It isn't linked anywhere; the server only answers the
@@ -203,6 +204,7 @@ function UsagePage() {
         Days count from 4 PM to 4 PM Pacific, matching Cloudflare's reset. "Not split by language" covers translations
         made before this page existed, or a day when Cloudflare itself said the allowance was used up.
       </Typography>
+      <OwnerReports user={user} />
     </Box>
   );
 }

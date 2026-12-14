@@ -8,6 +8,7 @@ import { DEFAULT_LANGUAGE, colonFor } from '../i18n/languages';
 import { isolateLatin } from '../i18n/bidi';
 import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
+import ReportButton from '../components/ReportButton';
 import { statusStyle } from '../theme';
 
 const BillDetailPage = () => {
@@ -258,6 +259,12 @@ const BillDetailPage = () => {
             </Link>
           </Typography>
         )}
+        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+          <Typography variant="body2" color="text.secondary">
+            {m.report.prompt}
+          </Typography>
+          <ReportButton billId={bill.id} />
+        </Box>
       </Box>
     </Box>
   );

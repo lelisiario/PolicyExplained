@@ -63,6 +63,9 @@ const AboutPage = () => {
         <Link component={RouterLink} to="/educational-resources#check-a-claim" sx={{ fontWeight: 600 }}>
           {t.learnMore}
         </Link>
+        <Link component={RouterLink} to="/report" sx={{ fontWeight: 600 }}>
+          {m.report.aboutLink}
+        </Link>
       </Box>
     </Box>
   );
