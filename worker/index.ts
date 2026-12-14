@@ -1035,10 +1035,21 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
   ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
   ht: 'Haitian Creole (Kreyòl ayisyen), in standard Haitian Creole spelling as Haitians in the United States read it, never French',
+  de: 'standard German (Deutsch), clear and plain, in the formal Sie form, as German speakers living in the United States read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  de:
+    'Use these German terms: bill = Gesetzentwurf; Act (in a name) = Gesetz; committee = Ausschuss; subcommittee = Unterausschuss; ' +
+    'House (of Representatives) = Repräsentantenhaus; Senate = Senat; Congress = Kongress; Speaker of the House = Sprecher des Repräsentantenhauses; ' +
+    'sponsor = Einbringer; cosponsor = Miteinbringer; resolution = Resolution; amendment = Änderungsantrag; introduced = eingebracht; ' +
+    'passed (a chamber) = vom Repräsentantenhaus / vom Senat angenommen; voice vote = Abstimmung durch Zuruf (as in "Vom Senat mit einem Änderungsantrag durch Zuruf angenommen"); unanimous consent = einstimmige Zustimmung; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated (Major = Major, Sergeant = Sergeant). ' +
+    'Translate the meaning of every word of an Act\'s name into German, ending in Gesetz (or starting with Gesetz zu/über), keeping people\'s names, place names, acronyms and the year; never copy the English words of the name into the German part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Gesetz zur Versorgung der Veteranen Amerikas (Take Care of America\'s Veterans Act)". Use German quotation marks „ “. ' +
+    'When an Act\'s name starts with a person\'s name, the Act is named in their honor: write it the German way with hyphens before Gesetz, never with "durch" or "von", for example "Major Richard Star Take Care of America\'s Veterans Act" = "Major-Richard-Star-Gesetz zur Versorgung der Veteranen Amerikas (Major Richard Star Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the German way ($5 million = 5 Millionen Dollar).',
   ht:
     'Write Haitian Creole (Kreyòl ayisyen), NOT French: use Kreyòl words and the official Kreyòl spelling (for example "pou", "nan", "ak", "yo", "sa a", "ki", "pa", "gen", "lajan"), never French words like "pour", "dans", "avec", "les", "le", "la", "des", "est". ' +
     'Use these Haitian Creole terms: bill = pwojè lwa; Act (in a name) = Lwa; committee = komisyon; subcommittee = soukomisyon; ' +

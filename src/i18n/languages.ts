@@ -25,6 +25,7 @@ const LANGUAGE_LIST: Language[] = [
   { code: 'ko', name: '한국어', englishName: 'Korean', short: '한' },
   { code: 'ru', name: 'Русский', englishName: 'Russian' },
   { code: 'ht', name: 'Kreyòl ayisyen', englishName: 'Haitian Creole' },
+  { code: 'de', name: 'Deutsch', englishName: 'German' },
 ];
 
 export const LANGUAGES: Language[] = [...LANGUAGE_LIST].sort((a, b) => a.englishName.localeCompare(b.englishName, 'en'));
