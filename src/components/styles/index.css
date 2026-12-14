@@ -37,6 +37,32 @@ html {
   line-height: 1.35;
 }
 
+/* Arabic: Inter for Latin letters and numbers, Noto Sans Arabic for Arabic.
+   Google Fonts only sends the Arabic font to pages that show Arabic letters.
+   Arabic letters join together, so no extra letter spacing, and a little more
+   line height for the marks above and below the letters. */
+:root:lang(ar) {
+  --pe-font: "Inter", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+}
+:root:lang(ar) .MuiTypography-root,
+:root:lang(ar) .MuiButton-root,
+:root:lang(ar) .MuiChip-root {
+  letter-spacing: normal;
+}
+:root:lang(ar) .MuiTypography-h1,
+:root:lang(ar) .MuiTypography-h2,
+:root:lang(ar) .MuiTypography-h3,
+:root:lang(ar) .MuiTypography-h4,
+:root:lang(ar) .MuiTypography-h5 {
+  line-height: 1.45;
+}
+
+/* In right-to-left pages, "forward" arrows point left. */
+:root[dir="rtl"] [data-testid="ArrowForwardIcon"],
+:root[dir="rtl"] [data-testid="ArrowBackIcon"] {
+  transform: scaleX(-1);
+}
+
 body {
   font-family: var(--pe-font);
   margin: 0;

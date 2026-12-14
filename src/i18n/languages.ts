@@ -18,6 +18,7 @@ export const LANGUAGES: Language[] = [
   { code: 'zh-Hant', name: '繁體中文', englishName: 'Chinese (Traditional)', short: '繁' },
   { code: 'vi', name: 'Tiếng Việt', englishName: 'Vietnamese' },
   { code: 'tl', name: 'Tagalog', englishName: 'Tagalog' },
+  { code: 'ar', name: 'العربية', englishName: 'Arabic', dir: 'rtl', short: 'ع' },
 ];
 
 export const DEFAULT_LANGUAGE = 'en';

@@ -135,6 +135,7 @@ const BillDetailPage = () => {
         variant="h4"
         component="h1"
         lang={useTranslation && translation.title ? lang : 'en'}
+        dir="auto"
         sx={{ fontSize: { xs: '1.5rem', md: '2rem' }, mb: 2 }}
       >
         {title}
@@ -179,7 +180,7 @@ const BillDetailPage = () => {
             <dt>{m.bill.latestAction}</dt>
             <dd>
               {bill.latest_action_date ? `${formatDate(bill.latest_action_date, m.locale)}: ` : ''}
-              {latestAction}
+              <bdi>{latestAction}</bdi>
             </dd>
           </>
         )}
@@ -192,7 +193,7 @@ const BillDetailPage = () => {
           <Typography variant="h5" component="h2" gutterBottom>
             {m.bill.plainEnglish}
           </Typography>
-          <Typography>{bill.plain_english_summary}</Typography>
+          <Typography dir="auto">{bill.plain_english_summary}</Typography>
         </Box>
       )}
 
@@ -210,7 +211,7 @@ const BillDetailPage = () => {
               {translation?.summary_too_long ? m.bill.summaryTooLong : translation?.status === 'limit' ? m.bill.limitNote : m.bill.errorNote}
             </Typography>
           )}
-          <Typography sx={{ whiteSpace: 'pre-line' }} lang={summaryText === bill.official_summary.text ? 'en' : lang}>
+          <Typography sx={{ whiteSpace: 'pre-line' }} dir="auto" lang={summaryText === bill.official_summary.text ? 'en' : lang}>
             {summaryText}
           </Typography>
         </>
