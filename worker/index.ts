@@ -1251,7 +1251,12 @@ function fixMixedScript(lang: string, text: string): string {
 }
 function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField, string>>) {
   const out: Partial<Record<TranslatableField, string>> = {};
-  for (const [key, value] of Object.entries(fields) as [TranslatableField, string][]) out[key] = fixMixedScript(lang, value);
+  for (const [key, value] of Object.entries(fields) as [TranslatableField, string][]) {
+    let text = fixMixedScript(lang, value);
+    // Early Russian translations rendered "voice vote" word for word.
+    if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
+    out[key] = text;
+  }
   return out;
 }
 
@@ -1387,11 +1392,12 @@ async function getSavedTranslations(request: Request, env: Env): Promise<Respons
   }
   const translations: Record<string, unknown> = {};
   for (const r of results || []) {
+    const tidy = tidyTranslation(lang, { title: r.title, latest_action: r.latest_action });
     translations[r.bill_id] = {
       source_title: r.source_title,
-      title: r.title,
+      title: tidy.title ?? r.title,
       source_action: r.source_action,
-      latest_action: r.latest_action,
+      latest_action: tidy.latest_action ?? r.latest_action,
     };
   }
   return json({ translations }, 200, { 'Cache-Control': 'public, max-age=60' });
