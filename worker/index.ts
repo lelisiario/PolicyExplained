@@ -1045,6 +1045,7 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'Write in Devanagari script only; never write Hindi words in Latin letters, and never switch to Urdu script. ' +
     'Use these Hindi terms: bill = विधेयक; Act (in a name) = अधिनियम; committee = समिति; subcommittee = उपसमिति; ' +
     'House (of Representatives) = प्रतिनिधि सभा; Senate = सीनेट; Congress = कांग्रेस; Speaker of the House = प्रतिनिधि सभा के स्पीकर; ' +
+    'veteran(s) = पूर्व सैनिक (never दिग्गज); Department of Veterans Affairs (VA) = पूर्व सैनिक मामलों का विभाग (VA); ' +
     'sponsor = प्रस्तावक; cosponsor = सह-प्रस्तावक; resolution = प्रस्ताव; amendment = संशोधन; introduced = पेश किया गया; ' +
     'passed (a chamber) = प्रतिनिधि सभा / सीनेट में पारित; voice vote = ध्वनि मत (as in "सीनेट में संशोधन के साथ ध्वनि मत से पारित"); unanimous consent = सर्वसम्मति; ' +
     'military ranks in names, like Major or Sergeant, are kept and written in Devanagari (Major = मेजर, Sergeant = सार्जेंट). ' +
@@ -1350,6 +1351,8 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
     let text = fixMixedScript(lang, value);
     // Early Russian translations rendered "voice vote" word for word.
     if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
+    // The model sometimes writes veterans as दिग्गज ("stalwarts"); the right word is पूर्व सैनिक.
+    if (lang === 'hi' && text) text = text.replace(/दिग्गजों के मामलों के विभाग/g, 'पूर्व सैनिक मामलों के विभाग').replace(/दिग्गजों/g, 'पूर्व सैनिकों').replace(/दिग्गज/g, 'पूर्व सैनिक');
     out[key] = text;
   }
   return out;
