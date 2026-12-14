@@ -1033,6 +1033,7 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
+  pa: 'standard Punjabi (ਪੰਜਾਬੀ) in Gurmukhi script, clear and plain everyday Punjabi as Punjabi speakers living in the United States read it, never Shahmukhi and never Hindi',
   ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
   ht: 'Haitian Creole (Kreyòl ayisyen), in standard Haitian Creole spelling as Haitians in the United States read it, never French',
   de: 'standard German (Deutsch), clear and plain, in the formal Sie form, as German speakers living in the United States read it',
@@ -1131,6 +1132,16 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'sponsor = 提案人; cosponsor = 連署人; resolution = 決議案; amendment = 修正案. ' +
     'Write only Traditional characters, never Simplified. ' +
     'Translate an Act\'s name ending in 法案 and use full-width Chinese punctuation, but put the English name in ordinary parentheses.',
+  pa:
+    'Write in Gurmukhi script only; never write Punjabi words in Latin letters, Devanagari or Shahmukhi, and end sentences with the danda (।). ' +
+    'Use these Punjabi terms: bill = ਬਿੱਲ; Act (in a name) = ਐਕਟ; committee = ਕਮੇਟੀ; subcommittee = ਸਬ-ਕਮੇਟੀ; ' +
+    'House (of Representatives) = ਪ੍ਰਤੀਨਿਧੀ ਸਭਾ; Senate = ਸੈਨੇਟ; Congress = ਕਾਂਗਰਸ; Speaker of the House = ਪ੍ਰਤੀਨਿਧੀ ਸਭਾ ਦੇ ਸਪੀਕਰ; ' +
+    'sponsor = ਪੇਸ਼ ਕਰਨ ਵਾਲਾ ਮੈਂਬਰ; cosponsor = ਸਹਿ-ਪ੍ਰਸਤਾਵਕ; resolution = ਮਤਾ; amendment = ਸੋਧ; introduced = ਪੇਸ਼ ਕੀਤਾ ਗਿਆ; ' +
+    'passed (a chamber) = ਪਾਸ ਕੀਤਾ, as in "ਸੈਨੇਟ ਨੇ ਪਾਸ ਕੀਤਾ"; voice vote = ਜ਼ੁਬਾਨੀ ਵੋਟ; unanimous consent = ਸਰਬਸੰਮਤੀ; ' +
+    'veteran(s) = ਸਾਬਕਾ ਫ਼ੌਜੀ; Department of Veterans Affairs (VA) = ਸਾਬਕਾ ਫ਼ੌਜੀ ਮਾਮਲਿਆਂ ਦਾ ਵਿਭਾਗ (VA); military ranks in names, like Major or Sergeant, are written in Gurmukhi (ਮੇਜਰ, ਸਾਰਜੈਂਟ). ' +
+    'Translate the meaning of every word of an Act\'s name into Punjabi, ending with ਐਕਟ, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Punjabi part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "ਅਮਰੀਕਾ ਦੇ ਸਾਬਕਾ ਫ਼ੌਜੀਆਂ ਦੀ ਦੇਖਭਾਲ ਐਕਟ (Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, use ordinary digits 0-9, not Gurmukhi digits, and write dollar amounts in millions and billions (ਮਿਲੀਅਨ, ਬਿਲੀਅਨ), not lakhs or crores, for example $5 million = 5 ਮਿਲੀਅਨ ਡਾਲਰ.',
   vi:
     'Use these Vietnamese terms: bill = dự luật; Act = Đạo luật; committee = ủy ban; subcommittee = tiểu ban; ' +
     'House (of Representatives) = Hạ viện; Senate = Thượng viện; Congress = Quốc hội; Speaker of the House = Chủ tịch Hạ viện; ' +
@@ -1362,6 +1373,8 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
   const out: Partial<Record<TranslatableField, string>> = {};
   for (const [key, value] of Object.entries(fields) as [TranslatableField, string][]) {
     let text = fixMixedScript(lang, value);
+    // Punjabi: Gurmukhi digits become 0-9 to match bill numbers.
+    if (lang === 'pa' && text) text = text.replace(/[੦-੯]/g, (d) => String(d.charCodeAt(0) - 0x0a66));
     // Early Russian translations rendered "voice vote" word for word.
     if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
     // The model sometimes writes veterans as दिग्गज ("stalwarts"); the right word is पूर्व सैनिक.

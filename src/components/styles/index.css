@@ -103,6 +103,19 @@ html {
   line-height: 1.45;
 }
 
+/* Punjabi: Inter for Latin letters and numbers, then each system's Gurmukhi font.
+   Gurmukhi has marks above and below the line, so headings get more room. */
+:root:lang(pa) {
+  --pe-font: "Inter", "Gurmukhi Sangam MN", "Gurmukhi MN", "Nirmala UI", "Raavi", "Noto Sans Gurmukhi", sans-serif;
+}
+:root:lang(pa) .MuiTypography-h1,
+:root:lang(pa) .MuiTypography-h2,
+:root:lang(pa) .MuiTypography-h3,
+:root:lang(pa) .MuiTypography-h4,
+:root:lang(pa) .MuiTypography-h5 {
+  line-height: 1.45;
+}
+
 /* Arabic: Inter for Latin letters and numbers, Noto Sans Arabic for Arabic.
    Google Fonts only sends the Arabic font to pages that show Arabic letters.
    Arabic letters join together, so no extra letter spacing, and a little more
