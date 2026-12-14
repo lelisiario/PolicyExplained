@@ -6,6 +6,7 @@ import { DEFAULT_LANGUAGE, findLanguage, LANGUAGES } from './languages';
 // download nothing extra. Add new languages here.
 const loaders: Record<string, () => Promise<Messages>> = {
   es: () => import('./es').then((mod) => mod.default),
+  it: () => import('./it').then((mod) => mod.default),
   'pt-BR': () => import('./pt-BR').then((mod) => mod.default),
   'zh-Hans': () => import('./zh-Hans').then((mod) => mod.default),
   'zh-Hant': () => import('./zh-Hant').then((mod) => mod.default),

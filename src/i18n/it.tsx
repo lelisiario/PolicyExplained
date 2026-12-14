@@ -1,0 +1,562 @@
+import { ReactNode } from 'react';
+import type { Messages } from './en';
+
+// Italiano (standard Italian, written plainly so readers in the United States
+// follow it easily). Must have exactly the same entries as en.tsx. Glossary terms
+// keep the English word in parentheses, because bill titles and official
+// summaries on Congress.gov use the English terms.
+
+const it: Messages = {
+  locale: 'it-IT',
+
+  common: {
+    loading: 'Caricamento',
+    clearAll: 'Cancella tutto',
+    search: 'Cerca',
+    signIn: 'Accedi',
+    signOut: 'Esci',
+    dashboard: 'Pannello',
+    cancel: 'Annulla',
+    go: 'Vai',
+    tryAgainError: 'Si è verificato un errore. Riprova.',
+    saveError: 'Il salvataggio non è riuscito. Riprova.',
+  },
+
+  language: {
+    label: 'Lingua',
+    choose: 'Scegli una lingua',
+  },
+
+  header: {
+    openMenu: 'Apri il menu',
+    homeLabel: 'Pagina iniziale di PolicyExplained',
+    searchPlaceholder: 'Cerca proposte di legge...',
+    searchShort: 'Cerca', // shorter hint for phones
+    searchLabel: 'Cerca proposte di legge',
+  },
+
+  nav: {
+    home: 'Home',
+    dashboard: 'Pannello',
+    legislation: 'Legislazione',
+    electedOfficials: 'Eletti',
+    allOfficials: 'Tutti gli eletti',
+    house: 'Camera dei Rappresentanti',
+    senators: 'Senatori',
+    president: 'Presidente',
+    vicePresident: 'Vicepresidente',
+    scotus: 'Corte Suprema',
+    educationalResources: 'Risorse educative',
+    interactiveMap: 'Mappa interattiva',
+  },
+
+  footer: {
+    label: 'Piè di pagina',
+    patreon: 'Sostienimi su Patreon',
+    dataSource: "Le informazioni sulle proposte di legge provengono dall'API ufficiale di Congress.gov.",
+  },
+
+  chambers: {
+    House: 'Camera',
+    Senate: 'Senato',
+    Joint: 'Congiunta',
+  },
+  statuses: {
+    Introduced: 'Presentata',
+    'In Committee': 'In commissione',
+    'Passed House': 'Approvata dalla Camera',
+    'Passed Senate': 'Approvata dal Senato',
+    'Sent to President': 'Inviata al Presidente',
+    'Became Law': 'Diventata legge',
+    Vetoed: 'Veto',
+  },
+  parties: {
+    Democratic: 'Democratico',
+    Republican: 'Repubblicano',
+    Independent: 'Indipendente',
+  },
+  policyAreas: {
+    'Agriculture and Food': 'Agricoltura e alimentazione',
+    Animals: 'Animali',
+    'Armed Forces and National Security': 'Forze armate e sicurezza nazionale',
+    'Arts, Culture, Religion': 'Arte, cultura e religione',
+    'Civil Rights and Liberties, Minority Issues': 'Diritti civili, libertà e minoranze',
+    Commerce: 'Commercio',
+    Congress: 'Congresso',
+    'Crime and Law Enforcement': 'Criminalità e applicazione della legge',
+    'Economics and Public Finance': 'Economia e finanza pubblica',
+    Education: 'Istruzione',
+    'Emergency Management': 'Gestione delle emergenze',
+    Energy: 'Energia',
+    'Environmental Protection': "Tutela dell'ambiente",
+    Families: 'Famiglie',
+    'Finance and Financial Sector': 'Finanza e settore finanziario',
+    'Foreign Trade and International Finance': 'Commercio estero e finanza internazionale',
+    'Government Operations and Politics': 'Funzionamento del governo e politica',
+    Health: 'Salute',
+    'Housing and Community Development': 'Casa e sviluppo delle comunità',
+    Immigration: 'Immigrazione',
+    'International Affairs': 'Affari internazionali',
+    'Labor and Employment': 'Lavoro e occupazione',
+    Law: 'Diritto',
+    'Native Americans': 'Nativi americani',
+    'Private Legislation': 'Leggi a beneficio di privati',
+    'Public Lands and Natural Resources': 'Terre pubbliche e risorse naturali',
+    'Science, Technology, Communications': 'Scienza, tecnologia e comunicazioni',
+    'Social Sciences and History': 'Scienze sociali e storia',
+    'Social Welfare': 'Assistenza sociale',
+    'Sports and Recreation': 'Sport e tempo libero',
+    Taxation: 'Fisco',
+    'Transportation and Public Works': 'Trasporti e opere pubbliche',
+    'Water Resources Development': 'Risorse idriche',
+  },
+  // Only the names that are written differently in Italian.
+  states: {
+    'New Mexico': 'Nuovo Messico',
+    'North Carolina': 'Carolina del Nord',
+    'North Dakota': 'Dakota del Nord',
+    'South Carolina': 'Carolina del Sud',
+    'South Dakota': 'Dakota del Sud',
+    'West Virginia': 'Virginia Occidentale',
+    'District of Columbia': 'Distretto di Columbia',
+    'Puerto Rico': 'Porto Rico',
+    'American Samoa': 'Samoa Americane',
+    'Northern Mariana Islands': 'Isole Marianne Settentrionali',
+    'Virgin Islands': 'Isole Vergini americane',
+  },
+
+  serverErrors: {
+    "We couldn’t find that address. Try the full street address with city and state.":
+      "Non abbiamo trovato questo indirizzo. Prova con l'indirizzo completo: via, città e Stato.",
+    "We couldn’t reach the Census Bureau’s address lookup. Please try again in a minute.":
+      "Non siamo riusciti a contattare il servizio indirizzi del Census Bureau. Riprova tra un minuto.",
+    'Please enter a full street address, city, and state.': "Inserisci l'indirizzo completo: via, città e Stato.",
+    'Please sign in.': 'Accedi per continuare.',
+    'You can track up to 500 items.': 'Puoi seguire fino a 500 elementi.',
+    'Something went wrong on our end.': 'Si è verificato un errore da parte nostra.',
+    'Not found': 'Non trovato',
+    'Invalid item': 'Elemento non valido',
+    'Invalid district': 'Distretto non valido',
+    'Invalid state': 'Stato non valido',
+    'Not allowed': 'Non consentito',
+  },
+
+  bills: {
+    congress: (n: number) => `${n}º Congresso`,
+    latestAction: 'Ultima azione',
+    latestActionOn: (date: string) => `Ultima azione (${date})`,
+  },
+
+  home: {
+    heroTitle: 'Chi ti rappresenta al Congresso?',
+    heroText:
+      'Inserisci il tuo indirizzo per scoprire il tuo rappresentante e i tuoi due senatori, poi segui le proposte di legge su cui lavorano, spiegate in modo semplice con i dati ufficiali di Congress.gov.',
+    sections: {
+      legislation: {
+        title: 'Legislazione',
+        text: 'Cerca le proposte di legge degli ultimi tre Congressi e guarda a che punto è ciascuna.',
+        link: 'Sfoglia le proposte di legge',
+      },
+      officials: {
+        title: 'Eletti',
+        text: 'Trova i tuoi senatori e il tuo rappresentante e guarda le proposte di legge che presentano.',
+        link: 'Scopri chi ti rappresenta',
+      },
+      learn: {
+        title: 'Come funziona il Congresso',
+        text: 'Guide semplici su come una proposta diventa legge, sui tre poteri e sui termini più comuni.',
+        link: 'Inizia a imparare',
+      },
+    },
+    latestTitle: 'Le ultime dal Congresso',
+    seeAll: 'Vedi tutte le proposte di legge',
+    loadingLatest: 'Caricamento delle proposte di legge più recenti',
+    latestError: 'Non riusciamo a caricare le proposte più recenti in questo momento. Riprova tra qualche minuto.',
+    noBills: 'Non ci sono ancora proposte di legge caricate. Torna presto.',
+    followTitle: 'Segui le proposte di legge che ti interessano',
+    followText: 'Crea un account gratuito per seguire proposte di legge ed eletti nel tuo pannello personale.',
+    followButton: 'Accedi o crea un account',
+  },
+
+  reps: {
+    placeholder: 'Il tuo indirizzo, ad esempio 123 Main St, Sacramento, CA',
+    addressLabel: 'Il tuo indirizzo di casa',
+    button: 'Trova i miei rappresentanti',
+    privacy:
+      "Inserisci l'indirizzo completo con via, città e Stato. Viene inviato solo allo U.S. Census Bureau (l'ufficio del censimento degli Stati Uniti) per trovare il tuo distretto, e non lo conserviamo.",
+    looking: 'Ricerca del tuo distretto',
+    zipHint:
+      "Il solo codice postale (ZIP code) non basta, perché molti codici postali coprono più distretti. Aggiungi via, città e Stato, ad esempio 123 Main St, Vacaville, CA.",
+    searchFailed: 'La ricerca non è riuscita. Riprova.',
+    resultsFor: (place: string) => `I tuoi rappresentanti per ${place}`,
+    noMembers: 'Abbiamo trovato il tuo distretto, ma i suoi eletti non sono ancora caricati. Torna presto.',
+    saved: (dashboardLink: ReactNode): ReactNode => (
+      <>Fatto. I tuoi rappresentanti ora compaiono nel tuo {dashboardLink}.</>
+    ),
+    saveButton: 'Salva nel mio pannello',
+    saveNote: 'Vengono salvati solo il tuo Stato e il tuo distretto, non il tuo indirizzo.',
+    signInToSave: (signInLink: ReactNode): ReactNode => (
+      <>{signInLink} per salvare i tuoi rappresentanti nel tuo pannello.</>
+    ),
+    district: (state: string, district: number) => `${state}, distretto ${district}`,
+    atLarge: (state: string) => `${state} (distretto unico)`,
+  },
+
+  track: {
+    signInToTrack: 'Accedi per seguire',
+    tracking: 'Seguito',
+    track: 'Segui',
+  },
+
+  legislation: {
+    title: 'Legislazione',
+    intro:
+      'Cerca le proposte di legge per parola chiave o per numero (come "HR 1234") e filtra per camera, stato, Congresso, tema, proponente o commissione.',
+    searchLabel: 'Cerca proposte di legge',
+    searchPlaceholder: 'Prova health care, veterans o HR 1234',
+    englishSearchNote:
+      'Le proposte di legge sono in inglese, quindi la ricerca funziona con parole inglesi, come "health" (salute) o "veterans" (veterani). I filtri qui sotto funzionano in italiano.',
+    chamber: 'Camera',
+    bothChambers: 'Entrambe',
+    status: 'Stato',
+    anyStatus: 'Qualsiasi stato',
+    congress: 'Congresso',
+    anyCongress: 'Qualsiasi Congresso',
+    sortBy: 'Ordina per',
+    sortLatest: 'Ultima azione',
+    sortIntroduced: 'Presentate di recente',
+    topic: 'Tema',
+    anyTopic: 'Qualsiasi tema',
+    sponsor: 'Proponente',
+    sponsorPlaceholder: 'Scrivi un nome',
+    noSponsors: 'Nessun eletto trovato',
+    committee: 'Commissione',
+    anyCommittee: 'Qualsiasi commissione',
+    loadingBills: 'Caricamento delle proposte di legge',
+    loadError: 'Non riusciamo a caricare le proposte di legge in questo momento. Riprova più tardi.',
+    noMatches: 'Nessuna proposta di legge corrisponde a questi filtri. Prova con meno filtri o con altre parole.',
+    noneYet: 'Ancora nessuna proposta di legge trovata.',
+    stillLoading:
+      ' Proponenti e commissioni vengono ancora aggiunti alle proposte più vecchie, quindi nei prossimi giorni compariranno altri risultati.',
+    count: (total: string, n: number, search: string) =>
+      `${total} ${n === 1 ? 'proposta di legge' : 'proposte di legge'}${search ? ` per "${search}"` : ''}`,
+  },
+
+  bill: {
+    loading: 'Caricamento della proposta di legge',
+    notFound: 'Non abbiamo trovato questa proposta di legge, oppure non è stato possibile caricarla in questo momento.',
+    back: 'Torna a tutte le proposte di legge',
+    sponsor: 'Proponente',
+    cosponsors: 'Co-proponenti',
+    introduced: 'Presentata',
+    latestAction: 'Ultima azione',
+    plainEnglish: 'In parole semplici',
+    officialSummary: 'Sintesi ufficiale',
+    writtenByCrs: 'Scritta dal Congressional Research Service (il servizio studi del Congresso)',
+    noSummary: 'Non c\'è ancora una sintesi ufficiale. Di solito le sintesi arrivano qualche settimana dopo la presentazione.',
+    readFull: 'Leggi il testo completo su Congress.gov (in inglese)',
+    translating: 'Traduzione della proposta di legge in italiano...',
+    machineNote:
+      "Il titolo, l'ultima azione e la sintesi di questa proposta sono stati tradotti automaticamente. La versione ufficiale è quella in inglese.",
+    showEnglish: 'Mostra in inglese',
+    showTranslation: 'Mostra la traduzione',
+    limitNote:
+      'Abbiamo raggiunto il limite giornaliero di traduzioni automatiche, quindi per ora questa proposta è in inglese. Riprova più tardi.',
+    errorNote: 'Non è stato possibile tradurre questa proposta in questo momento, quindi è mostrata in inglese. Riprova più tardi.',
+    summaryTooLong: 'Questa sintesi è troppo lunga per la traduzione automatica, quindi è mostrata in inglese.',
+  },
+
+  officials: {
+    title: 'Eletti',
+    intro: 'Scopri chi ti rappresenta a Washington, su cosa lavora e a cosa serve ogni carica.',
+    findTitle: 'Trova i tuoi rappresentanti',
+    learnMore: 'Scopri di più',
+    sections: {
+      house: { title: 'Camera dei Rappresentanti', text: '435 membri con diritto di voto, uno per distretto.' },
+      senate: { title: 'Senatori', text: 'Due senatori per ogni Stato.' },
+      president: { title: 'Presidenza', text: 'Guida il potere esecutivo e firma le proposte di legge o pone il veto.' },
+      vicePresident: { title: 'Vicepresidenza', text: 'Decide le votazioni in parità al Senato.' },
+      scotus: { title: 'Corte Suprema', text: 'Nove giudici che decidono se le leggi rispettano la Costituzione.' },
+    },
+  },
+
+  members: {
+    house: {
+      title: 'Camera dei Rappresentanti',
+      intro:
+        'La Camera ha 435 membri con diritto di voto, eletti ogni due anni, ciascuno per un distretto. Trova il tuo per Stato.',
+    },
+    senate: {
+      title: 'Senatori',
+      intro: 'Ogni Stato ha due senatori, eletti per sei anni. Trova i tuoi per Stato.',
+    },
+    searchByName: 'Cerca per nome',
+    state: 'Stato',
+    allStates: 'Tutti gli Stati',
+    party: 'Partito',
+    allParties: 'Tutti i partiti',
+    loading: 'Caricamento degli eletti',
+    loadError: 'Non riusciamo a caricare i membri del Congresso in questo momento. Riprova più tardi.',
+    noMatches: 'Nessun eletto corrisponde a questi filtri.',
+    count: (n: number) => `${n} ${n === 1 ? 'eletto' : 'eletti'}`,
+    senatorFrom: (state: string) => `Senatore o senatrice (${state})`,
+    repAtLarge: (state: string) => `Rappresentante (${state}, distretto unico)`,
+    repForDistrict: (state: string, district: number) => `Rappresentante (${state}, distretto ${district})`,
+  },
+
+  member: {
+    loading: "Caricamento dell'eletto",
+    notFound: 'Non abbiamo trovato questo membro del Congresso, oppure non è stato possibile caricare la sua pagina in questo momento.',
+    backToOfficials: 'Torna agli eletti',
+    backToSenators: 'Torna a tutti i senatori',
+    backToHouse: 'Torna alla Camera',
+    since: (year: string | number) => `Al Congresso dal ${year}`,
+    notServing: 'Non più in carica',
+    sponsored: 'Proposte presentate',
+    cosponsored: 'Proposte sostenute',
+    phone: 'Telefono dell\'ufficio a Washington',
+    office: 'Ufficio a Washington',
+    website: 'Sito ufficiale',
+    recentBills: 'Proposte di legge presentate di recente',
+    noRecent: 'Nessuna proposta recente trovata.',
+    showingRecent: 'Sono mostrate le 10 proposte più recenti.',
+  },
+
+  offices: {
+    president: {
+      title: 'Presidenza',
+      paragraphs: [
+        'Il Presidente guida il potere esecutivo, che applica le leggi approvate dal Congresso. Resta in carica quattro anni e può svolgere due mandati.',
+        'Quando il Congresso approva una proposta di legge, il Presidente può firmarla perché diventi legge oppure porre il veto. Il Congresso può superare un veto con i due terzi dei voti sia alla Camera sia al Senato.',
+        'Il Presidente è anche il comandante in capo delle forze armate, firma i trattati con il consenso del Senato e nomina i giudici federali, i giudici della Corte Suprema e i membri del governo.',
+      ],
+      linkLabel: "Vedi l'amministrazione attuale su WhiteHouse.gov",
+    },
+    vicePresident: {
+      title: 'Vicepresidenza',
+      paragraphs: [
+        'Il Vicepresidente viene eletto insieme al Presidente ed è il primo a succedergli se il Presidente non può più svolgere il suo incarico.',
+        'Il Vicepresidente è anche presidente del Senato. Non vota sulla maggior parte delle proposte, ma decide il voto quando il Senato è in parità, 50 a 50.',
+      ],
+      linkLabel: "Vedi l'amministrazione attuale su WhiteHouse.gov",
+    },
+    scotus: {
+      title: 'Corte Suprema',
+      paragraphs: [
+        'La Corte Suprema è il tribunale più alto del Paese. Ha nove giudici: un presidente (Chief Justice) e otto giudici associati.',
+        'I giudici sono nominati dal Presidente e confermati dal Senato, e possono restare in carica a vita.',
+        'La Corte decide se le leggi e le azioni del governo rispettano la Costituzione. Le sue decisioni valgono in tutto il Paese e possono cambiare solo con una sentenza successiva o con un emendamento alla Costituzione.',
+      ],
+      linkLabel: 'Vedi i giudici attuali su SupremeCourt.gov',
+    },
+  },
+
+  dashboard: {
+    title: 'Il tuo pannello',
+    signedOutText: 'Accedi per tenere un elenco delle proposte di legge e degli eletti che vuoi seguire.',
+    signedInAs: (who: string) => `Accesso effettuato come ${who}`,
+    loadingTracked: 'Caricamento di ciò che segui',
+    myReps: 'I miei rappresentanti',
+    districtLoadError: 'Non riusciamo a caricare i rappresentanti salvati. Aggiorna la pagina.',
+    removeError: 'La rimozione non è riuscita. Riprova.',
+    changeAddress: 'Cambia indirizzo',
+    remove: 'Rimuovi',
+    enterAddress: 'Inserisci il tuo indirizzo e scegli Salva per vedere qui i tuoi rappresentanti.',
+    billsTracked: (n: number) => `Proposte di legge seguite (${n})`,
+    noBills: (legislationLink: ReactNode): ReactNode => (
+      <>Non segui ancora nessuna proposta di legge. Apri una proposta in {legislationLink} e scegli Segui.</>
+    ),
+    billLoadError: (id: string) => `Non riusciamo a caricare i dettagli della proposta ${id}.`,
+    openIt: 'Apri',
+    officialsTracked: (n: number) => `Eletti seguiti (${n})`,
+    noOfficials: (officialsLink: ReactNode): ReactNode => (
+      <>Non segui ancora nessun eletto. Trova i tuoi in {officialsLink} e scegli Segui.</>
+    ),
+  },
+
+  login: {
+    unavailable: "L'accesso non è disponibile in questo momento.",
+    createTitle: 'Crea un account',
+    welcomeTitle: 'Bentornato',
+    createText: 'Con un account puoi seguire proposte di legge ed eletti nel tuo pannello.',
+    welcomeText: 'Accedi per vedere le proposte di legge e gli eletti che segui.',
+    email: 'Email',
+    password: 'Password',
+    forgot: 'Password dimenticata?',
+    signUp: 'Crea un account',
+    signIn: 'Accedi',
+    or: 'oppure',
+    google: 'Continua con Google',
+    haveAccount: 'Hai già un account?',
+    noAccount: 'Non hai ancora un account?',
+    signInHere: 'Accedi qui',
+    signUpHere: 'Creane uno qui',
+    typeEmailFirst: 'Scrivi la tua email qui sopra, poi scegli di nuovo "Password dimenticata?".',
+    resetSent: (email: string) => `Se esiste un account per ${email}, ti abbiamo inviato un link per reimpostare la password.`,
+    errors: {
+      wrongPassword: 'Questa email e questa password non corrispondono a nessun account.',
+      emailInUse: 'Esiste già un account con questa email. Prova ad accedere.',
+      weakPassword: 'Usa una password di almeno 6 caratteri.',
+      invalidEmail: 'Inserisci un indirizzo email valido.',
+      popupClosed: "La finestra di Google è stata chiusa prima di completare l'accesso.",
+      unauthorizedDomain: "L'accesso non è ancora configurato per questo indirizzo.",
+      tooManyRequests: 'Troppi tentativi. Aspetta qualche minuto e riprova.',
+    },
+  },
+
+  comingSoon: {
+    text: 'Questa sezione arriverà presto.',
+    meanwhile: (link: ReactNode): ReactNode => <>Nel frattempo puoi consultare la {link}.</>,
+    currentLegislation: 'legislazione in corso',
+  },
+
+  notFound: {
+    title: 'Pagina non trovata',
+    text: 'Non abbiamo trovato questa pagina.',
+    home: 'Vai alla pagina iniziale',
+  },
+
+  learn: {
+    title: 'Come funziona il Congresso',
+    intro: 'Guide brevi e semplici su come vengono fatte le leggi federali, e da chi.',
+    onThisPage: 'In questa pagina',
+    nav: {
+      steps: 'Come una proposta diventa legge',
+      branches: 'I tre poteri',
+      types: 'Tipi di proposte',
+      statuses: 'Cosa significa ogni stato',
+      faq: 'Domande frequenti',
+      glossary: 'Glossario',
+    },
+    stepsTitle: 'Come una proposta diventa legge',
+    steps: [
+      {
+        title: 'Un eletto presenta la proposta',
+        text: 'Solo un membro del Congresso può presentare una proposta di legge. Chi la presenta è il proponente (sponsor), e chi la sostiene ufficialmente è un co-proponente (cosponsor). Le proposte che aumentano le tasse devono partire dalla Camera.',
+      },
+      {
+        title: 'Una commissione la esamina',
+        text: "La proposta va alla commissione competente per l'argomento. La commissione può tenere audizioni, modificare il testo in una riunione chiamata markup e votare per mandarla in aula. La maggior parte delle proposte si ferma qui.",
+      },
+      {
+        title: "L'intera camera vota",
+        text: 'Se la commissione la manda in aula, la Camera o il Senato al completo può discutere la proposta, modificarla e votarla. Al Senato servono 60 voti per chiudere il dibattito sulla maggior parte delle proposte.',
+      },
+      {
+        title: "L'altra camera fa lo stesso",
+        text: "Una proposta approvata da una camera passa all'altra, che può approvarla così com'è, modificarla o lasciarla da parte.",
+      },
+      {
+        title: 'Entrambe le camere approvano lo stesso testo',
+        text: 'Camera e Senato devono approvare esattamente le stesse parole. Se le loro versioni sono diverse, si accordano scambiandosi modifiche o in una commissione di conciliazione.',
+      },
+      {
+        title: 'Decide il Presidente',
+        text: 'Il Presidente può firmare la proposta perché diventi legge, oppure porre il veto. Il Congresso può superare il veto con i due terzi dei voti in entrambe le camere. Se il Presidente non fa nulla per 10 giorni (domeniche escluse) mentre il Congresso è riunito, la proposta diventa legge senza firma. Se il Congresso ha chiuso la sessione in quel periodo, la proposta decade: è il cosiddetto veto tascabile (pocket veto).',
+      },
+    ],
+    fullDetails: (link: ReactNode): ReactNode => <>Per tutti i dettagli, consulta le {link}.</>,
+    fullDetailsLink: 'guide di Congress.gov sul procedimento legislativo (in inglese)',
+    branchesTitle: 'I tre poteri dello Stato',
+    branchesIntro: 'La Costituzione divide il potere federale in tre parti, così ogni potere può controllare gli altri due.',
+    who: 'Chi:',
+    whatItDoes: 'Cosa fa:',
+    branches: [
+      {
+        name: 'Potere legislativo',
+        who: 'Il Congresso: il Senato (100 senatori, 2 per Stato, mandati di 6 anni) e la Camera dei Rappresentanti (435 membri con diritto di voto, eletti per distretto, mandati di 2 anni, più 6 membri senza diritto di voto).',
+        does: 'Scrive e approva le leggi, stabilisce il bilancio federale, conferma molte nomine del Presidente (il Senato) e può avviare la messa in stato d\'accusa (impeachment) e rimuovere funzionari federali.',
+      },
+      {
+        name: 'Potere esecutivo',
+        who: 'Il Presidente, il Vicepresidente, il governo e le agenzie federali.',
+        does: 'Applica e fa rispettare le leggi, guida le forze armate, firma i trattati con il consenso del Senato e può firmare le proposte di legge o porre il veto. Il Vicepresidente presiede anche il Senato e decide le votazioni in parità.',
+      },
+      {
+        name: 'Potere giudiziario',
+        who: 'La Corte Suprema (9 giudici nominati a vita) e i tribunali federali inferiori.',
+        does: 'Decide le cause sulla legge federale e sulla Costituzione e può annullare leggi o azioni contrarie alla Costituzione.',
+      },
+    ],
+    typesTitle: 'Come leggere il numero di una proposta',
+    typesIntro:
+      'Le lettere prima del numero dicono dove è nata la proposta e di che tipo di testo si tratta. HR 1234 è la proposta numero 1234 della Camera.',
+    types: [
+      { code: 'H.R. / S.', text: 'Una proposta di legge che parte dalla Camera (H.R.) o dal Senato (S.). Se entrambe le camere la approvano e il Presidente la firma, diventa legge.' },
+      { code: 'H.J.Res. / S.J.Res.', text: 'Una risoluzione congiunta. Funziona come una proposta di legge e può diventare legge. È anche il modo in cui il Congresso propone emendamenti alla Costituzione, che vengono inviati agli Stati invece che al Presidente.' },
+      { code: 'H.Con.Res. / S.Con.Res.', text: 'Una risoluzione concorrente. La approvano entrambe le camere, ma non va al Presidente e non ha forza di legge. Si usa ad esempio per il piano di bilancio o per regole comuni alle due camere.' },
+      { code: 'H.Res. / S.Res.', text: 'Una risoluzione semplice. La vota una sola camera. Si usa per le regole di quella camera o per esprimere un\'opinione.' },
+    ],
+    statusesTitle: 'Cosa significa ogni stato su questo sito',
+    statuses: [
+      { name: 'Presentata', text: 'La proposta è stata registrata e aspetta di andare avanti.' },
+      { name: 'In commissione', text: 'Una commissione sta esaminando la proposta.' },
+      { name: 'Approvata dalla Camera / Approvata dal Senato', text: "Una camera ha approvato la proposta, che ora deve passare dall'altra." },
+      { name: 'Inviata al Presidente', text: 'Entrambe le camere hanno approvato lo stesso testo, che attende la decisione del Presidente.' },
+      { name: 'Diventata legge', text: 'La proposta è stata firmata, oppure è diventata legge senza firma o dopo il superamento di un veto.' },
+      { name: 'Veto', text: 'Il Presidente ha respinto la proposta. Il Congresso può ancora provare a superare il veto.' },
+    ],
+    statusesNote:
+      "Stabiliamo lo stato in base all'ultima azione ufficiale di ogni proposta, quindi fa fede la pagina della proposta su Congress.gov.",
+    faqTitle: 'Domande frequenti',
+    faq: {
+      whoQ: 'Chi mi rappresenta al Congresso?',
+      whoA: (home: ReactNode, officials: ReactNode): ReactNode => (
+        <>
+          Ogni Stato ha due senatori e almeno un rappresentante. Inserisci il tuo indirizzo in Trova i miei
+          rappresentanti nella nostra {home} o nella pagina {officials} per vedere il tuo rappresentante e i tuoi due senatori.
+        </>
+      ),
+      homePage: 'pagina iniziale',
+      officialsPage: 'Eletti',
+      contactQ: 'Come posso contattare i miei senatori o il mio rappresentante?',
+      contactA: (link: ReactNode): ReactNode => (
+        <>
+          La pagina di ogni eletto su questo sito mostra il suo telefono e il suo sito web quando Congress.gov ha
+          queste informazioni. Il Senato pubblica anche un {link}.
+        </>
+      ),
+      contactLink: 'elenco dei contatti di tutti i senatori (in inglese)',
+      whyQ: 'Perché tante proposte di legge non vanno mai avanti?',
+      whyIntro: 'In ogni Congresso vengono presentate migliaia di proposte, e solo una piccola parte diventa legge.',
+      whyReasons: [
+        'Quasi tutte le proposte vanno in commissione, e le commissioni scelgono quali avranno audizioni e votazioni. Per questo la maggior parte si ferma lì.',
+        'Alcune rispondono a un problema locale o a una richiesta degli elettori.',
+        "Alcune mostrano la posizione di un eletto o segnalano una priorità.",
+        'Alcune raccolgono co-proponenti nel tempo, spesso nel corso di più Congressi.',
+        'Alcune sono pensate per essere inserite più tardi in un testo più ampio, come la legge annuale sulla difesa o una legge di spesa.',
+        "Alcune sono proposte gemelle: una versione uguale nell'altra camera, perché le due possano avanzare insieme.",
+      ],
+      sourceQ: 'Da dove vengono queste informazioni?',
+      sourceA:
+        "I dati sulle proposte e sugli eletti vengono dall'API ufficiale di Congress.gov, gestita dalla Biblioteca del Congresso. La nostra copia si aggiorna ogni ora, quindi le azioni più recenti possono impiegare un po' a comparire.",
+      sidesQ: 'Policy Explained prende posizione?',
+      sidesA:
+        'No. Lo scopo è spiegare cosa dicono le proposte di legge e a che punto sono, non dirti cosa pensarne.',
+      languageQ: 'Posso leggere questo sito in un\'altra lingua?',
+      languageA:
+        "Sì. Scegli una lingua dal menu in alto in qualsiasi pagina. I menu e le guide sono tradotti in anticipo. I titoli e le sintesi delle proposte di legge vengono tradotti automaticamente la prima volta che qualcuno li apre, per questo fa sempre fede il testo ufficiale in inglese su Congress.gov.",
+    },
+    glossaryTitle: 'Glossario',
+    glossary: [
+      { term: 'Emendamento (Amendment)', text: 'Una modifica proposta al testo di una proposta di legge, oppure una modifica della Costituzione.' },
+      { term: 'Stanziamenti (Appropriations)', text: 'Le leggi che stabiliscono quanto denaro i programmi federali possono davvero spendere ogni anno.' },
+      { term: 'Autorizzazione (Authorization)', text: 'Una legge che crea o mantiene un programma e dice quanto può ricevere. Il denaro vero e proprio arriva dagli stanziamenti.' },
+      { term: 'Chiusura del dibattito (Cloture)', text: 'Un voto del Senato per chiudere il dibattito. Per la maggior parte delle proposte servono 60 voti.' },
+      { term: 'Commissione (Committee)', text: "Un gruppo più piccolo di eletti che studia le proposte su un argomento, come l'agricoltura o le forze armate." },
+      { term: 'Congresso numerato (Congress)', text: 'Ogni Congresso dura due anni. Ad esempio, il 119º Congresso va da gennaio 2025 a gennaio 2027. Le proposte non approvate entro la fine di un Congresso devono essere presentate di nuovo.' },
+      { term: 'Co-proponente (Cosponsor)', text: "Un eletto che sostiene ufficialmente una proposta presentata da un'altra persona." },
+      { term: 'Ostruzionismo (Filibuster)', text: 'L\'uso delle regole del Senato sul dibattito prolungato per ritardare o bloccare un voto.' },
+      { term: 'Markup', text: 'La riunione della commissione in cui gli eletti modificano il testo di una proposta prima di votarla.' },
+      { term: 'Superamento del veto (Override)', text: 'Approvare una proposta nonostante il veto, il che richiede i due terzi dei voti in entrambe le camere.' },
+      { term: 'Veto tascabile (Pocket veto)', text: 'Quando una proposta decade perché il Presidente non la firma e il Congresso ha già chiuso la sessione.' },
+      { term: 'Legge pubblica (Public law)', text: 'Una proposta diventata legge. Riceve un numero come P.L. 119-1.' },
+      { term: 'Quorum', text: 'Il numero minimo di eletti che devono essere presenti per lavorare.' },
+      { term: 'Riconciliazione (Reconciliation)', text: 'Una procedura di bilancio che permette al Senato di approvare alcune proposte su tasse e spesa a maggioranza semplice, con un dibattito limitato.' },
+      { term: 'Proponente (Sponsor)', text: "L'eletto che presenta una proposta." },
+      { term: 'Veto', text: 'Il rifiuto di una proposta da parte del Presidente.' },
+    ],
+  },
+};
+
+export default it;

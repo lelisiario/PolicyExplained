@@ -15,6 +15,7 @@ export interface Language {
 const LANGUAGE_LIST: Language[] = [
   { code: 'en', name: 'English', englishName: 'English' },
   { code: 'es', name: 'Español', englishName: 'Spanish' },
+  { code: 'it', name: 'Italiano', englishName: 'Italian' },
   { code: 'pt-BR', name: 'Português (Brasil)', englishName: 'Portuguese (Brazil)' },
   { code: 'zh-Hans', name: '简体中文', englishName: 'Chinese (Simplified)', short: '简' },
   { code: 'zh-Hant', name: '繁體中文', englishName: 'Chinese (Traditional)', short: '繁' },
