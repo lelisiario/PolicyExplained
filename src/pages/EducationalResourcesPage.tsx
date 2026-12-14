@@ -1,6 +1,7 @@
 import { Link as RouterLink } from 'react-router-dom';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Link, Paper, Typography } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -9,6 +10,34 @@ import { useI18n } from '../i18n/I18nContext';
 // The words live in src/i18n (learn), so every language stays in step.
 
 const sectionSx = { p: { xs: 2.5, md: 4 }, mb: 3 };
+
+// Trusted sources: official addresses, checked by hand. The names and
+// descriptions live in src/i18n (learn.sources).
+type SourceKey = 'loc' | 'lawGuides' | 'congress' | 'crs' | 'cbo' | 'gao' | 'govinfo' | 'scotus' | 'factcheck' | 'ap' | 'nlp';
+const SOURCE_URLS: Record<SourceKey, string> = {
+  loc: 'https://www.loc.gov/',
+  lawGuides: 'https://guides.loc.gov/law-library',
+  congress: 'https://www.congress.gov/',
+  crs: 'https://www.congress.gov/crs-products',
+  cbo: 'https://www.cbo.gov/',
+  gao: 'https://www.gao.gov/',
+  govinfo: 'https://www.govinfo.gov/',
+  scotus: 'https://www.supremecourt.gov/opinions/opinions.aspx',
+  factcheck: 'https://www.factcheck.org/',
+  ap: 'https://apnews.com/ap-fact-check',
+  nlp: 'https://newslit.org/',
+};
+const GOV_SOURCES: SourceKey[] = ['loc', 'lawGuides', 'congress', 'crs', 'cbo', 'gao', 'govinfo', 'scotus'];
+const CHECKER_SOURCES: SourceKey[] = ['factcheck', 'ap', 'nlp'];
+
+const visuallyHidden = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+} as const;
 
 function EducationalResources() {
   const { m } = useI18n();
@@ -82,6 +111,8 @@ function EducationalResources() {
         <Link href="#branches">{t.nav.branches}</Link>
         <Link href="#bill-types">{t.nav.types}</Link>
         <Link href="#statuses">{t.nav.statuses}</Link>
+        <Link href="#check-a-claim">{t.nav.check}</Link>
+        <Link href="#trusted-sources">{t.nav.sources}</Link>
         <Link href="#faq">{t.nav.faq}</Link>
         <Link href="#glossary">{t.nav.glossary}</Link>
       </Box>
@@ -162,6 +193,94 @@ function EducationalResources() {
         </Box>
         <Typography sx={{ mt: 1 }} color="text.secondary">
           {t.statusesNote}
+        </Typography>
+      </Paper>
+
+      <Paper variant="outlined" sx={sectionSx} id="check-a-claim">
+        <Typography variant="h5" component="h2" gutterBottom>
+          {t.checkTitle}
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
+          {t.checkIntro}
+        </Typography>
+        <Box component="ol" sx={{ pl: 3, m: 0 }}>
+          {t.checks.map((step) => (
+            <Box component="li" key={step.title} sx={{ mb: 1.5 }}>
+              <Typography component="span" sx={{ fontWeight: 'bold' }}>
+                {step.title}.
+              </Typography>{' '}
+              {step.text}
+            </Box>
+          ))}
+        </Box>
+        <Box
+          sx={{
+            mt: 2,
+            p: 2,
+            borderRadius: 2,
+            backgroundColor: '#FBEFD9',
+            borderLeft: '4px solid #BA7517',
+          }}
+        >
+          <Typography>{t.checkWarning}</Typography>
+        </Box>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+          {t.methodsCredit}
+        </Typography>
+      </Paper>
+
+      <Paper variant="outlined" sx={sectionSx} id="trusted-sources">
+        <Typography variant="h5" component="h2" gutterBottom>
+          {t.sourcesTitle}
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
+          {t.sourcesIntro}
+        </Typography>
+        {[
+          { title: t.govTitle, keys: GOV_SOURCES },
+          { title: t.checkersTitle, keys: CHECKER_SOURCES },
+        ].map((group) => (
+          <Box key={group.title} sx={{ mb: 2 }}>
+            <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
+              {group.title}
+            </Typography>
+            <Box
+              component="ul"
+              sx={{
+                listStyle: 'none',
+                p: 0,
+                m: 0,
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+                gap: 1.5,
+              }}
+            >
+              {group.keys.map((key) => (
+                <Box
+                  component="li"
+                  key={key}
+                  sx={{ p: 2, borderRadius: 2, border: '1px solid #EADFC4', backgroundColor: '#FFFDF8' }}
+                >
+                  <Link
+                    href={SOURCE_URLS[key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+                  >
+                    {t.sources[key].name}
+                    <OpenInNewIcon sx={{ fontSize: '1rem' }} aria-hidden="true" />
+                    <Box component="span" sx={visuallyHidden}>{t.newTab}</Box>
+                  </Link>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    {t.sources[key].text}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        ))}
+        <Typography color="text.secondary">
+          {t.sourcesNote}
         </Typography>
       </Paper>
 
