@@ -62,6 +62,25 @@ html {
   line-height: 1.4;
 }
 
+/* Hindi: Inter for Latin letters and numbers, then each system's Devanagari font.
+   Devanagari has tall marks above and below the line, so headings get more room. */
+:root:lang(hi) {
+  --pe-font: "Inter", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", "Noto Sans Devanagari",
+    sans-serif;
+}
+:root:lang(hi) .MuiTypography-root,
+:root:lang(hi) .MuiButton-root,
+:root:lang(hi) .MuiChip-root {
+  letter-spacing: normal;
+}
+:root:lang(hi) .MuiTypography-h1,
+:root:lang(hi) .MuiTypography-h2,
+:root:lang(hi) .MuiTypography-h3,
+:root:lang(hi) .MuiTypography-h4,
+:root:lang(hi) .MuiTypography-h5 {
+  line-height: 1.45;
+}
+
 /* Arabic: Inter for Latin letters and numbers, Noto Sans Arabic for Arabic.
    Google Fonts only sends the Arabic font to pages that show Arabic letters.
    Arabic letters join together, so no extra letter spacing, and a little more
