@@ -47,6 +47,7 @@ const vi: Messages = {
     scotus: 'Tối cao Pháp viện',
     educationalResources: 'Tài liệu học tập',
     interactiveMap: 'Bản đồ tương tác',
+    about: 'Giới thiệu',
   },
 
   footer: {
@@ -405,6 +406,21 @@ const vi: Messages = {
     text: 'Mục này sắp ra mắt.',
     meanwhile: (link: ReactNode): ReactNode => <>Trong lúc chờ, bạn có thể xem {link}.</>,
     currentLegislation: 'các dự luật hiện hành',
+  },
+
+  about: {
+    title: 'Giới thiệu PolicyExplained',
+    mission: 'Mở rộng quyền tiếp cận công dân cho mọi người',
+    missionText: 'PolicyExplained giúp mọi người dễ dàng tìm và hiểu luật pháp và chính sách, để bất kỳ ai muốn đều cảm thấy được thông tin đầy đủ và tự tin tham gia.',
+    sections: [
+      { title: 'Bạn có thể làm gì ở đây', text: 'Tra cứu các dự luật Quốc hội đang xem xét, nhập địa chỉ để biết ai đại diện cho bạn, theo dõi dự luật và quan chức trên Bảng điều khiển của riêng bạn, và tìm hiểu cách Quốc hội hoạt động, bằng 19 ngôn ngữ.' },
+      { title: 'Độc lập và phi đảng phái', text: 'PolicyExplained là một dự án độc lập. Dự án không liên quan đến bất kỳ đảng phái, ứng cử viên, chiến dịch hay cơ quan chính phủ nào, và không bảo bạn phải nghĩ gì về một dự luật. Ngay cả màu sắc cũng tránh màu đỏ và xanh của các đảng.' },
+      { title: 'Thông tin lấy từ đâu', text: 'Dự luật và thành viên Quốc hội lấy từ Congress.gov, trang chính thức do Thư viện Quốc hội quản lý. Bản tóm tắt chính thức do Cơ quan Nghiên cứu Quốc hội viết. Tìm theo địa chỉ dùng Cục Điều tra Dân số Hoa Kỳ. Mỗi trang dự luật đều có liên kết đến hồ sơ chính thức.' },
+      { title: 'AI được dùng như thế nào', text: 'AI chỉ được dùng để dịch các trang sang ngôn ngữ khác. AI không viết hay tóm tắt dự luật. Văn bản tiếng Anh luôn là bản chính thức, và mỗi trang đã dịch đều có liên kết để xem bản tiếng Anh.' },
+      { title: 'Trang web được tài trợ thế nào', text: 'PolicyExplained được độc giả ủng hộ qua Patreon. Trang web không có quảng cáo.' },
+    ],
+    patreon: 'Ủng hộ PolicyExplained trên Patreon',
+    learnMore: 'Xem cách kiểm chứng một thông tin và danh sách nguồn đáng tin cậy của chúng tôi',
   },
 
   notFound: {

@@ -101,6 +101,9 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
         <ListItem component={Link} to="/interactive-map">
           <ListItemText primary={m.nav.interactiveMap} />
         </ListItem>
+        <ListItem component={Link} to="/about">
+          <ListItemText primary={m.nav.about} />
+        </ListItem>
 
         {/* A second place to change the language, handy on phones */}
         <Divider sx={{ my: 1, mx: 2, borderColor: 'rgba(232, 184, 77, 0.25)' }} />

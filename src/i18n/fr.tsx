@@ -49,6 +49,7 @@ const fr: Messages = {
     scotus: 'Cour suprême',
     educationalResources: 'Ressources pédagogiques',
     interactiveMap: 'Carte interactive',
+    about: 'À propos',
   },
 
   footer: {
@@ -421,6 +422,21 @@ const fr: Messages = {
     text: 'Cette section arrive bientôt.',
     meanwhile: (link: ReactNode): ReactNode => <>En attendant, vous pouvez consulter la {link}.</>,
     currentLegislation: 'législation en cours',
+  },
+
+  about: {
+    title: 'À propos de PolicyExplained',
+    mission: 'Ouvrir l’accès civique à tous',
+    missionText: 'PolicyExplained rend les lois et les politiques publiques faciles à trouver et à comprendre, pour que chacun puisse se sentir informé et en mesure de participer.',
+    sections: [
+      { title: 'Ce que vous pouvez faire ici', text: 'Consulter les projets de loi étudiés par le Congrès, trouver qui vous représente en saisissant votre adresse, suivre des projets et des élus sur votre tableau de bord et comprendre le fonctionnement du Congrès, en 19 langues.' },
+      { title: 'Indépendant et non partisan', text: 'PolicyExplained est un projet indépendant. Il n’a aucun lien avec un parti politique, un candidat, une campagne ou un organisme public, et il ne vous dit pas quoi penser d’un projet de loi. Même les couleurs évitent le rouge et le bleu des partis.' },
+      { title: 'D’où viennent les informations', text: 'Les projets de loi et les membres du Congrès viennent de Congress.gov, le site officiel géré par la Bibliothèque du Congrès. Les résumés officiels sont rédigés par le Congressional Research Service. La recherche par adresse utilise le Bureau du recensement des États-Unis. Chaque page de projet renvoie à sa fiche officielle.' },
+      { title: 'Comment l’intelligence artificielle est utilisée', text: 'L’intelligence artificielle sert uniquement à traduire les pages dans d’autres langues. Elle ne rédige ni ne résume les projets de loi. Le texte anglais reste toujours la version officielle, et chaque page traduite propose un lien vers l’anglais.' },
+      { title: 'Comment le site est financé', text: 'PolicyExplained est soutenu par ses lecteurs sur Patreon. Le site n’affiche aucune publicité.' },
+    ],
+    patreon: 'Soutenir PolicyExplained sur Patreon',
+    learnMore: 'Voir comment vérifier une affirmation et notre liste de sources fiables',
   },
 
   notFound: {

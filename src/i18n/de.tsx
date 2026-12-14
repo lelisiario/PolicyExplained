@@ -49,6 +49,7 @@ const de: Messages = {
     scotus: 'Oberster Gerichtshof',
     educationalResources: 'Lernmaterialien',
     interactiveMap: 'Interaktive Karte',
+    about: 'Über uns',
   },
 
   footer: {
@@ -406,6 +407,21 @@ const de: Messages = {
     text: 'Dieser Bereich kommt bald.',
     meanwhile: (link: ReactNode): ReactNode => <>In der Zwischenzeit können Sie sich die {link} ansehen.</>,
     currentLegislation: 'aktuelle Gesetzgebung',
+  },
+
+  about: {
+    title: 'Über PolicyExplained',
+    mission: 'Politische Teilhabe für alle zugänglich machen',
+    missionText: 'PolicyExplained macht Gesetze und Politik leicht auffindbar und verständlich, damit sich alle, die möchten, informiert fühlen und mitreden können.',
+    sections: [
+      { title: 'Was Sie hier tun können', text: 'Gesetzentwürfe nachschlagen, an denen der Kongress arbeitet, mit Ihrer Adresse herausfinden, wer Sie vertritt, Entwürfe und Abgeordnete auf Ihrem Dashboard verfolgen und lernen, wie der Kongress funktioniert, in 19 Sprachen.' },
+      { title: 'Unabhängig und überparteilich', text: 'PolicyExplained ist ein unabhängiges Projekt. Es hat keine Verbindungen zu Parteien, Kandidaten, Kampagnen oder Behörden und sagt Ihnen nicht, was Sie von einem Gesetzentwurf halten sollen. Sogar die Farben meiden das Rot und Blau der Parteien.' },
+      { title: 'Woher die Informationen stammen', text: 'Gesetzentwürfe und Kongressmitglieder stammen von Congress.gov, der offiziellen Website der Library of Congress. Die offiziellen Zusammenfassungen schreibt der Congressional Research Service. Die Adresssuche nutzt das U.S. Census Bureau. Jede Seite zu einem Entwurf verlinkt auf den offiziellen Eintrag.' },
+      { title: 'Wie KI genutzt wird', text: 'KI wird nur genutzt, um Seiten in andere Sprachen zu übersetzen. Sie schreibt keine Gesetzentwürfe und fasst keine zusammen. Der englische Text ist immer die offizielle Fassung, und jede übersetzte Seite hat einen Link zum englischen Original.' },
+      { title: 'Wie die Website finanziert wird', text: 'PolicyExplained wird von Leserinnen und Lesern auf Patreon unterstützt. Auf der Website gibt es keine Werbung.' },
+    ],
+    patreon: 'PolicyExplained auf Patreon unterstützen',
+    learnMore: 'So prüfen Sie eine Behauptung, und unsere Liste vertrauenswürdiger Quellen',
   },
 
   notFound: {

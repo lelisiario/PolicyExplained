@@ -47,6 +47,7 @@ const zhHans: Messages = {
     scotus: '最高法院',
     educationalResources: '学习资源',
     interactiveMap: '互动地图',
+    about: '关于',
   },
 
   footer: {
@@ -446,6 +447,21 @@ const zhHans: Messages = {
     text: '这个栏目即将上线。',
     meanwhile: (link: ReactNode): ReactNode => <>你可以先看看{link}。</>,
     currentLegislation: '当前的立法',
+  },
+
+  about: {
+    title: '关于 PolicyExplained',
+    mission: '让每个人都能参与公民生活',
+    missionText: 'PolicyExplained 让法律和政策容易查找、容易理解，让每个愿意了解的人都能获得信息，并有信心参与其中。',
+    sections: [
+      { title: '你可以在这里做什么', text: '查看国会正在审议的法案，输入地址找到代表你的议员，在你自己的仪表板上关注法案和官员，并了解国会如何运作，共有 19 种语言。' },
+      { title: '独立且无党派', text: 'PolicyExplained 是一个独立项目。它与任何政党、候选人、竞选活动或政府机构都没有关系，也不会告诉你该如何看待一项法案。就连网站的颜色也避开了政党的红色和蓝色。' },
+      { title: '信息来自哪里', text: '法案和国会议员信息来自由国会图书馆运营的官方网站 Congress.gov。官方法案摘要由国会研究服务处撰写。地址查询使用美国人口普查局的服务。每个法案页面都链接到其官方记录。' },
+      { title: '如何使用人工智能', text: '人工智能只用于把页面翻译成其他语言，不会撰写或总结法案。英文文本始终是官方版本，每个翻译页面都有查看英文原文的链接。' },
+      { title: '网站的资金来源', text: 'PolicyExplained 由读者通过 Patreon 支持。网站上没有广告。' },
+    ],
+    patreon: '在 Patreon 上支持 PolicyExplained',
+    learnMore: '了解如何核实说法，并查看我们的可信来源列表',
   },
 
   notFound: {

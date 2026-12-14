@@ -47,6 +47,7 @@ const ptBR: Messages = {
     scotus: 'Suprema Corte',
     educationalResources: 'Recursos educativos',
     interactiveMap: 'Mapa interativo',
+    about: 'Sobre',
   },
 
   footer: {
@@ -423,6 +424,21 @@ const ptBR: Messages = {
     text: 'Esta seção estará disponível em breve.',
     meanwhile: (link: ReactNode): ReactNode => <>Enquanto isso, você pode ver a {link}.</>,
     currentLegislation: 'legislação atual',
+  },
+
+  about: {
+    title: 'Sobre o PolicyExplained',
+    mission: 'Ampliar o acesso cívico para todos',
+    missionText: 'O PolicyExplained torna leis e políticas públicas fáceis de encontrar e entender, para que qualquer pessoa que queira se sinta informada e confiante para participar.',
+    sections: [
+      { title: 'O que você pode fazer aqui', text: 'Consultar os projetos de lei em andamento no Congresso, descobrir quem representa você digitando seu endereço, acompanhar projetos e parlamentares no seu Painel e aprender como o Congresso funciona, em 19 idiomas.' },
+      { title: 'Independente e apartidário', text: 'O PolicyExplained é um projeto independente. Não tem ligação com nenhum partido político, candidato, campanha ou órgão do governo, e não diz o que você deve pensar sobre um projeto de lei. Até as cores evitam o vermelho e o azul dos partidos.' },
+      { title: 'De onde vêm as informações', text: 'Os projetos de lei e os membros do Congresso vêm do Congress.gov, o site oficial mantido pela Biblioteca do Congresso. Os resumos oficiais são escritos pelo Serviço de Pesquisa do Congresso. A busca por endereço usa o Census Bureau dos EUA. Cada página de projeto tem um link para o registro oficial.' },
+      { title: 'Como a inteligência artificial é usada', text: 'A inteligência artificial é usada apenas para traduzir as páginas para outros idiomas. Ela não escreve nem resume projetos de lei. O texto em inglês é sempre a versão oficial, e cada projeto traduzido tem um link para ver o original em inglês.' },
+      { title: 'Como o site é mantido', text: 'O PolicyExplained é mantido por leitores no Patreon. O site não tem anúncios.' },
+    ],
+    patreon: 'Apoie o PolicyExplained no Patreon',
+    learnMore: 'Veja como checar uma informação e nossa lista de fontes confiáveis',
   },
 
   notFound: {

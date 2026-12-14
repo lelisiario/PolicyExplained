@@ -49,6 +49,7 @@ const tl: Messages = {
     scotus: 'Korte Suprema',
     educationalResources: 'Mga Gabay sa Pag-aaral',
     interactiveMap: 'Interactive na Mapa',
+    about: 'Tungkol',
   },
 
   footer: {
@@ -406,6 +407,21 @@ const tl: Messages = {
     text: 'Malapit nang ilabas ang seksiyong ito.',
     meanwhile: (link: ReactNode): ReactNode => <>Habang hinihintay, puwede mong tingnan ang {link}.</>,
     currentLegislation: 'kasalukuyang mga panukalang batas',
+  },
+
+  about: {
+    title: 'Tungkol sa PolicyExplained',
+    mission: 'Pagbubukas ng pakikilahok sa pamahalaan para sa lahat',
+    missionText: 'Ginagawang madaling hanapin at unawain ng PolicyExplained ang mga batas at patakaran, para ang sinumang may gusto ay makaramdam na may sapat na kaalaman at lakas ng loob na makilahok.',
+    sections: [
+      { title: 'Ano ang magagawa mo rito', text: 'Tingnan ang mga panukalang batas na pinag-uusapan ng Kongreso, alamin kung sino ang kumakatawan sa iyo gamit ang iyong address, sundan ang mga panukala at opisyal sa sarili mong Dashboard, at alamin kung paano gumagana ang Kongreso, sa 19 na wika.' },
+      { title: 'Malaya at walang kinikilingang partido', text: 'Ang PolicyExplained ay isang malayang proyekto. Wala itong kaugnayan sa anumang partido, kandidato, kampanya o ahensya ng gobyerno, at hindi nito sinasabi kung ano ang dapat mong isipin tungkol sa isang panukalang batas. Kahit ang mga kulay ay umiiwas sa pula at asul ng mga partido.' },
+      { title: 'Saan galing ang impormasyon', text: 'Ang mga panukalang batas at miyembro ng Kongreso ay galing sa Congress.gov, ang opisyal na site na pinapatakbo ng Library of Congress. Ang mga opisyal na buod ay isinusulat ng Congressional Research Service. Ginagamit ng paghahanap sa address ang U.S. Census Bureau. Bawat pahina ng panukala ay may link sa opisyal na rekord nito.' },
+      { title: 'Paano ginagamit ang AI', text: 'Ginagamit lang ang AI para isalin ang mga pahina sa ibang wika. Hindi ito sumusulat o nagbubuod ng mga panukalang batas. Ang tekstong Ingles ang laging opisyal na bersyon, at bawat isinaling pahina ay may link para makita ang Ingles.' },
+      { title: 'Paano pinopondohan ang site', text: 'Sinusuportahan ang PolicyExplained ng mga mambabasa sa Patreon. Walang mga ad sa site.' },
+    ],
+    patreon: 'Suportahan ang PolicyExplained sa Patreon',
+    learnMore: 'Alamin kung paano suriin ang isang pahayag at ang aming listahan ng mapagkakatiwalaang sanggunian',
   },
 
   notFound: {

@@ -48,6 +48,7 @@ const zhHant: Messages = {
     scotus: '最高法院',
     educationalResources: '學習資源',
     interactiveMap: '互動地圖',
+    about: '關於',
   },
 
   footer: {
@@ -447,6 +448,21 @@ const zhHant: Messages = {
     text: '這個單元即將推出。',
     meanwhile: (link: ReactNode): ReactNode => <>你可以先看看{link}。</>,
     currentLegislation: '目前的立法',
+  },
+
+  about: {
+    title: '關於 PolicyExplained',
+    mission: '讓每個人都能參與公民生活',
+    missionText: 'PolicyExplained 讓法律和政策容易查找、容易理解，讓每個願意了解的人都能獲得資訊，並有信心參與其中。',
+    sections: [
+      { title: '你可以在這裡做什麼', text: '查看國會正在審議的法案，輸入地址找到代表你的議員，在你自己的儀表板上關注法案和官員，並了解國會如何運作，共有 19 種語言。' },
+      { title: '獨立且無黨派', text: 'PolicyExplained 是一個獨立專案。它與任何政黨、候選人、競選活動或政府機構都沒有關係，也不會告訴你該如何看待一項法案。就連網站的顏色也避開了政黨的紅色和藍色。' },
+      { title: '資訊來自哪裡', text: '法案和國會議員資訊來自由國會圖書館營運的官方網站 Congress.gov。官方法案摘要由國會研究服務處撰寫。地址查詢使用美國人口普查局的服務。每個法案頁面都連結到其官方紀錄。' },
+      { title: '如何使用人工智慧', text: '人工智慧只用於把頁面翻譯成其他語言，不會撰寫或摘要法案。英文文本始終是官方版本，每個翻譯頁面都有查看英文原文的連結。' },
+      { title: '網站的資金來源', text: 'PolicyExplained 由讀者透過 Patreon 支持。網站上沒有廣告。' },
+    ],
+    patreon: '在 Patreon 上支持 PolicyExplained',
+    learnMore: '了解如何查核說法，並查看我們的可信來源清單',
   },
 
   notFound: {

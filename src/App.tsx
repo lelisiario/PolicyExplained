@@ -7,6 +7,7 @@ import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
 
 // MVP Pages
+import About from './pages/AboutPage';
 import ComingSoon from './pages/ComingSoonPage';
 import BillDetail from './pages/BillDetailPage';
 import Dashboard from './pages/DashboardPage';
@@ -57,6 +58,7 @@ function App() {
           <Route path="/vice-president" element={<Office office="vice-president" />} />
           <Route path="/scotus" element={<Office office="scotus" />} />
           <Route path="/educational-resources" element={<EducationalResources />} />
+          <Route path="/about" element={<About />} />
           <Route path="/interactive-map" element={<ComingSoon title="interactiveMap" />} />
 
           <Route path="*" element={<ErrorPage />} />

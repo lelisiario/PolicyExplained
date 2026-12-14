@@ -52,6 +52,7 @@ export const en = {
     scotus: 'SCOTUS',
     educationalResources: 'Educational Resources',
     interactiveMap: 'Interactive Map',
+    about: 'About',
   },
 
   footer: {
@@ -355,6 +356,21 @@ export const en = {
     text: 'This section is coming soon.',
     meanwhile: (link: ReactNode): ReactNode => <>In the meantime, you can browse {link}.</>,
     currentLegislation: 'current legislation',
+  },
+
+  about: {
+    title: 'About PolicyExplained',
+    mission: 'Expanding civic access for everyone',
+    missionText: 'PolicyExplained makes legislation and policy easy to find and understand, so anyone who wants to can feel informed and empowered to take part.',
+    sections: [
+      { title: 'What you can do here', text: 'Look up the bills Congress is working on, find who represents you by entering your address, follow bills and officials on your own Dashboard, and learn how Congress works, in 19 languages.' },
+      { title: 'Independent and nonpartisan', text: 'PolicyExplained is an independent project. It has no ties to any political party, candidate, campaign or government agency, and it does not tell you what to think about a bill. Even the colors stay away from party red and blue.' },
+      { title: 'Where the information comes from', text: 'Bills and members of Congress come from Congress.gov, the official site run by the Library of Congress. Official bill summaries are written by the Congressional Research Service. Address lookups use the U.S. Census Bureau. Every bill page links to its official record.' },
+      { title: 'How AI is used', text: 'AI is used only to translate pages into other languages. It does not write or summarize bills. The English text is always the official version, and every translated bill page has a link to see the English.' },
+      { title: 'How the site is funded', text: 'PolicyExplained is supported by readers on Patreon. There are no ads on the site.' },
+    ],
+    patreon: 'Support PolicyExplained on Patreon',
+    learnMore: 'See how to check a claim and our list of trusted sources',
   },
 
   notFound: {

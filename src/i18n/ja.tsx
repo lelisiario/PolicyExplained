@@ -49,6 +49,7 @@ const ja: Messages = {
     scotus: '最高裁判所',
     educationalResources: '学習コンテンツ',
     interactiveMap: 'インタラクティブ地図',
+    about: '概要',
   },
 
   footer: {
@@ -458,6 +459,21 @@ const ja: Messages = {
     text: 'このコーナーは近日公開予定です。',
     meanwhile: (link: ReactNode): ReactNode => <>それまでの間、{link}をご覧いただけます。</>,
     currentLegislation: '現在の法案',
+  },
+
+  about: {
+    title: 'PolicyExplained について',
+    mission: 'すべての人に市民参加への入り口を',
+    missionText: 'PolicyExplained は、法律や政策を見つけやすく、わかりやすくすることで、望む人なら誰でも十分な情報を得て、自信を持って参加できるようにします。',
+    sections: [
+      { title: 'ここでできること', text: '議会で審議中の法案を調べる、住所を入力して自分の代表議員を知る、ダッシュボードで法案や議員をフォローする、議会のしくみを学ぶ。すべて 19 の言語で利用できます。' },
+      { title: '独立・超党派', text: 'PolicyExplained は独立したプロジェクトです。政党、候補者、選挙運動、政府機関とは一切関係がなく、法案についてどう考えるべきかを伝えることもありません。サイトの色も政党の赤と青を避けています。' },
+      { title: '情報の出典', text: '法案と議員の情報は、米国議会図書館が運営する公式サイト Congress.gov から取得しています。公式の法案要約は議会調査局が作成しています。住所検索には米国国勢調査局のサービスを使っています。各法案のページには公式記録へのリンクがあります。' },
+      { title: 'AI の使い方', text: 'AI はページを他の言語に翻訳するためだけに使っています。法案の作成や要約には使っていません。正式な版は常に英語の原文で、翻訳されたページにはすべて英語版を見るリンクがあります。' },
+      { title: '運営資金', text: 'PolicyExplained は Patreon の支援者によって支えられています。サイトに広告はありません。' },
+    ],
+    patreon: 'Patreon で PolicyExplained を支援する',
+    learnMore: '情報の確かめ方と、信頼できる情報源の一覧を見る',
   },
 
   notFound: {
