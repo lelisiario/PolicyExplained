@@ -255,12 +255,12 @@ const ko: Messages = {
   legislation: {
     title: '법안',
     intro:
-      '키워드나 번호(예: "HR 1234")로 법안을 검색하고 의회, 법안 상태, 회기, 주제, 대표 발의자, 위원회로 걸러 보세요.',
+      '키워드나 번호(예: "HR 1234")로 법안을 검색하고 하원·상원, 법안 상태, 회기, 주제, 대표 발의자, 위원회로 걸러 보세요.',
     searchLabel: '법안 검색',
     searchPlaceholder: 'health care, veterans, HR 1234 등을 입력해 보세요',
     englishSearchNote:
       '법안은 영어로 되어 있어 검색은 "health"(보건)나 "veterans"(재향군인) 같은 영어 단어로 해야 합니다. 아래 필터는 한국어로 사용할 수 있습니다.',
-    chamber: '의회',
+    chamber: '하원·상원',
     bothChambers: '양원 모두',
     status: '법안 상태',
     anyStatus: '모든 상태',
