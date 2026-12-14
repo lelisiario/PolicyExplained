@@ -1030,10 +1030,20 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   ar: 'Modern Standard Arabic (العربية), clear and plain, as Arabic speakers in the United States read it',
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
+  ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  ru:
+    'Use these Russian terms: bill = законопроект; Act (in a name) = Закон; committee = комитет; subcommittee = подкомитет; ' +
+    'House (of Representatives) = Палата представителей (or Палата); Senate = Сенат; Congress = Конгресс; Speaker of the House = спикер Палаты представителей; ' +
+    'sponsor = автор; cosponsor = соавтор; resolution = резолюция; amendment = поправка; introduced = внесён; ' +
+    'passed (a chamber) = принят (Палатой представителей / Сенатом); voice vote = голосование с голоса; unanimous consent = единогласное согласие; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated (Major = майор, Sergeant = сержант), and people\'s names are written in Cyrillic. ' +
+    'Translate the meaning of every word of an Act\'s name into Russian, starting with Закон, keeping only acronyms in Latin letters; never copy the English words of the name into the Russian part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Закон о заботе о ветеранах Америки (Take Care of America\'s Veterans Act)". Use Russian quotation marks « ». ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Russian way ($5 million = 5 млн долларов).',
   ko:
     'Use these Korean terms: bill = 법안; Act (in a name) = 법; committee = 위원회; subcommittee = 소위원회; ' +
     'House (of Representatives) = 하원; Senate = 상원; Congress = 의회; Speaker of the House = 하원의장; ' +

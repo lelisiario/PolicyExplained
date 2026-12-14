@@ -14,6 +14,7 @@ const loaders: Record<string, () => Promise<Messages>> = {
   ar: () => import('./ar').then((mod) => mod.default),
   fr: () => import('./fr').then((mod) => mod.default),
   ko: () => import('./ko').then((mod) => mod.default),
+  ru: () => import('./ru').then((mod) => mod.default),
 };
 
 const STORAGE_KEY = 'pe-language';
