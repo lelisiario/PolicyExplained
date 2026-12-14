@@ -1374,7 +1374,7 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
   for (const [key, value] of Object.entries(fields) as [TranslatableField, string][]) {
     let text = fixMixedScript(lang, value);
     // Polish: "voice vote" sometimes comes out word for word as "głosowanie głosowe"; the usual term is "głosowanie przez aklamację".
-    if (lang === 'pl' && text) text = text.replace(/w głosowaniu głosowym/g, 'przez aklamację').replace(/głosowani(e|a|u|em) głosow(e|ego|ym)/g, 'głosowani$1 przez aklamację');
+    if (lang === 'pl' && text) text = text.replace(/w głosowaniu głosowym/g, 'przez aklamację').replace(/głosowani(e|a|u|em) głosow(?:ego|ym|e)\b/g, 'głosowani$1 przez aklamację');
     // Early Russian translations rendered "voice vote" word for word.
     if (lang === 'ru' && text) text = text.replace(/путем голосования с голоса/g, 'устным голосованием').replace(/голосования с голоса/g, 'устного голосования');
     // The model sometimes writes veterans as दिग्गज ("stalwarts"); the right word is पूर्व सैनिक.
