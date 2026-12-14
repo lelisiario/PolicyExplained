@@ -1048,6 +1048,7 @@ const TRANSLATION_TERMS: Record<string, string> = {
     'military ranks in names, like Major or Sergeant, are kept and translated (Major = Major, Sergeant = Sergeant). ' +
     'Translate the meaning of every word of an Act\'s name into German, ending in Gesetz (or starting with Gesetz zu/über), keeping people\'s names, place names, acronyms and the year; never copy the English words of the name into the German part, ' +
     'for example "Take Care of America\'s Veterans Act" = "Gesetz zur Versorgung der Veteranen Amerikas (Take Care of America\'s Veterans Act)". Use German quotation marks „ “. ' +
+    'When an Act\'s name starts with a person\'s name, the Act is named in their honor: write it the German way with hyphens before Gesetz, never with "durch" or "von", for example "Major Richard Star Take Care of America\'s Veterans Act" = "Major-Richard-Star-Gesetz zur Versorgung der Veteranen Amerikas (Major Richard Star Take Care of America\'s Veterans Act)". ' +
     'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the German way ($5 million = 5 Millionen Dollar).',
   ht:
     'Write Haitian Creole (Kreyòl ayisyen), NOT French: use Kreyòl words and the official Kreyòl spelling (for example "pou", "nan", "ak", "yo", "sa a", "ki", "pa", "gen", "lajan"), never French words like "pour", "dans", "avec", "les", "le", "la", "des", "est". ' +
