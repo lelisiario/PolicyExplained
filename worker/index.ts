@@ -1035,7 +1035,8 @@ const TRANSLATION_TERMS: Record<string, string> = {
   ar:
     'Use these Arabic terms: bill = مشروع قانون; Act (in a name) = قانون; committee = لجنة; subcommittee = لجنة فرعية; ' +
     'House (of Representatives) = مجلس النواب; Senate = مجلس الشيوخ; Congress = الكونغرس; Speaker of the House = رئيس مجلس النواب; ' +
-    'sponsor = مقدّم المشروع; cosponsor = مشارك في تقديم المشروع; resolution = قرار; amendment = تعديل. ' +
+    'sponsor = مقدّم المشروع; cosponsor = مشارك في تقديم المشروع; resolution = قرار; amendment = تعديل; ' +
+    'passed (a chamber) = أقرّه (المجلس), as in "أقرّه مجلس الشيوخ"; military ranks in names, like Major or Sergeant, are kept and translated. ' +
     'Translate an Act\'s name starting with قانون. Keep bill numbers (like H.R. 1234), dollar amounts and U.S. Code citations exactly as written, ' +
     'and write numbers with Western digits (0-9), not Arabic-Indic digits.',
   'zh-Hans':
