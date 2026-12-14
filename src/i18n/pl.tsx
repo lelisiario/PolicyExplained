@@ -58,6 +58,7 @@ const pl: Messages = {
     scotus: 'Sąd Najwyższy',
     educationalResources: 'Materiały edukacyjne',
     interactiveMap: 'Mapa interaktywna',
+    about: 'O nas',
   },
 
   footer: {
@@ -433,6 +434,21 @@ const pl: Messages = {
     text: 'Ta sekcja pojawi się wkrótce.',
     meanwhile: (link: ReactNode): ReactNode => <>W międzyczasie możesz przejrzeć {link}.</>,
     currentLegislation: 'bieżące ustawodawstwo',
+  },
+
+  about: {
+    title: 'O PolicyExplained',
+    mission: 'Dostęp do życia obywatelskiego dla wszystkich',
+    missionText: 'PolicyExplained sprawia, że prawo i polityka publiczna są łatwe do znalezienia i zrozumienia, aby każdy, kto chce, mógł czuć się poinformowany i gotowy do działania.',
+    sections: [
+      { title: 'Co możesz tu zrobić', text: 'Sprawdzić projekty ustaw, nad którymi pracuje Kongres, wpisać adres i dowiedzieć się, kto cię reprezentuje, śledzić projekty i polityków na własnym Panelu oraz poznać działanie Kongresu, w 19 językach.' },
+      { title: 'Niezależny i bezpartyjny', text: 'PolicyExplained to niezależny projekt. Nie ma powiązań z żadną partią, kandydatem, kampanią ani urzędem i nie mówi, co myśleć o projekcie ustawy. Nawet kolory omijają partyjną czerwień i błękit.' },
+      { title: 'Skąd pochodzą informacje', text: 'Projekty ustaw i członkowie Kongresu pochodzą z Congress.gov, oficjalnej strony prowadzonej przez Bibliotekę Kongresu. Oficjalne streszczenia pisze Congressional Research Service. Wyszukiwanie po adresie korzysta z U.S. Census Bureau. Każda strona projektu ma link do oficjalnego zapisu.' },
+      { title: 'Jak używana jest sztuczna inteligencja', text: 'Sztuczna inteligencja służy wyłącznie do tłumaczenia stron na inne języki. Nie pisze ani nie streszcza projektów ustaw. Tekst angielski jest zawsze wersją oficjalną, a każda przetłumaczona strona ma link do wersji angielskiej.' },
+      { title: 'Jak finansowana jest strona', text: 'PolicyExplained wspierają czytelnicy w serwisie Patreon. Na stronie nie ma reklam.' },
+    ],
+    patreon: 'Wesprzyj PolicyExplained na Patreonie',
+    learnMore: 'Zobacz, jak sprawdzić informację, i naszą listę wiarygodnych źródeł',
   },
 
   notFound: {

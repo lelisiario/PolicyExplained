@@ -6,8 +6,9 @@ const linkStyle = { color: colors.goldLight, textDecoration: 'none', fontWeight:
 
 // Add more links here as you need them, for example
 // { label: 'Instagram', href: 'https://www.instagram.com/yourhandle' },
+export const PATREON_URL = 'https://www.patreon.com/cw/LearnwithLaur';
 const socialLinks = [
-  { label: 'patreon' as const, href: 'https://www.patreon.com/cw/LearnwithLaur' },
+  { label: 'patreon' as const, href: PATREON_URL },
 ];
 
 const Footer = () => {
@@ -30,6 +31,7 @@ const Footer = () => {
         <Link to="/legislation" style={linkStyle}>{m.nav.legislation}</Link>
         <Link to="/elected-officials" style={linkStyle}>{m.nav.electedOfficials}</Link>
         <Link to="/educational-resources" style={linkStyle}>{m.nav.educationalResources}</Link>
+        <Link to="/about" style={linkStyle}>{m.nav.about}</Link>
         {socialLinks.map((link) => (
           <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" style={linkStyle}>
             {m.footer[link.label]}

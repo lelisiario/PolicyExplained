@@ -48,6 +48,7 @@ const ko: Messages = {
     scotus: '연방대법원',
     educationalResources: '교육 자료',
     interactiveMap: '인터랙티브 지도',
+    about: '소개',
   },
 
   footer: {
@@ -454,6 +455,21 @@ const ko: Messages = {
     text: '이 섹션은 곧 공개됩니다.',
     meanwhile: (link: ReactNode): ReactNode => <>그동안 {link}을 살펴보세요.</>,
     currentLegislation: '현재 법안',
+  },
+
+  about: {
+    title: 'PolicyExplained 소개',
+    mission: '모두를 위한 시민 참여의 문을 넓힙니다',
+    missionText: 'PolicyExplained는 법과 정책을 쉽게 찾고 이해할 수 있게 하여, 원하는 누구나 충분히 알고 자신 있게 참여할 수 있도록 돕습니다.',
+    sections: [
+      { title: '여기서 할 수 있는 일', text: '의회가 다루는 법안을 찾아보고, 주소를 입력해 나를 대표하는 의원을 확인하고, 내 대시보드에서 법안과 공직자를 팔로우하고, 의회가 어떻게 움직이는지 배울 수 있습니다. 19개 언어로 제공됩니다.' },
+      { title: '독립적이고 초당파적입니다', text: 'PolicyExplained는 독립 프로젝트입니다. 어떤 정당, 후보, 선거 운동, 정부 기관과도 관계가 없으며, 법안에 대해 어떻게 생각하라고 말하지 않습니다. 사이트 색상도 정당의 빨강과 파랑을 피했습니다.' },
+      { title: '정보의 출처', text: '법안과 의원 정보는 의회도서관이 운영하는 공식 사이트 Congress.gov에서 가져옵니다. 공식 법안 요약은 의회조사국이 작성합니다. 주소 검색은 미국 인구조사국 서비스를 사용합니다. 모든 법안 페이지에는 공식 기록 링크가 있습니다.' },
+      { title: 'AI 사용 방식', text: 'AI는 페이지를 다른 언어로 번역하는 데만 쓰입니다. 법안을 작성하거나 요약하지 않습니다. 영어 원문이 항상 공식 버전이며, 번역된 모든 페이지에 영어 원문 보기 링크가 있습니다.' },
+      { title: '운영 자금', text: 'PolicyExplained는 Patreon 후원자들의 지원으로 운영됩니다. 사이트에는 광고가 없습니다.' },
+    ],
+    patreon: 'Patreon에서 PolicyExplained 후원하기',
+    learnMore: '주장을 확인하는 방법과 신뢰할 수 있는 출처 목록 보기',
   },
 
   notFound: {

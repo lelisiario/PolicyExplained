@@ -60,6 +60,9 @@ function Home() {
           border: `1px solid ${colors.creamBorder}`,
         }}
       >
+        <Typography component="p" sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', md: '1.05rem' }, color: colors.goldDark, mb: 1.5 }}>
+          {m.about.mission}
+        </Typography>
         <Typography
           variant="h3"
           component="h1"

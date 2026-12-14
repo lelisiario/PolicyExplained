@@ -48,6 +48,7 @@ const it: Messages = {
     scotus: 'Corte Suprema',
     educationalResources: 'Risorse educative',
     interactiveMap: 'Mappa interattiva',
+    about: 'Chi siamo',
   },
 
   footer: {
@@ -413,6 +414,21 @@ const it: Messages = {
     text: 'Questa sezione arriverà presto.',
     meanwhile: (link: ReactNode): ReactNode => <>Nel frattempo puoi consultare la {link}.</>,
     currentLegislation: 'legislazione in corso',
+  },
+
+  about: {
+    title: 'Informazioni su PolicyExplained',
+    mission: 'Ampliare l’accesso civico per tutti',
+    missionText: 'PolicyExplained rende leggi e politiche pubbliche facili da trovare e da capire, così che chiunque lo desideri possa sentirsi informato e in grado di partecipare.',
+    sections: [
+      { title: 'Cosa puoi fare qui', text: 'Consultare i disegni di legge su cui lavora il Congresso, scoprire chi ti rappresenta inserendo il tuo indirizzo, seguire disegni di legge e funzionari nella tua Dashboard e imparare come funziona il Congresso, in 19 lingue.' },
+      { title: 'Indipendente e apartitico', text: 'PolicyExplained è un progetto indipendente. Non ha legami con partiti politici, candidati, campagne o enti governativi, e non ti dice cosa pensare di un disegno di legge. Anche i colori evitano il rosso e il blu dei partiti.' },
+      { title: 'Da dove vengono le informazioni', text: 'I disegni di legge e i membri del Congresso vengono da Congress.gov, il sito ufficiale gestito dalla Biblioteca del Congresso. I riassunti ufficiali sono scritti dal Congressional Research Service. La ricerca per indirizzo usa lo U.S. Census Bureau. Ogni pagina di un disegno di legge rimanda al suo documento ufficiale.' },
+      { title: 'Come viene usata l’intelligenza artificiale', text: 'L’intelligenza artificiale serve solo a tradurre le pagine in altre lingue. Non scrive né riassume i disegni di legge. Il testo inglese è sempre la versione ufficiale e ogni pagina tradotta ha un link per vedere l’inglese.' },
+      { title: 'Come si finanzia il sito', text: 'PolicyExplained è sostenuto dai lettori su Patreon. Sul sito non ci sono pubblicità.' },
+    ],
+    patreon: 'Sostieni PolicyExplained su Patreon',
+    learnMore: 'Scopri come verificare un’affermazione e la nostra lista di fonti affidabili',
   },
 
   notFound: {

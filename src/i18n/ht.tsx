@@ -48,6 +48,7 @@ const ht: Messages = {
     scotus: 'Lakou Siprèm',
     educationalResources: 'Resous pou aprann',
     interactiveMap: 'Kat entèaktif',
+    about: 'Konsènan nou',
   },
 
   footer: {
@@ -421,6 +422,21 @@ const ht: Messages = {
     text: 'Pati sa a ap vini byento.',
     meanwhile: (link: ReactNode): ReactNode => <>Pandan w ap tann, ou ka gade {link}.</>,
     currentLegislation: 'lejislasyon kounye a',
+  },
+
+  about: {
+    title: 'Konsènan PolicyExplained',
+    mission: 'Louvri aksè sivik pou tout moun',
+    missionText: 'PolicyExplained fè lwa ak politik piblik fasil pou jwenn e pou konprann, pou nenpòt moun ki vle ka santi yo enfòme e gen kouraj pou patisipe.',
+    sections: [
+      { title: 'Sa ou ka fè isit la', text: 'Gade pwojè lwa Kongrè a ap travay sou yo, chèche konnen kiyès ki reprezante ou lè ou antre adrès ou, swiv pwojè lwa ak ofisyèl sou pwòp Tablo ou, epi aprann kijan Kongrè a mache, nan 19 lang.' },
+      { title: 'Endepandan e san pati pri', text: 'PolicyExplained se yon pwojè endepandan. Li pa gen okenn lyen ak okenn pati politik, kandida, kanpay oswa ajans gouvènman, e li pa di ou sa pou ou panse sou yon pwojè lwa. Menm koulè yo evite wouj ak ble pati yo.' },
+      { title: 'Ki kote enfòmasyon yo soti', text: 'Pwojè lwa ak manm Kongrè yo soti nan Congress.gov, sit ofisyèl Bibliyotèk Kongrè a jere. Se Congressional Research Service ki ekri rezime ofisyèl yo. Rechèch pa adrès la itilize Biwo Resansman Etazini. Chak paj pwojè lwa gen yon lyen pou dosye ofisyèl li.' },
+      { title: 'Kijan nou itilize entèlijans atifisyèl', text: 'Nou itilize entèlijans atifisyèl sèlman pou tradui paj yo nan lòt lang. Li pa ekri ni rezime pwojè lwa. Tèks angle a toujou vèsyon ofisyèl la, e chak paj ki tradui gen yon lyen pou wè vèsyon angle a.' },
+      { title: 'Kijan sit la jwenn lajan', text: 'Se lektè sou Patreon ki soutni PolicyExplained. Pa gen piblisite sou sit la.' },
+    ],
+    patreon: 'Soutni PolicyExplained sou Patreon',
+    learnMore: 'Gade kijan pou verifye yon deklarasyon ak lis sous serye nou yo',
   },
 
   notFound: {
