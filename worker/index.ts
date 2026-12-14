@@ -1291,6 +1291,16 @@ async function addNeurons(env: Env, n: number, lang?: string) {
   }
 }
 
+// The site owner is the account named in the OWNER_EMAIL secret (an email
+// address the owner has verified, or a Firebase account ID).
+function isOwner(user: { uid: string; email?: string; emailVerified?: boolean }, env: Env): boolean {
+  const owner = (env.OWNER_EMAIL || '').trim().toLowerCase();
+  return (
+    !!owner &&
+    (user.uid.toLowerCase() === owner || (!!user.emailVerified && (user.email || '').toLowerCase() === owner))
+  );
+}
+
 // GET /api/admin/usage
 // Today's translation use for the site owner only: the total, each
 // language's share, and the last 7 days. One small indexed read of
@@ -1300,10 +1310,7 @@ async function getTranslationUsage(request: Request, env: Env): Promise<Response
   const user = await getUser(request, env);
   if (!user) return json({ error: 'Please sign in.' }, 401, noStore);
   const owner = (env.OWNER_EMAIL || '').trim().toLowerCase();
-  const isOwner =
-    !!owner &&
-    (user.uid.toLowerCase() === owner || (!!user.emailVerified && (user.email || '').toLowerCase() === owner));
-  if (!isOwner) {
+  if (!isOwner(user, env)) {
     return json({ error: 'not_owner', owner_set: !!owner, your_id: user.uid }, 403, noStore);
   }
 
@@ -1926,6 +1933,136 @@ async function removeTracked(uid: string, type: string, id: string, env: Env): P
   return json({ success: true }, 200, { 'Cache-Control': 'private, no-store' });
 }
 
+// ---------- Report a mistake ----------
+
+// Readers can report a mistake on any page. Reports are kept in D1 until the
+// site owner marks them handled on /usage, and no email is sent. To stop spam
+// for free: a hidden field only bots fill in, a minimum time on the form, at
+// most 5 reports a day from one connection and 100 a day in all. The
+// connection is only kept as a scrambled code made with a random key that is
+// replaced every day, so it can't be turned back into an address.
+// The table is made the first time a report comes in, outside setUpSchema, so
+// adding it doesn't re-run the full schema setup.
+const REPORTS_PER_SENDER_PER_DAY = 5;
+const REPORTS_PER_DAY = 100;
+let reportsTableReady = false;
+
+async function ensureReportsTable(env: Env) {
+  if (reportsTableReady) return;
+  if ((await getState(env, 'reports_table')) !== '1') {
+    const results = await env.DB.batch([
+      env.DB.prepare(
+        `CREATE TABLE IF NOT EXISTS error_reports (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          created_at TEXT NOT NULL,
+          page TEXT NOT NULL,
+          bill_id TEXT,
+          message TEXT NOT NULL,
+          email TEXT,
+          lang TEXT,
+          sender TEXT NOT NULL
+        )`
+      ),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_reports_sender ON error_reports(sender)'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_reports_created ON error_reports(created_at)'),
+      env.DB.prepare(
+        "INSERT INTO sync_state (key, value) VALUES ('reports_table', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+      ),
+    ]);
+    await addWrites(env, rowsWritten(results));
+  }
+  reportsTableReady = true;
+}
+
+function hex(buffer: ArrayBuffer): string {
+  return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// A scrambled code for the connection, made with today's random key.
+async function senderCode(request: Request, env: Env, day: string): Promise<string> {
+  const keyName = `report_key:${day}`;
+  let secret = await getState(env, keyName);
+  if (!secret) {
+    secret = hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM sync_state WHERE key LIKE 'report_key:%' AND key < ?").bind(keyName),
+      env.DB.prepare('INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING').bind(keyName, secret),
+    ]);
+    secret = (await getState(env, keyName)) || secret;
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${secret}|${ip}`)));
+}
+
+const BILL_ID_PATTERN = /^\d+-[a-z]+-\d+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// POST /api/reports
+async function createReport(request: Request, env: Env): Promise<Response> {
+  const noStore = { 'Cache-Control': 'private, no-store' };
+  const body: any = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400, noStore);
+
+  // Bots fill in the hidden field or send the form instantly. Tell them it
+  // worked so they don't try again, and keep nothing.
+  if (String(body.website || '').trim() || Number(body.elapsed_ms) < 3000) {
+    return json({ success: true }, 200, noStore);
+  }
+
+  const message = String(body.message || '').trim();
+  const email = String(body.email || '').trim();
+  const page = String(body.page || '').slice(0, 200);
+  const billId = String(body.bill_id || '').toLowerCase();
+  const lang = String(body.lang || '').slice(0, 10);
+  if (message.length < 5 || message.length > 2000) return json({ error: 'bad_message' }, 400, noStore);
+  if (email && (email.length > 200 || !EMAIL_PATTERN.test(email))) return json({ error: 'bad_email' }, 400, noStore);
+  if (!page.startsWith('/')) return json({ error: 'bad_request' }, 400, noStore);
+  // Many links in one report is almost always spam.
+  if ((message.match(/https?:\/\//gi) || []).length > 3) return json({ success: true }, 200, noStore);
+
+  await ensureSchema(env);
+  await ensureReportsTable(env);
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const sender = await senderCode(request, env, day);
+  const counts = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM error_reports WHERE sender = ?) AS mine,
+            (SELECT COUNT(*) FROM error_reports WHERE created_at >= ?) AS today`
+  )
+    .bind(sender, `${day}T00:00:00.000Z`)
+    .first<{ mine: number; today: number }>();
+  if ((counts?.mine ?? 0) >= REPORTS_PER_SENDER_PER_DAY || (counts?.today ?? 0) >= REPORTS_PER_DAY) {
+    return json({ error: 'too_many' }, 429, noStore);
+  }
+
+  const result = await env.DB.prepare(
+    `INSERT INTO error_reports (created_at, page, bill_id, message, email, lang, sender)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(now.toISOString(), page, BILL_ID_PATTERN.test(billId) ? billId : null, message, email || null, lang || null, sender)
+    .run();
+  await addWrites(env, rowsWritten([result]));
+  return json({ success: true }, 200, noStore);
+}
+
+// GET /api/admin/reports and DELETE /api/admin/reports/:id, for the site owner only.
+async function ownerReports(request: Request, env: Env, deleteId: number | null): Promise<Response> {
+  const noStore = { 'Cache-Control': 'private, no-store' };
+  const user = await getUser(request, env);
+  if (!user) return json({ error: 'Please sign in.' }, 401, noStore);
+  if (!isOwner(user, env)) return json({ error: 'not_owner' }, 403, noStore);
+  await ensureSchema(env);
+  await ensureReportsTable(env);
+  if (deleteId !== null) {
+    await env.DB.prepare('DELETE FROM error_reports WHERE id = ?').bind(deleteId).run();
+    return json({ success: true }, 200, noStore);
+  }
+  const { results } = await env.DB.prepare(
+    `SELECT id, created_at, page, bill_id, message, email, lang FROM error_reports ORDER BY id DESC LIMIT 100`
+  ).all();
+  return json({ reports: results || [] }, 200, noStore);
+}
+
 // ---------- Find your representatives ----------
 
 const CENSUS_GEOCODER = 'https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress';
@@ -2112,6 +2249,16 @@ export default {
       }
       if (request.method === 'GET' && pathname === '/api/admin/usage') {
         return await getTranslationUsage(request, env);
+      }
+      if (request.method === 'POST' && pathname === '/api/reports') {
+        return await createReport(request, env);
+      }
+      if (request.method === 'GET' && pathname === '/api/admin/reports') {
+        return await ownerReports(request, env, null);
+      }
+      const reportMatch = /^\/api\/admin\/reports\/(\d+)$/.exec(pathname);
+      if (request.method === 'DELETE' && reportMatch) {
+        return await ownerReports(request, env, Number(reportMatch[1]));
       }
       if (request.method === 'GET' && pathname === '/api/representatives') {
         return await findRepresentatives(request, env);

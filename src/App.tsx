@@ -20,6 +20,7 @@ import Login from './pages/LoginPage';
 import MemberDetail from './pages/MemberDetailPage';
 import Members from './pages/MembersPage';
 import Office from './pages/OfficePage';
+import Report from './pages/ReportPage';
 import SearchResults from './pages/SearchResultsPage';
 import Usage from './pages/UsagePage';
 
@@ -59,6 +60,7 @@ function App() {
           <Route path="/scotus" element={<Office office="scotus" />} />
           <Route path="/educational-resources" element={<EducationalResources />} />
           <Route path="/about" element={<About />} />
+          <Route path="/report" element={<Report />} />
           <Route path="/interactive-map" element={<ComingSoon title="interactiveMap" />} />
 
           <Route path="*" element={<ErrorPage />} />
