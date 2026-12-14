@@ -38,13 +38,25 @@ const json = (body: unknown, status = 200, extraHeaders: Record<string, string> 
 let schemaReady = false;
 let schemaRetryAt = 0;
 
-// Set up tables and indexes once per Worker instance. If the database refuses
-// (for example after the free plan's daily write limit is reached), log it and
-// carry on, so reading bills keeps working; try again in a few minutes.
+// Raise this number whenever setUpSchema changes, so the next run applies the change.
+const SCHEMA_VERSION = '1';
+
+// Set up tables and indexes. The full setup reads every bill (the sample-bill
+// cleanup), and the site starts fresh Worker instances many times a day, so it
+// only runs when sync_state shows an older SCHEMA_VERSION; otherwise this costs
+// one row read per instance. If the database refuses (for example after the free
+// plan's daily write limit is reached), log it and carry on, so reading bills
+// keeps working; try again in a few minutes.
 async function ensureSchema(env: Env) {
   if (schemaReady || Date.now() < schemaRetryAt) return;
   try {
-    await setUpSchema(env);
+    const done = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'schema_version'")
+      .first<{ value: string }>()
+      .catch(() => null); // No sync_state table yet on a brand-new database.
+    if (done?.value !== SCHEMA_VERSION) {
+      await setUpSchema(env);
+      await setState(env, 'schema_version', SCHEMA_VERSION);
+    }
     schemaReady = true;
   } catch (err) {
     console.error('Schema setup failed, will retry:', err);
@@ -180,6 +192,27 @@ async function ensureFilterIndexes(env: Env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_sponsor ON bills(sponsor_id) WHERE sponsor_id IS NOT NULL'),
     env.DB.prepare(
       "INSERT INTO sync_state (key, value) VALUES ('filter_indexes', '2') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    ),
+  ]);
+  await addWrites(env, rowsWritten(results));
+}
+
+// The policy-area job looks for the newest bills that have no policy area yet.
+// Without an index of just those bills, it pages through every bill that
+// already has one to find them, tens of thousands of rows every 5 minutes.
+// This index holds only the bills still waiting, so each run reads about 25
+// rows. Building it writes one row per waiting bill, so it waits for a day
+// with room under the free plan's 100,000 daily writes.
+async function ensurePolicyTodoIndex(env: Env) {
+  if ((await getState(env, 'policy_todo_index')) === '1') return;
+  if ((await writesToday(env)) > 50000) return;
+  const results = await env.DB.batch([
+    env.DB.prepare(
+      `CREATE INDEX IF NOT EXISTS idx_bills_policy_todo
+         ON bills(COALESCE(latest_action_date, introduced_date)) WHERE policy_area IS NULL`
+    ),
+    env.DB.prepare(
+      "INSERT INTO sync_state (key, value) VALUES ('policy_todo_index', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
     ),
   ]);
   await addWrites(env, rowsWritten(results));
@@ -345,6 +378,14 @@ async function fillSearchText(env: Env, limit = 1000): Promise<number> {
   return results.length;
 }
 
+// New bills get search_text when they're saved, so this only matters for
+// bills saved before the column existed. Each check reads the whole table,
+// so once a check finds none left it stops for good.
+async function fillOldSearchText(env: Env) {
+  if ((await getState(env, 'search_text_filled')) === '1') return;
+  if ((await fillSearchText(env, 5000)) === 0) await setState(env, 'search_text_filled', '1');
+}
+
 // ---------- Syncing bills from Congress.gov ----------
 
 // Saves bills and returns how many were sent. Pass onWrites to learn how many
@@ -485,8 +526,11 @@ async function savePolicyArea(env: Env, id: string, policyArea: string | null | 
 
 async function syncPolicyAreas(env: Env): Promise<number> {
   await ensureSchema(env);
+  // Name the index outright: without table statistics SQLite may otherwise
+  // pick the policy_area index and sort every waiting bill.
+  const indexed = (await getState(env, 'policy_todo_index')) === '1' ? ' INDEXED BY idx_bills_policy_todo' : '';
   const { results } = await env.DB.prepare(
-    `SELECT id FROM bills WHERE policy_area IS NULL
+    `SELECT id FROM bills${indexed} WHERE policy_area IS NULL
      ORDER BY COALESCE(latest_action_date, introduced_date) DESC LIMIT ?`
   )
     .bind(POLICY_AREAS_PER_RUN)
@@ -772,7 +816,7 @@ async function pruneOldCongresses(env: Env) {
 async function syncAll(env: Env) {
   await ensureSchema(env);
   await pruneOldCongresses(env);
-  await fillSearchText(env, 5000);
+  await fillOldSearchText(env);
   const latest = await syncLatest(env);
   const older = await syncBackfill(env);
   return { latest, older };
@@ -836,7 +880,6 @@ async function getBills(request: Request, env: Env): Promise<Response> {
   }
 
   await ensureSchema(env);
-  if (search) await fillSearchText(env);
   const countRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM bills${where}`)
     .bind(...params)
     .first<{ total: number }>();
@@ -2129,6 +2172,11 @@ export default {
             await ensureFilterIndexes(env);
           } catch (err) {
             console.error('Filter index build failed:', err);
+          }
+          try {
+            await ensurePolicyTodoIndex(env);
+          } catch (err) {
+            console.error('Policy index build failed:', err);
           }
           try {
             console.log(`Saved policy areas for ${await syncPolicyAreas(env)} bills`);
