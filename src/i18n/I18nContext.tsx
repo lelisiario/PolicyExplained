@@ -13,6 +13,7 @@ const loaders: Record<string, () => Promise<Messages>> = {
   tl: () => import('./tl').then((mod) => mod.default),
   ar: () => import('./ar').then((mod) => mod.default),
   fr: () => import('./fr').then((mod) => mod.default),
+  pl: () => import('./pl').then((mod) => mod.default),
   ko: () => import('./ko').then((mod) => mod.default),
   ru: () => import('./ru').then((mod) => mod.default),
   ht: () => import('./ht').then((mod) => mod.default),
