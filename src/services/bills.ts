@@ -71,14 +71,23 @@ export function congressGovUrl(congress: number, type: string | undefined, numbe
 }
 
 // Shows dates like "Dec 11, 2026" without shifting a day because of time zones.
+// Browsers have no Haitian Creole date or number data, so those are written here.
+const HT_MONTHS = ['janvye', 'fevriye', 'mas', 'avril', 'me', 'jen', 'jiyè', 'out', 'septanm', 'oktòb', 'novanm', 'desanm'];
+
 export function formatDate(value: string | null | undefined, locale = 'en-US'): string {
   if (!value) return '';
   const [y, m, d] = value.slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return value;
+  if (locale.startsWith('ht')) return `${d} ${HT_MONTHS[m - 1]} ${y}`;
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+// Haitian Creole groups thousands with a space, like French (12 345).
+export function formatNumber(n: number, locale = 'en-US'): string {
+  return n.toLocaleString(locale.startsWith('ht') ? 'fr-HT' : locale);
 }

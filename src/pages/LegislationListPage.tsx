@@ -17,7 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import LegislationCard from '../components/LegislationCard';
-import { fetchBillFilters, fetchBills } from '../services/bills';
+import { fetchBillFilters, fetchBills, formatNumber } from '../services/bills';
 import { partyLetter } from '../services/members';
 import { Bill, BillFilters, SponsorOption } from '../types/Legislation';
 import { useI18n, label } from '../i18n/I18nContext';
@@ -271,7 +271,7 @@ export const LegislationListPage = () => {
       ) : (
         <>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {m.legislation.count(total.toLocaleString(m.locale), total, search)}
+            {m.legislation.count(formatNumber(total, m.locale), total, search)}
           </Typography>
           {shownBills.map((bill) => (
             <LegislationCard key={bill.id} bill={bill} />
