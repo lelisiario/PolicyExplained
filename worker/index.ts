@@ -1034,10 +1034,21 @@ const TRANSLATION_LANGUAGES: Record<string, string> = {
   fr: 'standard French (français), clear and plain, written so French speakers living in the United States read it easily',
   ko: 'standard Korean (한국어) in the polite 합니다 style, clear and plain, as Korean Americans read it',
   ru: 'standard Russian (русский), clear and plain, as Russian speakers living in the United States read it',
+  ht: 'Haitian Creole (Kreyòl ayisyen), in standard Haitian Creole spelling as Haitians in the United States read it, never French',
 };
 
 // Words each language should use for Congress, so bills match the site's own menus.
 const TRANSLATION_TERMS: Record<string, string> = {
+  ht:
+    'Write Haitian Creole (Kreyòl ayisyen), NOT French: use Kreyòl words and the official Kreyòl spelling (for example "pou", "nan", "ak", "yo", "sa a", "ki", "pa", "gen", "lajan"), never French words like "pour", "dans", "avec", "les", "le", "la", "des", "est". ' +
+    'Use these Haitian Creole terms: bill = pwojè lwa; Act (in a name) = Lwa; committee = komisyon; subcommittee = soukomisyon; ' +
+    'House (of Representatives) = Chanm Reprezantan (or Chanm nan); Senate = Sena; Congress = Kongrè; Speaker of the House = Prezidan Chanm nan; ' +
+    'sponsor = otè; cosponsor = kootè; resolution = rezolisyon; amendment = amannman; introduced = prezante; ' +
+    'passed (a chamber) = (Chanm nan / Sena a) vote l; voice vote = vòt pa vwa (as in "Sena a vote l ak yon amannman pa vòt pa vwa"); unanimous consent = konsantman inanim; ' +
+    'military ranks in names, like Major or Sergeant, are kept and translated (Major = Majò, Sergeant = Sèjan). ' +
+    'Translate the meaning of every word of an Act\'s name into Haitian Creole, starting with Lwa, keeping only people\'s names, place names and acronyms; never copy the English words of the name into the Kreyòl part, ' +
+    'for example "Take Care of America\'s Veterans Act" = "Lwa pou pran swen veteran Amerik yo (Take Care of America\'s Veterans Act)". ' +
+    'Keep bill numbers (like H.R. 1234) and U.S. Code citations exactly as written, and write dollar amounts the Kreyòl way ($5 million = 5 milyon dola).',
   ru:
     'Use these Russian terms: bill = законопроект; Act (in a name) = Закон; committee = комитет; subcommittee = подкомитет; ' +
     'House (of Representatives) = Палата представителей (or Палата); Senate = Сенат; Congress = Конгресс; Speaker of the House = спикер Палаты представителей; ' +

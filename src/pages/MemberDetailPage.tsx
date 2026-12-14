@@ -3,6 +3,7 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Alert, Avatar, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typography } from '@mui/material';
 import LegislationCard from '../components/LegislationCard';
 import { fetchMember, seatLabel } from '../services/members';
+import { formatNumber } from '../services/bills';
 import { OfficialDetail } from '../types/Official';
 import TrackButton from '../components/TrackButton';
 import { useI18n, label } from '../i18n/I18nContext';
@@ -107,13 +108,13 @@ const MemberDetailPage = () => {
         {member.sponsored_count !== null && (
           <>
             <dt>{m.member.sponsored}</dt>
-            <dd>{member.sponsored_count.toLocaleString(m.locale)}</dd>
+            <dd>{formatNumber(member.sponsored_count, m.locale)}</dd>
           </>
         )}
         {member.cosponsored_count !== null && (
           <>
             <dt>{m.member.cosponsored}</dt>
-            <dd>{member.cosponsored_count.toLocaleString(m.locale)}</dd>
+            <dd>{formatNumber(member.cosponsored_count, m.locale)}</dd>
           </>
         )}
         {member.phone && (
