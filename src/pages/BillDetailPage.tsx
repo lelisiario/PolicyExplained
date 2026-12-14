@@ -5,6 +5,7 @@ import { congressGovUrl, fetchBill, formatDate } from '../services/bills';
 import { BillTranslation, fetchBillTranslation } from '../services/translations';
 import { useI18n, label } from '../i18n/I18nContext';
 import { DEFAULT_LANGUAGE } from '../i18n/languages';
+import { isolateLatin } from '../i18n/bidi';
 import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
 import { statusStyle } from '../theme';
@@ -14,7 +15,7 @@ const BillDetailPage = () => {
   const [bill, setBill] = useState<BillDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const { m, lang } = useI18n();
+  const { m, lang, dir } = useI18n();
   // In another language, the bill's title, latest action and summary are
   // translated the first time anyone opens it, then saved for everyone.
   const [translation, setTranslation] = useState<BillTranslation | null>(null);
@@ -85,15 +86,17 @@ const BillDetailPage = () => {
 
   const number = bill.bill_number.split(' ').pop() || '';
   const officialUrl = congressGovUrl(bill.congress, bill.bill_type, number);
-  const summaryNote = bill.official_summary
-    ? [bill.official_summary.label, formatDate(bill.official_summary.date, m.locale)].filter(Boolean).join(', ')
-    : '';
+  // The summary's label (like "Introduced in Senate") comes from Congress.gov in
+  // English, so it is kept in its own left-to-right piece.
+  const summaryNoteLabel = bill.official_summary?.label || '';
+  const summaryNoteDate = bill.official_summary ? formatDate(bill.official_summary.date, m.locale) : '';
 
   // Use the translated words where they exist, unless the reader asked for the English.
   const useTranslation = translation && !showEnglish;
-  const title = (useTranslation && translation.title) || bill.title;
-  const latestAction = (useTranslation && translation.latest_action) || bill.latest_action;
-  const summaryText = (useTranslation && translation.summary) || bill.official_summary?.text;
+  // Only translated text gets the right-to-left fix; English text is left as it is.
+  const title = (useTranslation && isolateLatin(translation.title, dir)) || bill.title;
+  const latestAction = (useTranslation && isolateLatin(translation.latest_action, dir)) || bill.latest_action;
+  const summaryText = (useTranslation && isolateLatin(translation.summary, dir)) || bill.official_summary?.text;
   const anyTranslated = Boolean(translation && (translation.title || translation.latest_action || translation.summary));
   const summaryInEnglish = Boolean(translation && anyTranslated && bill.official_summary && !translation.summary && !showEnglish);
 
@@ -204,7 +207,15 @@ const BillDetailPage = () => {
         <>
           <Typography variant="body2" color="text.secondary" gutterBottom>
             {m.bill.writtenByCrs}
-            {summaryNote ? ` (${summaryNote})` : ''}
+            {(summaryNoteLabel || summaryNoteDate) && (
+              <>
+                {' ('}
+                {summaryNoteLabel && <bdi>{summaryNoteLabel}</bdi>}
+                {summaryNoteLabel && summaryNoteDate ? ', ' : ''}
+                {summaryNoteDate}
+                {')'}
+              </>
+            )}
           </Typography>
           {summaryInEnglish && (
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1, fontStyle: 'italic' }}>

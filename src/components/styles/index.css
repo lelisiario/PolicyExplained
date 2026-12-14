@@ -58,8 +58,7 @@ html {
 }
 
 /* In right-to-left pages, "forward" arrows point left. */
-:root[dir="rtl"] [data-testid="ArrowForwardIcon"],
-:root[dir="rtl"] [data-testid="ArrowBackIcon"] {
+:root[dir="rtl"] .pe-flip-rtl {
   transform: scaleX(-1);
 }
 
