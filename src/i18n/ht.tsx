@@ -55,6 +55,7 @@ const ht: Messages = {
     label: 'Anba paj la',
     patreon: 'Sipòte m sou Patreon',
     dataSource: 'Enfòmasyon sou pwojè lwa yo soti nan API ofisyèl Congress.gov.',
+    privacy: 'Vi prive',
   },
 
   chambers: {
@@ -386,6 +387,60 @@ const ht: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Ou poko swiv okenn ofisyèl. Jwenn pa w yo nan {officialsLink} epi chwazi Swiv.</>
     ),
+  },
+
+  privacy: {
+    title: 'Vi prive',
+    updated: (date: string) => `Dènye mizajou: ${date}`,
+    intro: 'PolicyExplained kenbe pi piti enfòmasyon posib sou ou. Paj sa a esplike sa sit la kenbe, sa li voye bay lòt sèvis, ak sa ou ka efase.',
+    sections: [
+      {
+        title: 'Si ou jis ap gade',
+        items: [
+          'Ou pa bezwen yon kont pou li pwojè lwa, jwenn reprezantan ou yo oswa itilize gid yo.',
+          'Lang ou chwazi a anrejistre sèlman nan pwòp navigatè ou, pou sit la louvri nan lang sa a pwochen fwa.',
+          'Sit la itilize Google Analytics pou Firebase pou konte vizit yo e wè ki paj moun itilize. Google ranmase enfòmasyon tankou paj ou gade, aparèy ak navigatè ou, ak zòn kote ou ye apeprè, e li itilize cookies pou separe vizit yo.',
+          'Polis ekriti yo soti nan Google Fonts e foto manm Kongrè yo soti nan Congress.gov, kidonk sèvis sa yo resevwa demann navigatè ou.',
+        ],
+      },
+      {
+        title: 'Si ou chèche adrès ou',
+        items: [
+          'Sèvè nou an voye adrès ou bay sèvis rechèch adrès Biwo Resansman Etazini pou jwenn distri ou. Biwo Resansman an wè adrès la, men li pa konnen kiyès ou ye.',
+          'PolicyExplained pa kenbe adrès la.',
+        ],
+      },
+      {
+        title: 'Si ou kreye yon kont',
+        items: [
+          'Se Google Firebase ki jere koneksyon an. Li kenbe imèl ou, ak non ou si ou konekte ak Google. Modpas ou ale dirèkteman nan Firebase e PolicyExplained pa janm kenbe l.',
+          'PolicyExplained kenbe nimewo idantifikasyon kont ou ansanm ak pwojè lwa ak ofisyèl ou swiv yo.',
+          'Si ou anrejistre distri ou sou Tablo de bò ou, se sèlman eta a ak nimewo distri a ki kenbe, pa janm adrès ou.',
+          'Ou ka retire sa ou swiv ak distri ou anrejistre sou Tablo de bò ou nenpòt ki lè. Pou efase kont ou, voye yon demann sou paj Rapòte yon pwoblèm nan.',
+        ],
+      },
+      {
+        title: 'Si ou rapòte yon erè',
+        items: [
+          'Rapò ou, paj li konsène a ak lang ou kenbe jiskaske nou regle rapò a, epi nou efase yo.',
+          'Imèl ou kenbe sèlman si ou mete l, e nou sèvi ak li sèlman pou reponn ou.',
+          'Pou limite spam, koneksyon ou kenbe sèlman kòm yon kòd melanje ki chanje chak jou.',
+        ],
+      },
+      {
+        title: 'Tradiksyon',
+        items: [
+          'Lè yon paj tradui, se sèlman tèks piblik pwojè lwa a ki voye bay sèvis entèlijans atifisyèl Cloudflare. Nou pa voye anyen sou ou.',
+        ],
+      },
+      {
+        title: 'Sa PolicyExplained pa fè',
+        items: [
+          'PolicyExplained pa vann enfòmasyon ou, e pa gen piblisite.',
+          'Sit la mache sou Cloudflare, ki jere koneksyon ou pou montre paj yo, tankou nenpòt sèvis ebèjman.',
+        ],
+      },
+    ],
   },
 
   login: {

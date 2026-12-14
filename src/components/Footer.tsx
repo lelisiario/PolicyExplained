@@ -33,6 +33,7 @@ const Footer = () => {
         <Link to="/educational-resources" style={linkStyle}>{m.nav.educationalResources}</Link>
         <Link to="/about" style={linkStyle}>{m.nav.about}</Link>
         <Link to="/report" style={linkStyle}>{m.report.footer}</Link>
+        <Link to="/privacy" style={linkStyle}>{m.footer.privacy}</Link>
         {socialLinks.map((link) => (
           <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" style={linkStyle}>
             {m.footer[link.label]}

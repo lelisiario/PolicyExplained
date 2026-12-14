@@ -21,6 +21,7 @@ import MemberDetail from './pages/MemberDetailPage';
 import Members from './pages/MembersPage';
 import Office from './pages/OfficePage';
 import Report from './pages/ReportPage';
+import Privacy from './pages/PrivacyPage';
 import SearchResults from './pages/SearchResultsPage';
 import Usage from './pages/UsagePage';
 
@@ -61,6 +62,7 @@ function App() {
           <Route path="/educational-resources" element={<EducationalResources />} />
           <Route path="/about" element={<About />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/interactive-map" element={<ComingSoon title="interactiveMap" />} />
 
           <Route path="*" element={<ErrorPage />} />

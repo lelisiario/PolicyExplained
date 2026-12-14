@@ -65,6 +65,7 @@ const pl: Messages = {
     label: 'Stopka',
     patreon: 'Wesprzyj mnie na Patreonie',
     dataSource: 'Informacje o projektach ustaw pochodzą z oficjalnego API Congress.gov.',
+    privacy: 'Prywatność',
   },
 
   chambers: {
@@ -398,6 +399,60 @@ const pl: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Nie obserwujesz jeszcze żadnych przedstawicieli. Znajdź swoich w zakładce {officialsLink} i wybierz Obserwuj.</>
     ),
+  },
+
+  privacy: {
+    title: 'Prywatność',
+    updated: (date: string) => `Ostatnia aktualizacja: ${date}`,
+    intro: 'PolicyExplained przechowuje o tobie jak najmniej informacji. Ta strona wyjaśnia, co zapisuje serwis, co wysyła do innych usług i co możesz usunąć.',
+    sections: [
+      {
+        title: 'Jeśli tylko przeglądasz',
+        items: [
+          'Nie potrzebujesz konta, by czytać projekty ustaw, znaleźć swoich przedstawicieli czy korzystać z poradników.',
+          'Wybrany język jest zapisywany tylko w twojej przeglądarce, by następnym razem strona otworzyła się w tym języku.',
+          'Serwis używa Google Analytics dla Firebase, by liczyć odwiedziny i sprawdzać, które strony są używane. Google zbiera m.in. odwiedzane strony, dane o urządzeniu i przeglądarce oraz przybliżoną lokalizację, a do odróżniania wizyt używa plików cookie.',
+          'Czcionki ładują się z Google Fonts, a zdjęcia członków Kongresu z Congress.gov, więc te usługi otrzymują żądanie twojej przeglądarki.',
+        ],
+      },
+      {
+        title: 'Jeśli wyszukujesz swój adres',
+        items: [
+          'Nasz serwer wysyła twój adres do wyszukiwarki adresów U.S. Census Bureau, by znaleźć twój okręg. Census Bureau widzi adres, ale nie wie, kim jesteś.',
+          'PolicyExplained nie zapisuje adresu.',
+        ],
+      },
+      {
+        title: 'Jeśli zakładasz konto',
+        items: [
+          'Logowanie obsługuje Google Firebase, które przechowuje twój adres e-mail, a przy logowaniu przez Google także imię i nazwisko. Hasło trafia prosto do Firebase i PolicyExplained nigdy go nie zapisuje.',
+          'PolicyExplained zapisuje identyfikator twojego konta razem z obserwowanymi projektami i politykami.',
+          'Jeśli zapiszesz swój okręg na Panelu, zapisywany jest tylko stan i numer okręgu, nigdy twój adres.',
+          'W każdej chwili możesz usunąć obserwowane pozycje i zapisany okręg ze swojego Panelu. Aby usunąć konto, wyślij prośbę przez stronę Zgłoś problem.',
+        ],
+      },
+      {
+        title: 'Jeśli zgłaszasz błąd',
+        items: [
+          'Twoje zgłoszenie, strona, której dotyczy, i twój język są przechowywane do czasu rozpatrzenia zgłoszenia, a potem usuwane.',
+          'Twój e-mail jest zapisywany tylko wtedy, gdy go podasz, i służy wyłącznie do odpowiedzi.',
+          'Aby ograniczyć spam, twoje połączenie jest zapisywane tylko jako zaszyfrowany kod, który zmienia się codziennie.',
+        ],
+      },
+      {
+        title: 'Tłumaczenia',
+        items: [
+          'Gdy strona jest tłumaczona, do usługi sztucznej inteligencji Cloudflare trafia tylko publiczny tekst projektu. Nic o tobie nie jest wysyłane.',
+        ],
+      },
+      {
+        title: 'Czego PolicyExplained nie robi',
+        items: [
+          'PolicyExplained nie sprzedaje twoich danych i nie wyświetla reklam.',
+          'Serwis działa na Cloudflare, który obsługuje twoje połączenie, by dostarczać strony, jak każdy hosting.',
+        ],
+      },
+    ],
   },
 
   login: {

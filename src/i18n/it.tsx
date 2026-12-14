@@ -55,6 +55,7 @@ const it: Messages = {
     label: 'Piè di pagina',
     patreon: 'Sostienimi su Patreon',
     dataSource: "Le informazioni sulle proposte di legge provengono dall'API ufficiale di Congress.gov.",
+    privacy: 'Privacy',
   },
 
   chambers: {
@@ -378,6 +379,60 @@ const it: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Non segui ancora nessun eletto. Trova i tuoi in {officialsLink} e scegli Segui.</>
     ),
+  },
+
+  privacy: {
+    title: 'Privacy',
+    updated: (date: string) => `Ultimo aggiornamento: ${date}`,
+    intro: 'PolicyExplained conserva meno informazioni possibili su di te. Questa pagina spiega cosa salva il sito, cosa invia ad altri servizi e cosa puoi cancellare.',
+    sections: [
+      {
+        title: 'Se navighi soltanto',
+        items: [
+          'Non serve un account per leggere i disegni di legge, trovare i tuoi rappresentanti o usare le guide.',
+          'La lingua che scegli viene salvata solo nel tuo browser, così il sito si apre in quella lingua la volta successiva.',
+          'Il sito usa Google Analytics per Firebase per contare le visite e vedere quali pagine vengono usate. Google raccoglie dati come le pagine che visiti, il dispositivo e il browser e la zona approssimativa, e usa i cookie per distinguere le visite.',
+          'I caratteri vengono caricati da Google Fonts e le foto dei membri del Congresso da Congress.gov, quindi questi servizi ricevono la richiesta del tuo browser.',
+        ],
+      },
+      {
+        title: 'Se cerchi il tuo indirizzo',
+        items: [
+          'Il nostro server invia il tuo indirizzo al servizio di ricerca indirizzi dello U.S. Census Bureau per trovare il tuo distretto. Il Census Bureau vede l’indirizzo, ma non sa chi sei.',
+          'PolicyExplained non salva l’indirizzo.',
+        ],
+      },
+      {
+        title: 'Se crei un account',
+        items: [
+          'L’accesso è gestito da Google Firebase, che conserva il tuo indirizzo email, e il tuo nome se accedi con Google. La password va direttamente a Firebase e PolicyExplained non la salva mai.',
+          'PolicyExplained salva l’ID del tuo account insieme ai disegni di legge e ai funzionari che segui.',
+          'Se salvi il tuo distretto nel Pannello, vengono conservati solo lo stato e il numero del distretto, mai il tuo indirizzo.',
+          'Puoi togliere gli elementi seguiti e il distretto salvato dal Pannello in qualsiasi momento. Per cancellare l’account, invia una richiesta dalla pagina Segnala un problema.',
+        ],
+      },
+      {
+        title: 'Se segnali un errore',
+        items: [
+          'La segnalazione, la pagina a cui si riferisce e la tua lingua vengono conservate finché la segnalazione non viene gestita, poi vengono cancellate.',
+          'La tua email viene conservata solo se la inserisci, e serve solo a risponderti.',
+          'Per limitare lo spam, la tua connessione viene conservata solo come un codice cifrato che cambia ogni giorno.',
+        ],
+      },
+      {
+        title: 'Traduzioni',
+        items: [
+          'Quando una pagina viene tradotta, al servizio di intelligenza artificiale di Cloudflare viene inviato solo il testo pubblico del disegno di legge. Nulla che ti riguardi viene inviato.',
+        ],
+      },
+      {
+        title: 'Cosa PolicyExplained non fa',
+        items: [
+          'PolicyExplained non vende le tue informazioni e non ha pubblicità.',
+          'Il sito funziona su Cloudflare, che gestisce la tua connessione per mostrare le pagine, come qualsiasi servizio di hosting.',
+        ],
+      },
+    ],
   },
 
   login: {

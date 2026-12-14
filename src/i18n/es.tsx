@@ -54,6 +54,7 @@ const es: Messages = {
     label: 'Pie de página',
     patreon: 'Apóyanos en Patreon',
     dataSource: 'La información de los proyectos de ley proviene de la API oficial de Congress.gov.',
+    privacy: 'Privacidad',
   },
 
   chambers: {
@@ -387,6 +388,60 @@ const es: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Todavía no sigues a ningún funcionario. Encuentra a los tuyos en {officialsLink} y elige Seguir.</>
     ),
+  },
+
+  privacy: {
+    title: 'Privacidad',
+    updated: (date: string) => `Última actualización: ${date}`,
+    intro: 'PolicyExplained guarda la menor cantidad posible de información sobre usted. Esta página explica qué guarda el sitio, qué envía a otros servicios y qué puede borrar usted.',
+    sections: [
+      {
+        title: 'Si solo navega',
+        items: [
+          'No necesita una cuenta para leer proyectos de ley, encontrar a sus representantes o usar las guías.',
+          'El idioma que elija se guarda solo en su propio navegador, para que el sitio se abra en ese idioma la próxima vez.',
+          'El sitio usa Google Analytics para Firebase para contar visitas y ver qué páginas se usan. Google recopila datos como las páginas que usted ve, su dispositivo y navegador y su zona aproximada, y usa cookies para distinguir las visitas.',
+          'Las fuentes tipográficas se cargan desde Google Fonts y las fotos de los miembros del Congreso desde Congress.gov, así que esos servicios reciben la solicitud de su navegador.',
+        ],
+      },
+      {
+        title: 'Si busca su dirección',
+        items: [
+          'Nuestro servidor envía su dirección al buscador de direcciones de la Oficina del Censo de EE. UU. para encontrar su distrito. La Oficina del Censo ve la dirección, pero no sabe quién es usted.',
+          'PolicyExplained no guarda la dirección.',
+        ],
+      },
+      {
+        title: 'Si crea una cuenta',
+        items: [
+          'El inicio de sesión lo maneja Google Firebase, que guarda su correo electrónico, y su nombre si entra con Google. Su contraseña va directamente a Firebase y PolicyExplained nunca la guarda.',
+          'PolicyExplained guarda el identificador de su cuenta junto con los proyectos y funcionarios que sigue.',
+          'Si guarda su distrito en su Panel, solo se guardan el estado y el número de distrito, nunca su dirección.',
+          'Puede quitar los elementos que sigue y su distrito guardado desde su Panel en cualquier momento. Para borrar su cuenta, envíe una solicitud en la página Reportar un problema.',
+        ],
+      },
+      {
+        title: 'Si reporta un error',
+        items: [
+          'Su reporte, la página a la que se refiere y su idioma se guardan hasta que se atiende el reporte, y luego se borran.',
+          'Su correo se guarda solo si lo escribe, y solo se usa para responderle.',
+          'Para limitar el spam, su conexión se guarda solo como un código cifrado que cambia cada día.',
+        ],
+      },
+      {
+        title: 'Traducciones',
+        items: [
+          'Cuando se traduce una página, solo se envía el texto público del proyecto de ley al servicio de inteligencia artificial de Cloudflare. No se envía nada sobre usted.',
+        ],
+      },
+      {
+        title: 'Lo que PolicyExplained no hace',
+        items: [
+          'PolicyExplained no vende su información y no tiene anuncios.',
+          'El sitio funciona en Cloudflare, que maneja su conexión para mostrar las páginas, como cualquier servicio de alojamiento web.',
+        ],
+      },
+    ],
   },
 
   login: {

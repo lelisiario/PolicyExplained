@@ -59,6 +59,7 @@ export const en = {
     label: 'Footer',
     patreon: 'Support me on Patreon',
     dataSource: 'Bill information comes from the official Congress.gov API.',
+    privacy: 'Privacy',
   },
 
   // Labels for values that come from Congress.gov. Anything not listed shows as is.
@@ -320,6 +321,60 @@ export const en = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>You aren't tracking any officials yet. Find yours under {officialsLink} and choose Track.</>
     ),
+  },
+
+  privacy: {
+    title: 'Privacy',
+    updated: (date: string) => `Last updated ${date}`,
+    intro: 'PolicyExplained keeps as little information about you as it can. This page explains what the site stores, what it sends to other services, and what you can remove.',
+    sections: [
+      {
+        title: 'If you just browse',
+        items: [
+          'You don’t need an account to read bills, find your representatives or use the guides.',
+          'Your language choice is saved only in your own browser, so the site opens in that language next time.',
+          'The site uses Google Analytics for Firebase to count visits and see which pages are used. Google collects information such as the pages you view, your device and browser and your general area, and uses cookies to tell visits apart.',
+          'Fonts load from Google Fonts and pictures of members of Congress load from Congress.gov, so those services receive your browser’s request.',
+        ],
+      },
+      {
+        title: 'If you look up your address',
+        items: [
+          'Your address is sent from our server to the U.S. Census Bureau’s address lookup to find your congressional district. The Census Bureau sees the address, but not who you are.',
+          'PolicyExplained does not save the address.',
+        ],
+      },
+      {
+        title: 'If you make an account',
+        items: [
+          'Sign-in is handled by Google Firebase, which keeps your email address, and your name if you sign in with Google. Your password goes straight to Firebase and is never stored by PolicyExplained.',
+          'PolicyExplained stores your account ID with the bills and officials you track.',
+          'If you save your district on your Dashboard, only the state and district number are kept, never your street address.',
+          'You can remove tracked items and your saved district from your Dashboard at any time. To delete your account, send a request on the Report a problem page.',
+        ],
+      },
+      {
+        title: 'If you report a mistake',
+        items: [
+          'Your report, the page it is about and your language are kept until the report is handled, then deleted.',
+          'Your email is kept only if you add it, and is used only to reply to you.',
+          'To limit spam, your connection is kept only as a scrambled code that changes every day.',
+        ],
+      },
+      {
+        title: 'Translations',
+        items: [
+          'When a page is translated, only the bill’s public text is sent to Cloudflare’s AI service. Nothing about you is sent.',
+        ],
+      },
+      {
+        title: 'What PolicyExplained doesn’t do',
+        items: [
+          'PolicyExplained doesn’t sell your information, and there are no ads.',
+          'The site runs on Cloudflare, which handles your connection to deliver pages, as any web host does.',
+        ],
+      },
+    ],
   },
 
   login: {

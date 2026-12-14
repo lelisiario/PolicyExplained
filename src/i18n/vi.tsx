@@ -54,6 +54,7 @@ const vi: Messages = {
     label: 'Chân trang',
     patreon: 'Ủng hộ chúng tôi trên Patreon',
     dataSource: 'Thông tin về dự luật lấy từ API chính thức của Congress.gov.',
+    privacy: 'Quyền riêng tư',
   },
 
   chambers: {
@@ -370,6 +371,60 @@ const vi: Messages = {
     noOfficials: (officialsLink: ReactNode): ReactNode => (
       <>Bạn chưa theo dõi quan chức nào. Tìm các đại diện của bạn trong mục {officialsLink} và chọn Theo dõi.</>
     ),
+  },
+
+  privacy: {
+    title: 'Quyền riêng tư',
+    updated: (date: string) => `Cập nhật lần cuối: ${date}`,
+    intro: 'PolicyExplained giữ càng ít thông tin về bạn càng tốt. Trang này giải thích trang web lưu gì, gửi gì cho các dịch vụ khác và bạn có thể xóa gì.',
+    sections: [
+      {
+        title: 'Nếu bạn chỉ xem trang',
+        items: [
+          'Bạn không cần tài khoản để đọc dự luật, tìm người đại diện hay dùng các hướng dẫn.',
+          'Ngôn ngữ bạn chọn chỉ được lưu trong trình duyệt của bạn, để lần sau trang web mở bằng ngôn ngữ đó.',
+          'Trang web dùng Google Analytics cho Firebase để đếm lượt truy cập và xem trang nào được dùng. Google thu thập thông tin như các trang bạn xem, thiết bị và trình duyệt của bạn, khu vực gần đúng của bạn, và dùng cookie để phân biệt các lượt truy cập.',
+          'Phông chữ tải từ Google Fonts và ảnh các thành viên Quốc hội tải từ Congress.gov, nên các dịch vụ đó nhận được yêu cầu từ trình duyệt của bạn.',
+        ],
+      },
+      {
+        title: 'Nếu bạn tra địa chỉ',
+        items: [
+          'Máy chủ của chúng tôi gửi địa chỉ của bạn tới dịch vụ tra cứu địa chỉ của Cục Điều tra Dân số Hoa Kỳ để tìm khu vực bầu cử của bạn. Cục Điều tra Dân số thấy địa chỉ nhưng không biết bạn là ai.',
+          'PolicyExplained không lưu địa chỉ.',
+        ],
+      },
+      {
+        title: 'Nếu bạn tạo tài khoản',
+        items: [
+          'Việc đăng nhập do Google Firebase xử lý; Firebase lưu email của bạn, và tên của bạn nếu bạn đăng nhập bằng Google. Mật khẩu của bạn đi thẳng tới Firebase và PolicyExplained không bao giờ lưu nó.',
+          'PolicyExplained lưu mã tài khoản của bạn cùng các dự luật và quan chức bạn theo dõi.',
+          'Nếu bạn lưu khu vực bầu cử trên Trang cá nhân, chỉ tiểu bang và số khu vực được lưu, không bao giờ lưu địa chỉ của bạn.',
+          'Bạn có thể xóa các mục đang theo dõi và khu vực đã lưu trên Trang cá nhân bất cứ lúc nào. Để xóa tài khoản, hãy gửi yêu cầu ở trang Báo cáo sự cố.',
+        ],
+      },
+      {
+        title: 'Nếu bạn báo lỗi',
+        items: [
+          'Báo cáo của bạn, trang liên quan và ngôn ngữ của bạn được lưu cho đến khi báo cáo được xử lý, sau đó bị xóa.',
+          'Email của bạn chỉ được lưu nếu bạn nhập, và chỉ dùng để trả lời bạn.',
+          'Để hạn chế thư rác, kết nối của bạn chỉ được lưu dưới dạng một mã đã xáo trộn, thay đổi mỗi ngày.',
+        ],
+      },
+      {
+        title: 'Bản dịch',
+        items: [
+          'Khi một trang được dịch, chỉ văn bản công khai của dự luật được gửi tới dịch vụ AI của Cloudflare. Không có thông tin nào về bạn được gửi đi.',
+        ],
+      },
+      {
+        title: 'Những gì PolicyExplained không làm',
+        items: [
+          'PolicyExplained không bán thông tin của bạn và không có quảng cáo.',
+          'Trang web chạy trên Cloudflare, nơi xử lý kết nối của bạn để hiển thị trang, như mọi dịch vụ lưu trữ web.',
+        ],
+      },
+    ],
   },
 
   login: {
