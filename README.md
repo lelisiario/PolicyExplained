@@ -4,27 +4,60 @@ A comprehensive, full-stack civic technology platform designed to bridge the gap
 
 ---
 
-## 🗺️ Engineering Roadmap & Project Status
+## 🗺️ Project Status
 
-To maintain full transparency and keep development milestones on track, the platform features are broken down by implementation phase.
+Policy Explained is live at [policyexplained.org](https://policyexplained.org). Its mission: expand civic access to everyone, by making legislation and policy easy to find and understand, so more people feel informed enough to take part.
 
-| Phase | Component | Status | Target Tech |
-| :--- | :--- | :--- | :--- |
-| **Phase 1** | Project Scope, UI Framework, & Basic Layout | **Complete** | HTML5, CSS3, React |
-| **Phase 2** | Legislation/Legislator import functionality, User Identity & Secure Authentication | **In Progress** | OAuth, Node.js, Express |
-| **Phase 3** | Third-Party API Engineering & Data Pipelines | **Planned** | REST APIs, JSON Parsing |
-| **Phase 4** | Advanced Features & Notification Pipelines | **Planned** | Twilio/SendGrid, Web Security |
-| **Phase 5** | AI Integration & Accessibility Audits | **Planned** | LLM API, ARIA compliance |
+| Phase | Component | Status |
+| :--- | :--- | :--- |
+| **Phase 1** | Project scope, UI framework and layout (navy and gold design, hamburger menu, mobile layout) | **Complete** |
+| **Phase 2** | Bill and member imports, sign-in, tracking and Dashboard | **Complete** |
+| **Phase 3** | Data pipelines: hourly bill refresh, three Congresses kept, policy areas, search and filters | **Complete** |
+| **Phase 4** | Translation (19 languages), trust pages, educational resources | **Complete** |
+| **Phase 5** | AI question assistant | **Live (first version)** |
+| **Phase 6** | New-Congress update, President/VP/SCOTUS data, interactive map, voting records, news, alerts, accessibility settings | **Planned** |
+
+### ✅ Live now
+*   **Bills:** the current Congress and the two before it (119th, 118th, 117th) from the official Congress.gov API, refreshed every hour, with a page for each bill and a sources box.
+*   **Search:** whole-word keyword search, common abbreviations (like EPA), bill numbers typed any way (`HR 1234`, `hr1234`), and policy areas.
+*   **Filters and sorting:** chamber, status, Congress, topic, sponsor and committee; sort by latest action and more.
+*   **Members of Congress:** House and Senate lists and a page for each member, refreshed daily.
+*   **Find My Representatives:** address search (U.S. Census geocoder) that shows a reader's members of Congress; signed-in readers see them on the Dashboard under "My Representatives".
+*   **Accounts:** sign-in with email or Google (Firebase); track bills and officials and see them on the Dashboard.
+*   **19 languages:** English plus Brazilian Portuguese, Spanish, Simplified and Traditional Chinese, Vietnamese, Tagalog, Arabic, French, Korean, Russian, Haitian Creole, German, Hindi, Japanese, Italian, Polish, Farsi and Punjabi. Bills are translated the first time someone opens them and saved, using Cloudflare Workers AI, with English as the fallback.
+*   **Educational resources:** how Congress works, how a bill becomes law, media literacy, trusted sources (.gov and the Library of Congress), FAQ and glossary.
+*   **Trust:** About page (an independent, nonpartisan project), Report a problem page, Privacy page, and the official source linked on every bill.
+*   **Question assistant:** a chat button on every page answers questions about bills and how government works in the reader's language, with a numbered official source for every sentence and no opinions or voting advice. Details in [`assistant/README.md`](assistant/README.md).
+*   **Design rule:** no party-coded colors (no Democrat blue or Republican red) anywhere on the site.
+
+### 🔜 Planned (each its own change)
+1.  **New Congress in January:** add the 120th Congress and update members when new legislators are sworn in.
+2.  **President, Vice President and current Supreme Court:** import who holds each office (the pages now explain the offices and link to the official sites).
+3.  **Interactive map** of districts and their elected officials (the page is a placeholder today).
+4.  **Voting records** on each member's page.
+5.  **News:** federal news cards on the homepage.
+6.  **Trusted news feed for the assistant:** a short, hand-picked list of trustworthy, nonpartisan sources the assistant could quote alongside the bill data, for questions that bill data alone can't answer. Which sources count as trusted is still to be decided.
+7.  **Alerts:** email notifications for tracked bills and officials.
+8.  **Accessibility settings:** larger text and high contrast.
+9.  **Speed and scale:** cached list counts and full-text (FTS5) search.
+
+### 💰 Free-plan limits we design around
+*   Cloudflare Workers Free; the $5/month Workers Paid plan only if the site outgrows the free limits.
+*   D1: 5 million rows read a day, plus a daily write limit.
+*   Workers AI: 10,000 free units a day (resets at midnight UTC), split 6,000 for translations and 4,000 for the assistant.
+*   Today's usage is on the owner-only page at `/usage`.
 
 ---
 
-## 🛠️ Target Technical Stack & Infrastructure
+## 🛠️ Technical Stack & Infrastructure
 
-*   **Frontend UI:** React, HTML5, Responsive CSS3
-*   **Backend Runtime:** Node.js, Express.js
-*   **Security & Identity:** OAuth Protocol, HTTPS Enforcement
-*   **Data Strategy:** REST APIs, Complex JSON Parsing, SQL/NoSQL Caching
-*   **Integrations:** External Public Legislative APIs, AI Language Model Endpoints
+*   **Frontend UI:** React 19, TypeScript, MUI 7, Vite
+*   **Backend:** Cloudflare Worker in TypeScript (`worker/index.ts`) for the site and `/api/*` routes; a second Cloudflare Worker in Python (`assistant/`) for the question assistant, connected by a service binding
+*   **Database:** Cloudflare D1 (SQLite)
+*   **AI:** Cloudflare Workers AI (translation and the assistant); the assistant can switch to the Claude API with a key and a daily spending cap
+*   **Security & Identity:** Firebase Authentication, HTTPS, Cloudflare Rate Limiting on the assistant
+*   **Data sources:** Congress.gov API, U.S. Census geocoder
+*   **Analytics:** Google Analytics (described on the Privacy page)
 
 ---
 
@@ -32,14 +65,14 @@ To maintain full transparency and keep development milestones on track, the plat
 
 This section serves as the master blueprint for application logic and feature execution.
 
-### 🔐 1. Identity & Security (Active Focus Phase)
-*   **User Login (Authentication):** 
+### 🔐 1. Identity & Security
+*   **User Login (Authentication):** *(Live, Firebase)*
     *   *WHEN* I use the secure login interface,
     *   *THEN* the system authenticates my identity via OAuth and establishes a secure user session.
-*   **Data Tracking (Persistence):** 
+*   **Data Tracking (Persistence):** *(Live)*
     *   *WHEN* I am successfully logged into my session and click "Track,"
     *   *THEN* the application writes that specific legislative ID to my database profile so I can track it over time.
-*   **Personalized Dashboard:** 
+*   **Personalized Dashboard:** *(Live)*
     *   *WHEN* I navigate to my dashboard while logged in, 
     *   *THEN* the system reads my unique user profile from the database and displays my tracked legislation at a glance.
 *   **Security Guardrails:** 
@@ -48,63 +81,66 @@ This section serves as the master blueprint for application logic and feature ex
 *   *Developer Note (Support Parallel):* Setting up the initial OAuth workflow establishes secure user authentication and token exchange. The subsequent engineering milestone involves bridging authentication to persistence—specifically building server-side database endpoints and schema architecture to map authenticated unique session IDs to persistent user data-tracking states.
 
 ### 🔍 2. Search, Filtering, & Data Consumption
-*   **Legislation Search:** 
+*   **Legislation Search:** *(Live)*
     *   *WHEN* I use the search bar for keywords, 
     *   *THEN* legislation matching my keywords appears on a search results screen.
-*   **Filtering and Sorting:** 
+*   **Filtering and Sorting:** *(Live for legislation)*
     *   *WHEN* I view legislation or elected officials, 
     *   *THEN* I can filter and sort them by various criteria such as date, topic, committee, policy area, chamber, sponsor/cosponsor, status, and congressional session (e.g., 118th Congress).
-*   **District Search:** 
+*   **District Search:** *(Live: address search shows your members of Congress)*
     *   *WHEN* I search for my district using my address, 
     *   *THEN* I can see the relevant district information.
 
 ### 👥 3. Public Official Tracking & Voting Records
-*   **Elected Officials Information:** 
+*   **Elected Officials Information:** *(Congress live; President, VP and SCOTUS planned)*
     *   *WHEN* I am able to see all current elected officials serving in the offices of President, Vice President, Congress, and SCOTUS, 
     *   *THEN* I am able to save these officials to my profile so that I can easily track their votes and bill introductions.
-*   **Voting Records:** 
+*   **Voting Records:** *(Planned)*
     *   *WHEN* I view an official’s profile, 
     *   *THEN* I can see their voting records.
 
 ### 📰 4. Content Delivery & Interface Navigation
-*   **Homepage News Articles:** 
+*   **Homepage News Articles:** *(Planned)*
     *   *WHEN* I visit/click on the homepage, 
     *   *THEN* there will be boxes/cards inside each containing a current news article related to news on the federal level.
-*   **Hamburger Menu Navigation:** 
+*   **Hamburger Menu Navigation:** *(Live)*
     *   *WHEN* I click on the hamburger menu on the top left of the page, 
     *   *THEN* I am able to see a menu with options to go to pages for House of Representatives Members, Senators, Office of the President, Office of the Vice President, SCOTUS, Current Legislation, Previous Legislation, and Congressional News.
 
 ### 📊 5. Advanced UI Components & Pipelines
-*   **Data Visualization:** 
+*   **Data Visualization:** *(Planned)*
     *   *WHEN* I view legislative data, 
     *   *THEN* I can see visual summaries such as pie charts or bar graphs.
-*   **Interactive Maps:** 
+*   **Interactive Maps:** *(Planned)*
     *   *WHEN* I view the district information, 
     *   *THEN* I can see an interactive map showing the districts of the elected officials.
-*   **Notification Pipelines:** 
+*   **Notification Pipelines:** *(Planned)*
     *   *WHEN* I track legislation or saved officials, 
     *   *THEN* I can opt to receive email or SMS notifications for updates.
-*   **Historical Data:** 
+*   **Historical Data:** *(Partly live: the 117th to 119th Congresses)*
     *   *WHEN* I visit the historical data section, 
     *   *THEN* I can access past legislation and elected officials’ information.
 
 ### 🌐 6. Accessibility & Learning Resources
-*   **Educational Resources:** 
+*   **Educational Resources:** *(Live)*
     *   *WHEN* I visit the educational resources section, 
     *   *THEN* I can access explanations of how legislation is made and the roles of different government branches, along with FAQs and a glossary.
-*   **Accessibility Options:** 
+*   **Accessibility Options:** *(Planned; translation into 19 languages is live)*
     *   *WHEN* I need accessibility options, 
     *   *THEN* I can choose larger text, high contrast, and screen reader compatibility settings.
-*   **Mobile Compatibility:** 
+*   **Mobile Compatibility:** *(Live)*
     *   *WHEN* I access the website on a mobile device, 
     *   *THEN* the site is fully responsive and functions well.
 
 ### 🤖 7. Intelligent Assistance
-*   **AI Chatbot System:** 
+*   **AI Chatbot System:** *(Live for bills and how government works; officials and trusted news planned)*
     *   *WHEN* I visit the website, 
     *   *THEN* I can interact with an AI chatbot that can answer questions about legislation, elected officials, and general information about the federal government.
     *   *WHEN* I ask the AI chatbot a question, 
     *   *THEN* it provides accurate and relevant information or directs me to the appropriate section of the website.
+*   **Trusted Sources Only:**
+    *   *WHEN* the AI chatbot answers,
+    *   *THEN* every statement is backed by a linked official or trusted source, with no opinions, predictions or voting advice.
 
 ---
 
@@ -132,3 +168,12 @@ Sign-in uses Firebase Authentication (project `policy-explained`). The Worker ch
 * Authentication > Settings > Authorized domains: `policyexplained.org` is listed, or sign-in will fail on the live site.
 
 Tracked bills and officials are saved in the D1 table `tracked_items`, which the Worker creates the first time it's needed.
+
+### Owner settings
+* `OWNER_EMAIL` (Secret): the sign-in email allowed to open the `/usage` page.
+
+### Question assistant
+The assistant is its own Worker, `policyexplained-assistant`, in the `assistant/` folder. Setup steps are in [`assistant/README.md`](assistant/README.md). The main site reaches it through the `ASSISTANT` service binding in `wrangler.json`; until that Worker exists, the chat button stays hidden.
+
+### Deploy tip
+If a build of `policyexplained` fails at the last step with Cloudflare error 10013, the new version was still uploaded. Open Workers & Pages > policyexplained > Deployments and deploy that version from there.
