@@ -56,8 +56,9 @@ Today's numbers are on the owner page at `/usage`.
 3. Root directory: `assistant`. Build command: leave empty. Deploy command:
    `uv run pywrangler deploy`.
 4. Save and deploy. It has no public address; only the main site can call it.
-5. Then the main site's `wrangler.json` gets a service binding (a one-line
-   follow-up change), and the chat button appears on every page.
+5. The main site's `wrangler.json` has a service binding named `ASSISTANT`
+   pointing at `policyexplained-assistant`, so once this Worker exists the chat
+   button appears on every page.
 
 To try the chat box design before that, open any page with
 `?assistant=preview`.
