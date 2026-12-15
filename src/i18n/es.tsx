@@ -28,7 +28,7 @@ const es: Messages = {
 
   header: {
     openMenu: 'Abrir menú',
-    homeLabel: 'Página de inicio de PolicyExplained',
+    homeLabel: 'Página de inicio de Policy Explained',
     searchPlaceholder: 'Buscar proyectos de ley...',
     searchShort: 'Buscar', // shorter hint for phones
     searchLabel: 'Buscar proyectos de ley',
@@ -278,7 +278,7 @@ const es: Messages = {
     sourcesTitle: 'De dónde viene esta información',
     sourceData: 'Los datos del proyecto vienen de Congress.gov, el sitio web oficial de la legislación federal, administrado por la Biblioteca del Congreso.',
     sourceSummary: 'El resumen oficial lo escribe el Servicio de Investigación del Congreso (CRS), una oficina apartidista que trabaja para el Congreso.',
-    aiNote: 'PolicyExplained no usa inteligencia artificial para escribir ni resumir proyectos de ley. Solo la usa para traducir las páginas a otros idiomas, y el texto en inglés es siempre la versión oficial.',
+    aiNote: 'Policy Explained no usa inteligencia artificial para escribir ni resumir proyectos de ley. Solo la usa para traducir las páginas a otros idiomas, y el texto en inglés es siempre la versión oficial.',
     lastUpdated: (date: string) => `Congress.gov actualizó este proyecto por última vez el ${date}.`,
   },
 
@@ -393,7 +393,7 @@ const es: Messages = {
   privacy: {
     title: 'Privacidad',
     updated: (date: string) => `Última actualización: ${date}`,
-    intro: 'PolicyExplained guarda la menor cantidad posible de información sobre usted. Esta página explica qué guarda el sitio, qué envía a otros servicios y qué puede borrar usted.',
+    intro: 'Policy Explained guarda la menor cantidad posible de información sobre usted. Esta página explica qué guarda el sitio, qué envía a otros servicios y qué puede borrar usted.',
     sections: [
       {
         title: 'Si solo navega',
@@ -408,14 +408,14 @@ const es: Messages = {
         title: 'Si busca su dirección',
         items: [
           'Nuestro servidor envía su dirección al buscador de direcciones de la Oficina del Censo de EE. UU. para encontrar su distrito. La Oficina del Censo ve la dirección, pero no sabe quién es usted.',
-          'PolicyExplained no guarda la dirección.',
+          'Policy Explained no guarda la dirección.',
         ],
       },
       {
         title: 'Si crea una cuenta',
         items: [
-          'El inicio de sesión lo maneja Google Firebase, que guarda su correo electrónico, y su nombre si entra con Google. Su contraseña va directamente a Firebase y PolicyExplained nunca la guarda.',
-          'PolicyExplained guarda el identificador de su cuenta junto con los proyectos y funcionarios que sigue.',
+          'El inicio de sesión lo maneja Google Firebase, que guarda su correo electrónico, y su nombre si entra con Google. Su contraseña va directamente a Firebase y Policy Explained nunca la guarda.',
+          'Policy Explained guarda el identificador de su cuenta junto con los proyectos y funcionarios que sigue.',
           'Si guarda su distrito en su Panel, solo se guardan el estado y el número de distrito, nunca su dirección.',
           'Puede quitar los elementos que sigue y su distrito guardado desde su Panel en cualquier momento. Para borrar su cuenta, envíe una solicitud en la página Reportar un problema.',
         ],
@@ -435,9 +435,9 @@ const es: Messages = {
         ],
       },
       {
-        title: 'Lo que PolicyExplained no hace',
+        title: 'Lo que Policy Explained no hace',
         items: [
-          'PolicyExplained no vende su información y no tiene anuncios.',
+          'Policy Explained no vende su información y no tiene anuncios.',
           'El sitio funciona en Cloudflare, que maneja su conexión para mostrar las páginas, como cualquier servicio de alojamiento web.',
         ],
       },
@@ -493,7 +493,7 @@ const es: Messages = {
     pageTitle: 'Reportar un problema',
     pageIntro: '¿Encontró un error, un enlace roto o algo difícil de entender? Avísenos.',
     correctionsTitle: 'Cómo se hacen las correcciones',
-    correctionsText: 'Cada reporte se compara con la fuente oficial, y los errores de PolicyExplained se corrigen lo antes posible. Los datos de los proyectos vienen directamente de Congress.gov, así que un error allí se corrige cuando Congress.gov actualiza su registro.',
+    correctionsText: 'Cada reporte se compara con la fuente oficial, y los errores de Policy Explained se corrigen lo antes posible. Los datos de los proyectos vienen directamente de Congress.gov, así que un error allí se corrige cuando Congress.gov actualiza su registro.',
     footer: 'Reportar un problema',
     aboutLink: '¿Encontró un error? Repórtelo',
   },
@@ -505,17 +505,17 @@ const es: Messages = {
   },
 
   about: {
-    title: 'Acerca de PolicyExplained',
+    title: 'Acerca de Policy Explained',
     mission: 'Ampliar el acceso cívico para todos',
-    missionText: 'PolicyExplained hace que las leyes y las políticas públicas sean fáciles de encontrar y entender, para que cualquier persona que lo desee se sienta informada y con la confianza para participar.',
+    missionText: 'Policy Explained hace que las leyes y las políticas públicas sean fáciles de encontrar y entender, para que cualquier persona que lo desee se sienta informada y con la confianza para participar.',
     sections: [
       { title: 'Qué puede hacer aquí', text: 'Consultar los proyectos de ley que está tratando el Congreso, saber quién lo representa con solo escribir su dirección, seguir proyectos y funcionarios en su propio Panel y aprender cómo funciona el Congreso, en 19 idiomas.' },
-      { title: 'Independiente y apartidista', text: 'PolicyExplained es un proyecto independiente. No tiene vínculos con ningún partido político, candidato, campaña ni agencia del gobierno, y no le dice qué pensar sobre un proyecto de ley. Hasta los colores evitan el rojo y el azul de los partidos.' },
+      { title: 'Independiente y apartidista', text: 'Policy Explained es un proyecto independiente. No tiene vínculos con ningún partido político, candidato, campaña ni agencia del gobierno, y no le dice qué pensar sobre un proyecto de ley. Hasta los colores evitan el rojo y el azul de los partidos.' },
       { title: 'De dónde viene la información', text: 'Los proyectos de ley y los miembros del Congreso vienen de Congress.gov, el sitio oficial administrado por la Biblioteca del Congreso. Los resúmenes oficiales los escribe el Servicio de Investigación del Congreso. La búsqueda por dirección usa la Oficina del Censo de EE. UU. Cada página de un proyecto enlaza a su registro oficial.' },
       { title: 'Cómo se usa la inteligencia artificial', text: 'La inteligencia artificial se usa solo para traducir las páginas a otros idiomas. No escribe ni resume proyectos de ley. El texto en inglés es siempre la versión oficial, y cada proyecto traducido tiene un enlace para verlo en inglés.' },
-      { title: 'Cómo se financia el sitio', text: 'PolicyExplained se sostiene gracias a lectores en Patreon. El sitio no tiene anuncios.' },
+      { title: 'Cómo se financia el sitio', text: 'Policy Explained se sostiene gracias a lectores en Patreon. El sitio no tiene anuncios.' },
     ],
-    patreon: 'Apoye a PolicyExplained en Patreon',
+    patreon: 'Apoye a Policy Explained en Patreon',
     learnMore: 'Vea cómo verificar una afirmación y nuestra lista de fuentes confiables',
   },
 

@@ -30,7 +30,7 @@ const tl: Messages = {
 
   header: {
     openMenu: 'Buksan ang menu',
-    homeLabel: 'Home page ng PolicyExplained',
+    homeLabel: 'Home page ng Policy Explained',
     searchPlaceholder: 'Maghanap ng panukalang batas...',
     searchShort: 'Maghanap', // shorter hint for phones
     searchLabel: 'Maghanap ng panukalang batas',
@@ -262,7 +262,7 @@ const tl: Messages = {
     sourcesTitle: 'Saan galing ang impormasyong ito',
     sourceData: 'Ang mga detalye ng panukalang batas ay galing sa Congress.gov, ang opisyal na website para sa pederal na batas, na pinapatakbo ng Library of Congress.',
     sourceSummary: 'Ang opisyal na buod ay isinusulat ng Congressional Research Service (CRS), isang tanggapang walang kinikilingang partido na nagtatrabaho para sa Kongreso.',
-    aiNote: 'Hindi gumagamit ang PolicyExplained ng AI para sumulat o magbuod ng mga panukalang batas. Ginagamit lang ang AI para isalin ang mga pahina sa ibang wika, at ang tekstong Ingles ang laging opisyal na bersyon.',
+    aiNote: 'Hindi gumagamit ang Policy Explained ng AI para sumulat o magbuod ng mga panukalang batas. Ginagamit lang ang AI para isalin ang mga pahina sa ibang wika, at ang tekstong Ingles ang laging opisyal na bersyon.',
     lastUpdated: (date: string) => `Huling in-update ng Congress.gov ang panukalang batas na ito noong ${date}.`,
   },
 
@@ -377,7 +377,7 @@ const tl: Messages = {
   privacy: {
     title: 'Privacy',
     updated: (date: string) => `Huling na-update: ${date}`,
-    intro: 'Kaunti lang hangga’t maaari ang impormasyong itinatago ng PolicyExplained tungkol sa iyo. Ipinapaliwanag ng pahinang ito kung ano ang iniimbak ng site, ano ang ipinapadala nito sa ibang serbisyo, at ano ang maaari mong burahin.',
+    intro: 'Kaunti lang hangga’t maaari ang impormasyong itinatago ng Policy Explained tungkol sa iyo. Ipinapaliwanag ng pahinang ito kung ano ang iniimbak ng site, ano ang ipinapadala nito sa ibang serbisyo, at ano ang maaari mong burahin.',
     sections: [
       {
         title: 'Kung nagba-browse ka lang',
@@ -392,14 +392,14 @@ const tl: Messages = {
         title: 'Kung hahanapin mo ang iyong address',
         items: [
           'Ipinapadala ng aming server ang iyong address sa address lookup ng U.S. Census Bureau para hanapin ang iyong distrito. Nakikita ng Census Bureau ang address, pero hindi kung sino ka.',
-          'Hindi iniimbak ng PolicyExplained ang address.',
+          'Hindi iniimbak ng Policy Explained ang address.',
         ],
       },
       {
         title: 'Kung gagawa ka ng account',
         items: [
-          'Ang pag-sign in ay hinahawakan ng Google Firebase, na nagtatago ng iyong email address, at ng iyong pangalan kung mag-sign in ka gamit ang Google. Ang iyong password ay diretsong napupunta sa Firebase at hindi kailanman iniimbak ng PolicyExplained.',
-          'Iniimbak ng PolicyExplained ang ID ng iyong account kasama ang mga panukala at opisyal na sinusundan mo.',
+          'Ang pag-sign in ay hinahawakan ng Google Firebase, na nagtatago ng iyong email address, at ng iyong pangalan kung mag-sign in ka gamit ang Google. Ang iyong password ay diretsong napupunta sa Firebase at hindi kailanman iniimbak ng Policy Explained.',
+          'Iniimbak ng Policy Explained ang ID ng iyong account kasama ang mga panukala at opisyal na sinusundan mo.',
           'Kung ise-save mo ang iyong distrito sa Dashboard, ang estado at numero ng distrito lang ang itinatago, hindi kailanman ang iyong address.',
           'Maaari mong alisin ang mga sinusundan mo at ang naka-save na distrito sa iyong Dashboard anumang oras. Para burahin ang iyong account, magpadala ng request sa pahinang Mag-ulat ng problema.',
         ],
@@ -419,9 +419,9 @@ const tl: Messages = {
         ],
       },
       {
-        title: 'Ang hindi ginagawa ng PolicyExplained',
+        title: 'Ang hindi ginagawa ng Policy Explained',
         items: [
-          'Hindi ibinebenta ng PolicyExplained ang iyong impormasyon, at walang mga ad.',
+          'Hindi ibinebenta ng Policy Explained ang iyong impormasyon, at walang mga ad.',
           'Tumatakbo ang site sa Cloudflare, na humahawak sa iyong koneksyon para ipakita ang mga pahina, gaya ng anumang web host.',
         ],
       },
@@ -477,7 +477,7 @@ const tl: Messages = {
     pageTitle: 'Mag-ulat ng problema',
     pageIntro: 'May nakitang mali, sirang link o bagay na mahirap intindihin? Ipaalam sa amin.',
     correctionsTitle: 'Paano ginagawa ang pagwawasto',
-    correctionsText: 'Sinusuri ang bawat ulat laban sa opisyal na sanggunian, at inaayos agad ang mga mali sa PolicyExplained. Direktang galing sa Congress.gov ang mga detalye ng panukalang batas, kaya naitatama ang mali roon kapag in-update ng Congress.gov ang rekord nito.',
+    correctionsText: 'Sinusuri ang bawat ulat laban sa opisyal na sanggunian, at inaayos agad ang mga mali sa Policy Explained. Direktang galing sa Congress.gov ang mga detalye ng panukalang batas, kaya naitatama ang mali roon kapag in-update ng Congress.gov ang rekord nito.',
     footer: 'Mag-ulat ng problema',
     aboutLink: 'May nakitang mali? Iulat ito',
   },
@@ -489,17 +489,17 @@ const tl: Messages = {
   },
 
   about: {
-    title: 'Tungkol sa PolicyExplained',
+    title: 'Tungkol sa Policy Explained',
     mission: 'Pagbubukas ng pakikilahok sa pamahalaan para sa lahat',
-    missionText: 'Ginagawang madaling hanapin at unawain ng PolicyExplained ang mga batas at patakaran, para ang sinumang may gusto ay makaramdam na may sapat na kaalaman at lakas ng loob na makilahok.',
+    missionText: 'Ginagawang madaling hanapin at unawain ng Policy Explained ang mga batas at patakaran, para ang sinumang may gusto ay makaramdam na may sapat na kaalaman at lakas ng loob na makilahok.',
     sections: [
       { title: 'Ano ang magagawa mo rito', text: 'Tingnan ang mga panukalang batas na pinag-uusapan ng Kongreso, alamin kung sino ang kumakatawan sa iyo gamit ang iyong address, sundan ang mga panukala at opisyal sa sarili mong Dashboard, at alamin kung paano gumagana ang Kongreso, sa 19 na wika.' },
-      { title: 'Malaya at walang kinikilingang partido', text: 'Ang PolicyExplained ay isang malayang proyekto. Wala itong kaugnayan sa anumang partido, kandidato, kampanya o ahensya ng gobyerno, at hindi nito sinasabi kung ano ang dapat mong isipin tungkol sa isang panukalang batas. Kahit ang mga kulay ay umiiwas sa pula at asul ng mga partido.' },
+      { title: 'Malaya at walang kinikilingang partido', text: 'Ang Policy Explained ay isang malayang proyekto. Wala itong kaugnayan sa anumang partido, kandidato, kampanya o ahensya ng gobyerno, at hindi nito sinasabi kung ano ang dapat mong isipin tungkol sa isang panukalang batas. Kahit ang mga kulay ay umiiwas sa pula at asul ng mga partido.' },
       { title: 'Saan galing ang impormasyon', text: 'Ang mga panukalang batas at miyembro ng Kongreso ay galing sa Congress.gov, ang opisyal na site na pinapatakbo ng Library of Congress. Ang mga opisyal na buod ay isinusulat ng Congressional Research Service. Ginagamit ng paghahanap sa address ang U.S. Census Bureau. Bawat pahina ng panukala ay may link sa opisyal na rekord nito.' },
       { title: 'Paano ginagamit ang AI', text: 'Ginagamit lang ang AI para isalin ang mga pahina sa ibang wika. Hindi ito sumusulat o nagbubuod ng mga panukalang batas. Ang tekstong Ingles ang laging opisyal na bersyon, at bawat isinaling pahina ay may link para makita ang Ingles.' },
-      { title: 'Paano pinopondohan ang site', text: 'Sinusuportahan ang PolicyExplained ng mga mambabasa sa Patreon. Walang mga ad sa site.' },
+      { title: 'Paano pinopondohan ang site', text: 'Sinusuportahan ang Policy Explained ng mga mambabasa sa Patreon. Walang mga ad sa site.' },
     ],
-    patreon: 'Suportahan ang PolicyExplained sa Patreon',
+    patreon: 'Suportahan ang Policy Explained sa Patreon',
     learnMore: 'Alamin kung paano suriin ang isang pahayag at ang aming listahan ng mapagkakatiwalaang sanggunian',
   },
 

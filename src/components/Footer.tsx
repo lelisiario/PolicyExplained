@@ -43,7 +43,7 @@ const Footer = () => {
       <p style={{ margin: '0 0 6px' }}>
         {m.footer.dataSource}
       </p>
-      <p style={{ margin: 0 }}>&copy; {year} PolicyExplained</p>
+      <p style={{ margin: 0 }}>&copy; {year} Policy Explained</p>
     </footer>
   );
 };

@@ -28,7 +28,7 @@ const vi: Messages = {
 
   header: {
     openMenu: 'Mở menu',
-    homeLabel: 'Trang chủ PolicyExplained',
+    homeLabel: 'Trang chủ Policy Explained',
     searchPlaceholder: 'Tìm dự luật...',
     searchShort: 'Tìm dự luật', // shorter hint for phones
     searchLabel: 'Tìm dự luật',
@@ -261,7 +261,7 @@ const vi: Messages = {
     sourcesTitle: 'Thông tin này lấy từ đâu',
     sourceData: 'Thông tin về dự luật lấy từ Congress.gov, trang web chính thức về luật liên bang, do Thư viện Quốc hội quản lý.',
     sourceSummary: 'Bản tóm tắt chính thức do Cơ quan Nghiên cứu Quốc hội (CRS) viết, một cơ quan phi đảng phái làm việc cho Quốc hội.',
-    aiNote: 'PolicyExplained không dùng AI để viết hay tóm tắt dự luật. AI chỉ được dùng để dịch các trang sang ngôn ngữ khác, và văn bản tiếng Anh luôn là bản chính thức.',
+    aiNote: 'Policy Explained không dùng AI để viết hay tóm tắt dự luật. AI chỉ được dùng để dịch các trang sang ngôn ngữ khác, và văn bản tiếng Anh luôn là bản chính thức.',
     lastUpdated: (date: string) => `Congress.gov cập nhật dự luật này lần cuối vào ${date}.`,
   },
 
@@ -376,7 +376,7 @@ const vi: Messages = {
   privacy: {
     title: 'Quyền riêng tư',
     updated: (date: string) => `Cập nhật lần cuối: ${date}`,
-    intro: 'PolicyExplained giữ càng ít thông tin về bạn càng tốt. Trang này giải thích trang web lưu gì, gửi gì cho các dịch vụ khác và bạn có thể xóa gì.',
+    intro: 'Policy Explained giữ càng ít thông tin về bạn càng tốt. Trang này giải thích trang web lưu gì, gửi gì cho các dịch vụ khác và bạn có thể xóa gì.',
     sections: [
       {
         title: 'Nếu bạn chỉ xem trang',
@@ -391,14 +391,14 @@ const vi: Messages = {
         title: 'Nếu bạn tra địa chỉ',
         items: [
           'Máy chủ của chúng tôi gửi địa chỉ của bạn tới dịch vụ tra cứu địa chỉ của Cục Điều tra Dân số Hoa Kỳ để tìm khu vực bầu cử của bạn. Cục Điều tra Dân số thấy địa chỉ nhưng không biết bạn là ai.',
-          'PolicyExplained không lưu địa chỉ.',
+          'Policy Explained không lưu địa chỉ.',
         ],
       },
       {
         title: 'Nếu bạn tạo tài khoản',
         items: [
-          'Việc đăng nhập do Google Firebase xử lý; Firebase lưu email của bạn, và tên của bạn nếu bạn đăng nhập bằng Google. Mật khẩu của bạn đi thẳng tới Firebase và PolicyExplained không bao giờ lưu nó.',
-          'PolicyExplained lưu mã tài khoản của bạn cùng các dự luật và quan chức bạn theo dõi.',
+          'Việc đăng nhập do Google Firebase xử lý; Firebase lưu email của bạn, và tên của bạn nếu bạn đăng nhập bằng Google. Mật khẩu của bạn đi thẳng tới Firebase và Policy Explained không bao giờ lưu nó.',
+          'Policy Explained lưu mã tài khoản của bạn cùng các dự luật và quan chức bạn theo dõi.',
           'Nếu bạn lưu khu vực bầu cử trên Trang cá nhân, chỉ tiểu bang và số khu vực được lưu, không bao giờ lưu địa chỉ của bạn.',
           'Bạn có thể xóa các mục đang theo dõi và khu vực đã lưu trên Trang cá nhân bất cứ lúc nào. Để xóa tài khoản, hãy gửi yêu cầu ở trang Báo cáo sự cố.',
         ],
@@ -418,9 +418,9 @@ const vi: Messages = {
         ],
       },
       {
-        title: 'Những gì PolicyExplained không làm',
+        title: 'Những gì Policy Explained không làm',
         items: [
-          'PolicyExplained không bán thông tin của bạn và không có quảng cáo.',
+          'Policy Explained không bán thông tin của bạn và không có quảng cáo.',
           'Trang web chạy trên Cloudflare, nơi xử lý kết nối của bạn để hiển thị trang, như mọi dịch vụ lưu trữ web.',
         ],
       },
@@ -476,7 +476,7 @@ const vi: Messages = {
     pageTitle: 'Báo cáo sự cố',
     pageIntro: 'Bạn thấy lỗi, liên kết hỏng hoặc điều gì khó hiểu? Hãy cho chúng tôi biết.',
     correctionsTitle: 'Cách chúng tôi sửa lỗi',
-    correctionsText: 'Mỗi báo cáo đều được đối chiếu với nguồn chính thức, và lỗi trên PolicyExplained được sửa sớm nhất có thể. Thông tin dự luật lấy trực tiếp từ Congress.gov, nên lỗi ở đó sẽ được sửa khi Congress.gov cập nhật hồ sơ.',
+    correctionsText: 'Mỗi báo cáo đều được đối chiếu với nguồn chính thức, và lỗi trên Policy Explained được sửa sớm nhất có thể. Thông tin dự luật lấy trực tiếp từ Congress.gov, nên lỗi ở đó sẽ được sửa khi Congress.gov cập nhật hồ sơ.',
     footer: 'Báo cáo sự cố',
     aboutLink: 'Bạn thấy lỗi? Báo cáo tại đây',
   },
@@ -488,17 +488,17 @@ const vi: Messages = {
   },
 
   about: {
-    title: 'Giới thiệu PolicyExplained',
+    title: 'Giới thiệu Policy Explained',
     mission: 'Mở rộng quyền tiếp cận công dân cho mọi người',
-    missionText: 'PolicyExplained giúp mọi người dễ dàng tìm và hiểu luật pháp và chính sách, để bất kỳ ai muốn đều cảm thấy được thông tin đầy đủ và tự tin tham gia.',
+    missionText: 'Policy Explained giúp mọi người dễ dàng tìm và hiểu luật pháp và chính sách, để bất kỳ ai muốn đều cảm thấy được thông tin đầy đủ và tự tin tham gia.',
     sections: [
       { title: 'Bạn có thể làm gì ở đây', text: 'Tra cứu các dự luật Quốc hội đang xem xét, nhập địa chỉ để biết ai đại diện cho bạn, theo dõi dự luật và quan chức trên Bảng điều khiển của riêng bạn, và tìm hiểu cách Quốc hội hoạt động, bằng 19 ngôn ngữ.' },
-      { title: 'Độc lập và phi đảng phái', text: 'PolicyExplained là một dự án độc lập. Dự án không liên quan đến bất kỳ đảng phái, ứng cử viên, chiến dịch hay cơ quan chính phủ nào, và không bảo bạn phải nghĩ gì về một dự luật. Ngay cả màu sắc cũng tránh màu đỏ và xanh của các đảng.' },
+      { title: 'Độc lập và phi đảng phái', text: 'Policy Explained là một dự án độc lập. Dự án không liên quan đến bất kỳ đảng phái, ứng cử viên, chiến dịch hay cơ quan chính phủ nào, và không bảo bạn phải nghĩ gì về một dự luật. Ngay cả màu sắc cũng tránh màu đỏ và xanh của các đảng.' },
       { title: 'Thông tin lấy từ đâu', text: 'Dự luật và thành viên Quốc hội lấy từ Congress.gov, trang chính thức do Thư viện Quốc hội quản lý. Bản tóm tắt chính thức do Cơ quan Nghiên cứu Quốc hội viết. Tìm theo địa chỉ dùng Cục Điều tra Dân số Hoa Kỳ. Mỗi trang dự luật đều có liên kết đến hồ sơ chính thức.' },
       { title: 'AI được dùng như thế nào', text: 'AI chỉ được dùng để dịch các trang sang ngôn ngữ khác. AI không viết hay tóm tắt dự luật. Văn bản tiếng Anh luôn là bản chính thức, và mỗi trang đã dịch đều có liên kết để xem bản tiếng Anh.' },
-      { title: 'Trang web được tài trợ thế nào', text: 'PolicyExplained được độc giả ủng hộ qua Patreon. Trang web không có quảng cáo.' },
+      { title: 'Trang web được tài trợ thế nào', text: 'Policy Explained được độc giả ủng hộ qua Patreon. Trang web không có quảng cáo.' },
     ],
-    patreon: 'Ủng hộ PolicyExplained trên Patreon',
+    patreon: 'Ủng hộ Policy Explained trên Patreon',
     learnMore: 'Xem cách kiểm chứng một thông tin và danh sách nguồn đáng tin cậy của chúng tôi',
   },
 

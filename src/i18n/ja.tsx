@@ -30,7 +30,7 @@ const ja: Messages = {
 
   header: {
     openMenu: 'メニューを開く',
-    homeLabel: 'PolicyExplained ホーム',
+    homeLabel: 'Policy Explained ホーム',
     searchPlaceholder: '法案を検索...',
     searchShort: '検索', // shorter hint for phones
     searchLabel: '法案を検索',
@@ -315,7 +315,7 @@ const ja: Messages = {
     sourcesTitle: 'この情報の出典',
     sourceData: '法案の情報は、米国議会図書館が運営する連邦法の公式サイト Congress.gov から取得しています。',
     sourceSummary: '公式要約は、議会のために働く超党派の機関である議会調査局（CRS）が作成しています。',
-    aiNote: 'PolicyExplained は法案の作成や要約に AI を使っていません。AI はページを他の言語に翻訳するためだけに使っており、正式な版は常に英語の原文です。',
+    aiNote: 'Policy Explained は法案の作成や要約に AI を使っていません。AI はページを他の言語に翻訳するためだけに使っており、正式な版は常に英語の原文です。',
     lastUpdated: (date: string) => `Congress.gov での最終更新日：${date}`,
   },
 
@@ -429,7 +429,7 @@ const ja: Messages = {
   privacy: {
     title: 'プライバシー',
     updated: (date: string) => `最終更新：${date}`,
-    intro: 'PolicyExplained は、あなたに関する情報をできるだけ少なくしか保存しません。このページでは、サイトが何を保存し、ほかのサービスに何を送り、あなたが何を削除できるかを説明します。',
+    intro: 'Policy Explained は、あなたに関する情報をできるだけ少なくしか保存しません。このページでは、サイトが何を保存し、ほかのサービスに何を送り、あなたが何を削除できるかを説明します。',
     sections: [
       {
         title: '閲覧するだけの場合',
@@ -444,14 +444,14 @@ const ja: Messages = {
         title: '住所を検索する場合',
         items: [
           '選挙区を調べるため、当サイトのサーバーがあなたの住所を米国国勢調査局の住所検索サービスに送ります。国勢調査局は住所を見ますが、あなたが誰かはわかりません。',
-          'PolicyExplained は住所を保存しません。',
+          'Policy Explained は住所を保存しません。',
         ],
       },
       {
         title: 'アカウントを作る場合',
         items: [
-          'ログインは Google Firebase が処理し、メールアドレスと、Google でログインした場合は名前を保存します。パスワードは Firebase に直接送られ、PolicyExplained が保存することはありません。',
-          'PolicyExplained は、あなたのアカウント ID をフォロー中の法案や議員とともに保存します。',
+          'ログインは Google Firebase が処理し、メールアドレスと、Google でログインした場合は名前を保存します。パスワードは Firebase に直接送られ、Policy Explained が保存することはありません。',
+          'Policy Explained は、あなたのアカウント ID をフォロー中の法案や議員とともに保存します。',
           'ダッシュボードに選挙区を保存した場合、保存されるのは州と選挙区番号だけで、番地は保存しません。',
           'フォロー中の項目や保存した選挙区は、いつでもダッシュボードから削除できます。アカウントの削除は「問題を報告」ページからご依頼ください。',
         ],
@@ -471,9 +471,9 @@ const ja: Messages = {
         ],
       },
       {
-        title: 'PolicyExplained がしないこと',
+        title: 'Policy Explained がしないこと',
         items: [
-          'PolicyExplained はあなたの情報を販売せず、広告もありません。',
+          'Policy Explained はあなたの情報を販売せず、広告もありません。',
           'サイトは Cloudflare 上で動いており、ほかのウェブホストと同じように、ページを表示するためにあなたの接続を処理します。',
         ],
       },
@@ -529,7 +529,7 @@ const ja: Messages = {
     pageTitle: '問題を報告',
     pageIntro: '誤り、リンク切れ、わかりにくい内容を見つけましたか？お知らせください。',
     correctionsTitle: '訂正の方法',
-    correctionsText: '報告はすべて公式の出典と照らし合わせて確認し、PolicyExplained の誤りはできるだけ早く修正します。法案の情報は Congress.gov から直接取得しているため、そこにある誤りは Congress.gov が記録を更新したときに修正されます。',
+    correctionsText: '報告はすべて公式の出典と照らし合わせて確認し、Policy Explained の誤りはできるだけ早く修正します。法案の情報は Congress.gov から直接取得しているため、そこにある誤りは Congress.gov が記録を更新したときに修正されます。',
     footer: '問題を報告',
     aboutLink: '誤りを見つけましたか？問題を報告',
   },
@@ -541,17 +541,17 @@ const ja: Messages = {
   },
 
   about: {
-    title: 'PolicyExplained について',
+    title: 'Policy Explained について',
     mission: 'すべての人に市民参加への入り口を',
-    missionText: 'PolicyExplained は、法律や政策を見つけやすく、わかりやすくすることで、望む人なら誰でも十分な情報を得て、自信を持って参加できるようにします。',
+    missionText: 'Policy Explained は、法律や政策を見つけやすく、わかりやすくすることで、望む人なら誰でも十分な情報を得て、自信を持って参加できるようにします。',
     sections: [
       { title: 'ここでできること', text: '議会で審議中の法案を調べる、住所を入力して自分の代表議員を知る、ダッシュボードで法案や議員をフォローする、議会のしくみを学ぶ。すべて 19 の言語で利用できます。' },
-      { title: '独立・超党派', text: 'PolicyExplained は独立したプロジェクトです。政党、候補者、選挙運動、政府機関とは一切関係がなく、法案についてどう考えるべきかを伝えることもありません。サイトの色も政党の赤と青を避けています。' },
+      { title: '独立・超党派', text: 'Policy Explained は独立したプロジェクトです。政党、候補者、選挙運動、政府機関とは一切関係がなく、法案についてどう考えるべきかを伝えることもありません。サイトの色も政党の赤と青を避けています。' },
       { title: '情報の出典', text: '法案と議員の情報は、米国議会図書館が運営する公式サイト Congress.gov から取得しています。公式の法案要約は議会調査局が作成しています。住所検索には米国国勢調査局のサービスを使っています。各法案のページには公式記録へのリンクがあります。' },
       { title: 'AI の使い方', text: 'AI はページを他の言語に翻訳するためだけに使っています。法案の作成や要約には使っていません。正式な版は常に英語の原文で、翻訳されたページにはすべて英語版を見るリンクがあります。' },
-      { title: '運営資金', text: 'PolicyExplained は Patreon の支援者によって支えられています。サイトに広告はありません。' },
+      { title: '運営資金', text: 'Policy Explained は Patreon の支援者によって支えられています。サイトに広告はありません。' },
     ],
-    patreon: 'Patreon で PolicyExplained を支援する',
+    patreon: 'Patreon で Policy Explained を支援する',
     learnMore: '情報の確かめ方と、信頼できる情報源の一覧を見る',
   },
 
