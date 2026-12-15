@@ -19,6 +19,12 @@
       "simple": { "limit": 6, "period": 60 }
     }
   ],
+  "services": [
+    {
+      "binding": "ASSISTANT",
+      "service": "policyexplained-assistant"
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *", "*/5 * * * *"]
   },
