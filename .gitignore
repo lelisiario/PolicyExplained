@@ -6,3 +6,10 @@ node_modules
 .env.production.local
 dist
 .wrangler
+
+# Python assistant (assistant/)
+assistant/.venv
+assistant/.venv-workers
+assistant/python_modules
+__pycache__
+.pytest_cache

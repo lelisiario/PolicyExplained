@@ -1,0 +1,15 @@
+[project]
+name = "policyexplained-assistant"
+version = "0.1.0"
+description = "Policy Explained's question assistant: facts with sources, no opinions"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.21,<3",
+]
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+    "pytest",
+]

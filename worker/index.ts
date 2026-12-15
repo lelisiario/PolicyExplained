@@ -1,6 +1,6 @@
 // Cloudflare Worker entry point.
 // Handles /api/* routes and hands every other request to the static React build in ./dist.
-import type { Ai, D1Database, Fetcher, ExecutionContext, ScheduledController } from '@cloudflare/workers-types';
+import type { Ai, D1Database, Fetcher, ExecutionContext, RateLimit, ScheduledController } from '@cloudflare/workers-types';
 
 interface Env {
   DB: D1Database;
@@ -12,6 +12,13 @@ interface Env {
   // Secret: the site owner's sign-in email (or account ID). Only that account
   // can open the translation usage page at /usage.
   OWNER_EMAIL?: string;
+  // The question assistant, a separate Python Worker (see assistant/README.md),
+  // reached through a service binding. The chat button stays hidden until
+  // this binding is added.
+  ASSISTANT?: Fetcher;
+  // Free Cloudflare rate limit: a short pause for anyone sending many
+  // questions in a minute.
+  ASSISTANT_LIMITER?: RateLimit;
 }
 
 const CONGRESS_API = 'https://api.congress.gov/v3';
@@ -1247,8 +1254,10 @@ const NEURONS_PER_M_INPUT = 9091;
 const NEURONS_PER_M_OUTPUT = 27273;
 // The free plan includes 10,000 neurons a day for the whole account, reset at
 // midnight UTC (4 PM Pacific). Translating stops for the day at this share,
-// which leaves a margin, and bills show in English until the reset.
-const DAILY_TRANSLATION_NEURONS = 8000;
+// and bills show in English until the reset. The other 4,000 are the
+// question assistant's (assistant/src/policy_assistant/budget.py).
+const DAILY_TRANSLATION_NEURONS = 6000;
+const DAILY_ASSISTANT_NEURONS = 4000;
 // The longest official summaries (huge spending bills) could use most of a
 // day's allowance on their own, so those stay in English.
 const MAX_SUMMARY_CHARS = 12000;
@@ -1337,6 +1346,7 @@ async function getTranslationUsage(request: Request, env: Env): Promise<Response
     }
   }
   const today = (days[todayKey.slice('neurons_'.length)] || 0) + (unsavedNeurons[todayKey] || 0);
+  const assistant = await getAssistantUsage(env, now);
   const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
 
   return json(
@@ -1349,10 +1359,95 @@ async function getTranslationUsage(request: Request, env: Env): Promise<Response
       days: Object.entries(days)
         .map(([date, used]) => ({ date, used }))
         .sort((a, b) => a.date.localeCompare(b.date)),
+      assistant,
     },
     200,
     noStore
   );
+}
+
+// The question assistant's counters for the last 7 days, written by the
+// Python Worker in assistant/src/policy_assistant/budget.py.
+async function getAssistantUsage(env: Env, now: Date) {
+  const dates = Array.from({ length: 7 }, (_, i) =>
+    new Date(now.getTime() - (6 - i) * 86400000).toISOString().slice(0, 10)
+  );
+  const names = ['neurons', 'questions', 'usd'];
+  const keys = dates.flatMap((d) => names.map((n) => `assistant_${n}_${d}`));
+  const rows =
+    (
+      await env.DB.prepare(`SELECT key, value FROM sync_state WHERE key IN (${keys.map(() => '?').join(',')})`)
+        .bind(...keys)
+        .all<{ key: string; value: string }>()
+    ).results || [];
+  const values = new Map(rows.map((r) => [r.key, Number(r.value) || 0]));
+  const day = (d: string) => ({
+    date: d,
+    used: values.get(`assistant_neurons_${d}`) || 0,
+    questions: values.get(`assistant_questions_${d}`) || 0,
+    claude_usd: (values.get(`assistant_usd_${d}`) || 0) / 1_000_000,
+  });
+  const today = day(dates[dates.length - 1]);
+  return {
+    enabled: !!env.ASSISTANT,
+    today: today.used,
+    cap: DAILY_ASSISTANT_NEURONS,
+    questions: today.questions,
+    claude_usd: today.claude_usd,
+    days: dates.map(day),
+  };
+}
+
+// ---------- Question assistant ----------
+
+const ASSISTANT_LANGS = new Set([
+  'en', 'es', 'it', 'pt-BR', 'zh-Hans', 'zh-Hant', 'vi', 'tl', 'ar', 'fa',
+  'fr', 'pl', 'ko', 'pa', 'ru', 'ht', 'de', 'hi', 'ja',
+]);
+
+// GET /api/assistant/status: whether to show the chat button.
+function getAssistantStatus(env: Env): Response {
+  return json({ enabled: !!env.ASSISTANT }, 200, { 'Cache-Control': 'public, max-age=300' });
+}
+
+// POST /api/assistant: checks the question, applies the per-visitor pause,
+// and passes it to the Python assistant Worker.
+async function askAssistant(request: Request, env: Env): Promise<Response> {
+  const noStore = { 'Cache-Control': 'no-store' };
+  if (!env.ASSISTANT) return json({ kind: 'resting' }, 200, noStore);
+  let body: { question?: unknown; lang?: unknown; bill_id?: unknown; history?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return json({ kind: 'error' }, 400, noStore);
+  }
+  const question = typeof body.question === 'string' ? body.question.trim() : '';
+  if (!question || question.length > 500) return json({ kind: 'error' }, 400, noStore);
+
+  if (env.ASSISTANT_LIMITER) {
+    const visitor = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const { success } = await env.ASSISTANT_LIMITER.limit({ key: `assistant:${visitor}` });
+    if (!success) return json({ kind: 'slow_down' }, 429, noStore);
+  }
+
+  const payload = {
+    question,
+    lang: typeof body.lang === 'string' && ASSISTANT_LANGS.has(body.lang) ? body.lang : 'en',
+    bill_id: typeof body.bill_id === 'string' && BILL_ID_PATTERN.test(body.bill_id) ? body.bill_id : null,
+    history: Array.isArray(body.history) ? body.history.slice(-6) : [],
+  };
+  try {
+    const reply = await env.ASSISTANT.fetch('https://assistant/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await reply.json();
+    return json(data, 200, noStore);
+  } catch (error) {
+    console.error('assistant error', error);
+    return json({ kind: 'error' }, 502, noStore);
+  }
 }
 
 type TranslatableField = 'title' | 'latest_action' | 'summary';
@@ -2249,6 +2344,12 @@ export default {
       }
       if (request.method === 'GET' && pathname === '/api/admin/usage') {
         return await getTranslationUsage(request, env);
+      }
+      if (request.method === 'GET' && pathname === '/api/assistant/status') {
+        return getAssistantStatus(env);
+      }
+      if (request.method === 'POST' && pathname === '/api/assistant') {
+        return await askAssistant(request, env);
       }
       if (request.method === 'POST' && pathname === '/api/reports') {
         return await createReport(request, env);

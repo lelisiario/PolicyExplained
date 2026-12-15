@@ -1,0 +1,25 @@
+// Policy Explained's question assistant (Python Worker).
+// Deployed by Cloudflare Workers Builds with: uv run pywrangler deploy
+// The main site's Worker calls it through a service binding; it has no
+// public address of its own.
+{
+  "name": "policyexplained-assistant",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["python_workers"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "policy-explained-db",
+      "database_id": "452098ad-33c7-4bcf-877a-2a3e9c0ee04a"
+    }
+  ],
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+  // Optional secrets, set in the Cloudflare dashboard to switch to Claude:
+  //   ANTHROPIC_API_KEY    your Claude API key
+  //   ASSISTANT_DAILY_USD  most to spend on Claude per day, like "1"
+  // Optional plain variables: ASSISTANT_CLAUDE_MODEL, ASSISTANT_CLAUDE_EFFORT
+}

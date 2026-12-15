@@ -1,0 +1,71 @@
+# Policy Explained question assistant
+
+A Python Cloudflare Worker that answers readers' questions about bills and
+how the U.S. government works. It gives facts with sources only: every
+sentence of an answer must cite a numbered source, and code checks that
+before anything is shown. It never gives opinions, predictions or voting
+advice.
+
+## How a question is answered
+
+1. **Guard** (`guard.py`): obvious requests for opinions or voting advice are
+   declined right away, with no AI call.
+2. **Plan** (`prompts.py`): a short model call reads the question, in any of
+   the site's 19 languages, and returns English search words and any bill
+   numbers, or says the question asks for an opinion.
+3. **Find sources** (`retrieval.py`): bills from the site's own database (the
+   bill being viewed, bills named by number, or a word search), plus checked
+   civics facts from `civics.py`, each linked to an official page.
+4. **Answer** (`prompts.py`): the model writes 2 to 5 sentences in the
+   reader's language, using only those sources, with [1], [2] markers.
+5. **Check** (`answer.py`): citations that don't match a source are removed,
+   and an answer with no valid citation is never shown.
+
+The website shows its own translated message for anything that isn't a
+sourced answer (declined, not found, resting, slow down).
+
+## Models and limits
+
+- **Workers AI** (default, free): the assistant may use 4,000 of the
+  account's 10,000 free daily units; translations use up to 6,000. At about
+  20 to 30 units a question, that's roughly 130 to 200 questions a day. When
+  the share is used up, the box says it's resting until the reset at
+  midnight UTC (4 PM Pacific in winter).
+- **Claude** (optional): add two secrets to this Worker in Cloudflare and it
+  switches over with no code change:
+  - `ANTHROPIC_API_KEY`: a Claude API key
+  - `ASSISTANT_DAILY_USD`: the most to spend a day, like `1`
+
+  It uses Claude Opus 5.5 at low effort (`ASSISTANT_CLAUDE_MODEL` and
+  `ASSISTANT_CLAUDE_EFFORT` can change that), with the API's server-side
+  fallbacks on, so a safety refusal is retried on another model. It stops
+  for the day before passing the cap and goes back to Workers AI. If Claude
+  has an outage, the question is answered with Workers AI instead.
+- **Spam**: the main site's Worker allows 6 questions a minute per visitor,
+  using Cloudflare's free Rate Limiting. After that, a short pause; there is
+  no daily cap per person.
+- **Database reads**: word searches stop for the day after 1 million rows
+  read, so the free 5 million a day stays safe.
+
+Today's numbers are on the owner page at `/usage`.
+
+## Setting it up in Cloudflare (once)
+
+1. Workers & Pages → Create → Import a repository → `PolicyExplained`.
+2. Project name: `policyexplained-assistant`.
+3. Root directory: `assistant`. Build command: leave empty. Deploy command:
+   `uv run pywrangler deploy`.
+4. Save and deploy. It has no public address; only the main site can call it.
+5. Then the main site's `wrangler.json` gets a service binding (a one-line
+   follow-up change), and the chat button appears on every page.
+
+To try the chat box design before that, open any page with
+`?assistant=preview`.
+
+## Developing
+
+```
+uv sync
+uv run pytest            # tests run on regular Python with a stand-in database
+uv run pywrangler dev    # runs the Worker locally (needs Cloudflare login)
+```
