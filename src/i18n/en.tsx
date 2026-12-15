@@ -33,7 +33,7 @@ export const en = {
 
   header: {
     openMenu: 'Open menu',
-    homeLabel: 'PolicyExplained home',
+    homeLabel: 'Policy Explained home',
     searchPlaceholder: 'Search bills...',
     searchShort: 'Search bills', // shorter hint for phones
     searchLabel: 'Search bills',
@@ -212,7 +212,7 @@ export const en = {
     sourcesTitle: 'Where this information comes from',
     sourceData: 'Bill details come from Congress.gov, the official website for federal legislation, run by the Library of Congress.',
     sourceSummary: 'The official summary is written by the Congressional Research Service, a nonpartisan office that works for Congress.',
-    aiNote: 'PolicyExplained does not use AI to write or summarize bills. AI is used only to translate pages into other languages, and the English text is always the official version.',
+    aiNote: 'Policy Explained does not use AI to write or summarize bills. AI is used only to translate pages into other languages, and the English text is always the official version.',
     lastUpdated: (date: string) => `Congress.gov last updated this bill on ${date}.`,
   },
 
@@ -326,7 +326,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     updated: (date: string) => `Last updated ${date}`,
-    intro: 'PolicyExplained keeps as little information about you as it can. This page explains what the site stores, what it sends to other services, and what you can remove.',
+    intro: 'Policy Explained keeps as little information about you as it can. This page explains what the site stores, what it sends to other services, and what you can remove.',
     sections: [
       {
         title: 'If you just browse',
@@ -341,14 +341,14 @@ export const en = {
         title: 'If you look up your address',
         items: [
           'Your address is sent from our server to the U.S. Census Bureau’s address lookup to find your congressional district. The Census Bureau sees the address, but not who you are.',
-          'PolicyExplained does not save the address.',
+          'Policy Explained does not save the address.',
         ],
       },
       {
         title: 'If you make an account',
         items: [
-          'Sign-in is handled by Google Firebase, which keeps your email address, and your name if you sign in with Google. Your password goes straight to Firebase and is never stored by PolicyExplained.',
-          'PolicyExplained stores your account ID with the bills and officials you track.',
+          'Sign-in is handled by Google Firebase, which keeps your email address, and your name if you sign in with Google. Your password goes straight to Firebase and is never stored by Policy Explained.',
+          'Policy Explained stores your account ID with the bills and officials you track.',
           'If you save your district on your Dashboard, only the state and district number are kept, never your street address.',
           'You can remove tracked items and your saved district from your Dashboard at any time. To delete your account, send a request on the Report a problem page.',
         ],
@@ -368,9 +368,9 @@ export const en = {
         ],
       },
       {
-        title: 'What PolicyExplained doesn’t do',
+        title: 'What Policy Explained doesn’t do',
         items: [
-          'PolicyExplained doesn’t sell your information, and there are no ads.',
+          'Policy Explained doesn’t sell your information, and there are no ads.',
           'The site runs on Cloudflare, which handles your connection to deliver pages, as any web host does.',
         ],
       },
@@ -426,7 +426,7 @@ export const en = {
     pageTitle: 'Report a problem',
     pageIntro: 'Found a mistake, a broken link or something hard to understand? Let us know.',
     correctionsTitle: 'How corrections work',
-    correctionsText: 'Every report is checked against the official source, and mistakes on PolicyExplained are fixed as soon as possible. Bill details come straight from Congress.gov, so an error there is corrected when Congress.gov updates its record.',
+    correctionsText: 'Every report is checked against the official source, and mistakes on Policy Explained are fixed as soon as possible. Bill details come straight from Congress.gov, so an error there is corrected when Congress.gov updates its record.',
     footer: 'Report a problem',
     aboutLink: 'Found a mistake? Report a problem',
   },
@@ -438,18 +438,18 @@ export const en = {
   },
 
   about: {
-    title: 'About PolicyExplained',
+    title: 'About Policy Explained',
     mission: 'Expanding civic access for everyone',
-    missionText: 'PolicyExplained makes legislation and policy easy to find and understand, so anyone who wants to can feel informed and empowered to take part.',
+    missionText: 'Policy Explained makes legislation and policy easy to find and understand, so anyone can feel informed and empowered to take part.',
     sections: [
-      { title: 'What you can do here', text: 'Look up the bills Congress is working on, find who represents you by entering your address, follow bills and officials on your own Dashboard, and learn how Congress works, in 19 languages.' },
-      { title: 'Independent and nonpartisan', text: 'PolicyExplained is an independent project. It has no ties to any political party, candidate, campaign or government agency, and it does not tell you what to think about a bill. Even the colors stay away from party red and blue.' },
-      { title: 'Where the information comes from', text: 'Bills and members of Congress come from Congress.gov, the official site run by the Library of Congress. Official bill summaries are written by the Congressional Research Service. Address lookups use the U.S. Census Bureau. Every bill page links to its official record.' },
-      { title: 'How AI is used', text: 'AI is used only to translate pages into other languages. It does not write or summarize bills. The English text is always the official version, and every translated bill page has a link to see the English.' },
-      { title: 'How the site is funded', text: 'PolicyExplained is supported by readers on Patreon. There are no ads on the site.' },
+      { title: 'What you can do here', text: 'Look up the bills Congress is working on, find out who represents you, follow bills and officials on your own Dashboard, and learn how Congress works. The site is available in 19 languages.' },
+      { title: 'Independent and nonpartisan', text: 'Policy Explained is an independent project. It has no ties to any political party, candidate, campaign, or government agency, and it does not tell you what to think about any bill. Even the site’s colors avoid party red and blue.' },
+      { title: 'Where the information comes from', text: 'Information about bills and members of Congress comes from Congress.gov, the official website run by the Library of Congress. The Congressional Research Service writes the official bill summaries, and address searches use the U.S. Census Bureau. Every bill page links to its official record.' },
+      { title: 'How AI is used', text: 'AI is used only to translate pages into other languages. It never writes or summarizes bills. The English text is always the official version, and every translated bill page links back to the English.' },
+      { title: 'How the site is funded', text: 'Policy Explained is supported by readers on Patreon, and the site has no ads.' },
     ],
-    patreon: 'Support PolicyExplained on Patreon',
-    learnMore: 'See how to check a claim and our list of trusted sources',
+    patreon: 'Support Policy Explained on Patreon',
+    learnMore: 'Learn how to check a claim, and see our list of trusted sources',
   },
 
   notFound: {

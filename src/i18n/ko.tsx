@@ -29,7 +29,7 @@ const ko: Messages = {
 
   header: {
     openMenu: '메뉴 열기',
-    homeLabel: 'PolicyExplained 홈페이지',
+    homeLabel: 'Policy Explained 홈페이지',
     searchPlaceholder: '법안 검색...',
     searchShort: '검색', // shorter hint for phones
     searchLabel: '법안 검색',
@@ -311,7 +311,7 @@ const ko: Messages = {
     sourcesTitle: '이 정보의 출처',
     sourceData: '법안 정보는 미국 의회도서관이 운영하는 연방 입법 공식 웹사이트인 Congress.gov에서 가져옵니다.',
     sourceSummary: '공식 요약은 의회를 위해 일하는 초당파 기관인 의회조사국(CRS)이 작성합니다.',
-    aiNote: 'PolicyExplained는 AI로 법안을 작성하거나 요약하지 않습니다. AI는 페이지를 다른 언어로 번역하는 데만 쓰이며, 영어 원문이 항상 공식 버전입니다.',
+    aiNote: 'Policy Explained는 AI로 법안을 작성하거나 요약하지 않습니다. AI는 페이지를 다른 언어로 번역하는 데만 쓰이며, 영어 원문이 항상 공식 버전입니다.',
     lastUpdated: (date: string) => `Congress.gov 최종 업데이트: ${date}`,
   },
 
@@ -425,7 +425,7 @@ const ko: Messages = {
   privacy: {
     title: '개인정보 보호',
     updated: (date: string) => `최종 업데이트: ${date}`,
-    intro: 'PolicyExplained는 여러분에 관한 정보를 최소한으로만 보관합니다. 이 페이지는 사이트가 무엇을 저장하고, 다른 서비스에 무엇을 보내며, 여러분이 무엇을 삭제할 수 있는지 설명합니다.',
+    intro: 'Policy Explained는 여러분에 관한 정보를 최소한으로만 보관합니다. 이 페이지는 사이트가 무엇을 저장하고, 다른 서비스에 무엇을 보내며, 여러분이 무엇을 삭제할 수 있는지 설명합니다.',
     sections: [
       {
         title: '둘러보기만 할 때',
@@ -440,14 +440,14 @@ const ko: Messages = {
         title: '주소를 검색할 때',
         items: [
           '저희 서버가 선거구를 찾기 위해 주소를 미국 인구조사국 주소 검색 서비스로 보냅니다. 인구조사국은 주소를 보지만 여러분이 누구인지는 알지 못합니다.',
-          'PolicyExplained는 주소를 저장하지 않습니다.',
+          'Policy Explained는 주소를 저장하지 않습니다.',
         ],
       },
       {
         title: '계정을 만들 때',
         items: [
-          '로그인은 Google Firebase가 처리하며, 이메일 주소와 Google로 로그인한 경우 이름을 보관합니다. 비밀번호는 Firebase로 바로 전달되며 PolicyExplained는 절대 저장하지 않습니다.',
-          'PolicyExplained는 계정 ID를 여러분이 팔로우하는 법안 및 공직자와 함께 저장합니다.',
+          '로그인은 Google Firebase가 처리하며, 이메일 주소와 Google로 로그인한 경우 이름을 보관합니다. 비밀번호는 Firebase로 바로 전달되며 Policy Explained는 절대 저장하지 않습니다.',
+          'Policy Explained는 계정 ID를 여러분이 팔로우하는 법안 및 공직자와 함께 저장합니다.',
           '대시보드에 선거구를 저장하면 주와 선거구 번호만 저장되며, 거리 주소는 절대 저장되지 않습니다.',
           '팔로우 항목과 저장한 선거구는 언제든 대시보드에서 삭제할 수 있습니다. 계정을 삭제하려면 문제 신고 페이지에서 요청을 보내 주세요.',
         ],
@@ -467,9 +467,9 @@ const ko: Messages = {
         ],
       },
       {
-        title: 'PolicyExplained가 하지 않는 일',
+        title: 'Policy Explained가 하지 않는 일',
         items: [
-          'PolicyExplained는 여러분의 정보를 판매하지 않으며, 광고도 없습니다.',
+          'Policy Explained는 여러분의 정보를 판매하지 않으며, 광고도 없습니다.',
           '사이트는 Cloudflare에서 운영되며, 다른 웹 호스팅처럼 페이지를 보여 주기 위해 접속을 처리합니다.',
         ],
       },
@@ -525,7 +525,7 @@ const ko: Messages = {
     pageTitle: '문제 신고',
     pageIntro: '오류, 작동하지 않는 링크, 이해하기 어려운 내용을 발견하셨나요? 알려 주세요.',
     correctionsTitle: '정정 방식',
-    correctionsText: '모든 신고는 공식 출처와 대조해 확인하며, PolicyExplained의 오류는 최대한 빨리 바로잡습니다. 법안 정보는 Congress.gov에서 직접 가져오므로, 그곳의 오류는 Congress.gov가 기록을 업데이트할 때 바로잡힙니다.',
+    correctionsText: '모든 신고는 공식 출처와 대조해 확인하며, Policy Explained의 오류는 최대한 빨리 바로잡습니다. 법안 정보는 Congress.gov에서 직접 가져오므로, 그곳의 오류는 Congress.gov가 기록을 업데이트할 때 바로잡힙니다.',
     footer: '문제 신고',
     aboutLink: '오류를 발견하셨나요? 문제 신고',
   },
@@ -537,17 +537,17 @@ const ko: Messages = {
   },
 
   about: {
-    title: 'PolicyExplained 소개',
+    title: 'Policy Explained 소개',
     mission: '모두를 위한 시민 참여의 문을 넓힙니다',
-    missionText: 'PolicyExplained는 법과 정책을 쉽게 찾고 이해할 수 있게 하여, 원하는 누구나 충분히 알고 자신 있게 참여할 수 있도록 돕습니다.',
+    missionText: 'Policy Explained는 법과 정책을 쉽게 찾고 이해할 수 있게 하여, 원하는 누구나 충분히 알고 자신 있게 참여할 수 있도록 돕습니다.',
     sections: [
       { title: '여기서 할 수 있는 일', text: '의회가 다루는 법안을 찾아보고, 주소를 입력해 나를 대표하는 의원을 확인하고, 내 대시보드에서 법안과 공직자를 팔로우하고, 의회가 어떻게 움직이는지 배울 수 있습니다. 19개 언어로 제공됩니다.' },
-      { title: '독립적이고 초당파적입니다', text: 'PolicyExplained는 독립 프로젝트입니다. 어떤 정당, 후보, 선거 운동, 정부 기관과도 관계가 없으며, 법안에 대해 어떻게 생각하라고 말하지 않습니다. 사이트 색상도 정당의 빨강과 파랑을 피했습니다.' },
+      { title: '독립적이고 초당파적입니다', text: 'Policy Explained는 독립 프로젝트입니다. 어떤 정당, 후보, 선거 운동, 정부 기관과도 관계가 없으며, 법안에 대해 어떻게 생각하라고 말하지 않습니다. 사이트 색상도 정당의 빨강과 파랑을 피했습니다.' },
       { title: '정보의 출처', text: '법안과 의원 정보는 의회도서관이 운영하는 공식 사이트 Congress.gov에서 가져옵니다. 공식 법안 요약은 의회조사국이 작성합니다. 주소 검색은 미국 인구조사국 서비스를 사용합니다. 모든 법안 페이지에는 공식 기록 링크가 있습니다.' },
       { title: 'AI 사용 방식', text: 'AI는 페이지를 다른 언어로 번역하는 데만 쓰입니다. 법안을 작성하거나 요약하지 않습니다. 영어 원문이 항상 공식 버전이며, 번역된 모든 페이지에 영어 원문 보기 링크가 있습니다.' },
-      { title: '운영 자금', text: 'PolicyExplained는 Patreon 후원자들의 지원으로 운영됩니다. 사이트에는 광고가 없습니다.' },
+      { title: '운영 자금', text: 'Policy Explained는 Patreon 후원자들의 지원으로 운영됩니다. 사이트에는 광고가 없습니다.' },
     ],
-    patreon: 'Patreon에서 PolicyExplained 후원하기',
+    patreon: 'Patreon에서 Policy Explained 후원하기',
     learnMore: '주장을 확인하는 방법과 신뢰할 수 있는 출처 목록 보기',
   },
 

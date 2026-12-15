@@ -39,7 +39,7 @@ const pl: Messages = {
 
   header: {
     openMenu: 'Otwórz menu',
-    homeLabel: 'Strona główna PolicyExplained',
+    homeLabel: 'Strona główna Policy Explained',
     searchPlaceholder: 'Szukaj projektów ustaw...',
     searchShort: 'Szukaj', // shorter hint for phones
     searchLabel: 'Szukaj projektów ustaw',
@@ -289,7 +289,7 @@ const pl: Messages = {
     sourcesTitle: 'Skąd pochodzą te informacje',
     sourceData: 'Dane o projekcie pochodzą z Congress.gov, oficjalnej strony z prawodawstwem federalnym, prowadzonej przez Bibliotekę Kongresu.',
     sourceSummary: 'Oficjalne streszczenie pisze Congressional Research Service (CRS), bezpartyjne biuro pracujące dla Kongresu.',
-    aiNote: 'PolicyExplained nie używa sztucznej inteligencji do pisania ani streszczania projektów ustaw. Służy ona wyłącznie do tłumaczenia stron na inne języki, a tekst angielski jest zawsze wersją oficjalną.',
+    aiNote: 'Policy Explained nie używa sztucznej inteligencji do pisania ani streszczania projektów ustaw. Służy ona wyłącznie do tłumaczenia stron na inne języki, a tekst angielski jest zawsze wersją oficjalną.',
     lastUpdated: (date: string) => `Congress.gov ostatnio zaktualizował ten projekt ${date}.`,
   },
 
@@ -404,7 +404,7 @@ const pl: Messages = {
   privacy: {
     title: 'Prywatność',
     updated: (date: string) => `Ostatnia aktualizacja: ${date}`,
-    intro: 'PolicyExplained przechowuje o tobie jak najmniej informacji. Ta strona wyjaśnia, co zapisuje serwis, co wysyła do innych usług i co możesz usunąć.',
+    intro: 'Policy Explained przechowuje o tobie jak najmniej informacji. Ta strona wyjaśnia, co zapisuje serwis, co wysyła do innych usług i co możesz usunąć.',
     sections: [
       {
         title: 'Jeśli tylko przeglądasz',
@@ -419,14 +419,14 @@ const pl: Messages = {
         title: 'Jeśli wyszukujesz swój adres',
         items: [
           'Nasz serwer wysyła twój adres do wyszukiwarki adresów U.S. Census Bureau, by znaleźć twój okręg. Census Bureau widzi adres, ale nie wie, kim jesteś.',
-          'PolicyExplained nie zapisuje adresu.',
+          'Policy Explained nie zapisuje adresu.',
         ],
       },
       {
         title: 'Jeśli zakładasz konto',
         items: [
-          'Logowanie obsługuje Google Firebase, które przechowuje twój adres e-mail, a przy logowaniu przez Google także imię i nazwisko. Hasło trafia prosto do Firebase i PolicyExplained nigdy go nie zapisuje.',
-          'PolicyExplained zapisuje identyfikator twojego konta razem z obserwowanymi projektami i politykami.',
+          'Logowanie obsługuje Google Firebase, które przechowuje twój adres e-mail, a przy logowaniu przez Google także imię i nazwisko. Hasło trafia prosto do Firebase i Policy Explained nigdy go nie zapisuje.',
+          'Policy Explained zapisuje identyfikator twojego konta razem z obserwowanymi projektami i politykami.',
           'Jeśli zapiszesz swój okręg na Panelu, zapisywany jest tylko stan i numer okręgu, nigdy twój adres.',
           'W każdej chwili możesz usunąć obserwowane pozycje i zapisany okręg ze swojego Panelu. Aby usunąć konto, wyślij prośbę przez stronę Zgłoś problem.',
         ],
@@ -446,9 +446,9 @@ const pl: Messages = {
         ],
       },
       {
-        title: 'Czego PolicyExplained nie robi',
+        title: 'Czego Policy Explained nie robi',
         items: [
-          'PolicyExplained nie sprzedaje twoich danych i nie wyświetla reklam.',
+          'Policy Explained nie sprzedaje twoich danych i nie wyświetla reklam.',
           'Serwis działa na Cloudflare, który obsługuje twoje połączenie, by dostarczać strony, jak każdy hosting.',
         ],
       },
@@ -504,7 +504,7 @@ const pl: Messages = {
     pageTitle: 'Zgłoś problem',
     pageIntro: 'Znalazłeś błąd, niedziałający link albo coś niezrozumiałego? Daj nam znać.',
     correctionsTitle: 'Jak poprawiamy błędy',
-    correctionsText: 'Każde zgłoszenie sprawdzamy w oficjalnym źródle, a błędy w PolicyExplained poprawiamy jak najszybciej. Dane o projektach pochodzą bezpośrednio z Congress.gov, więc błąd w nich zostanie poprawiony, gdy Congress.gov zaktualizuje swój zapis.',
+    correctionsText: 'Każde zgłoszenie sprawdzamy w oficjalnym źródle, a błędy w Policy Explained poprawiamy jak najszybciej. Dane o projektach pochodzą bezpośrednio z Congress.gov, więc błąd w nich zostanie poprawiony, gdy Congress.gov zaktualizuje swój zapis.',
     footer: 'Zgłoś problem',
     aboutLink: 'Znalazłeś błąd? Zgłoś problem',
   },
@@ -516,17 +516,17 @@ const pl: Messages = {
   },
 
   about: {
-    title: 'O PolicyExplained',
+    title: 'O Policy Explained',
     mission: 'Dostęp do życia obywatelskiego dla wszystkich',
-    missionText: 'PolicyExplained sprawia, że prawo i polityka publiczna są łatwe do znalezienia i zrozumienia, aby każdy, kto chce, mógł czuć się poinformowany i gotowy do działania.',
+    missionText: 'Policy Explained sprawia, że prawo i polityka publiczna są łatwe do znalezienia i zrozumienia, aby każdy, kto chce, mógł czuć się poinformowany i gotowy do działania.',
     sections: [
       { title: 'Co możesz tu zrobić', text: 'Sprawdzić projekty ustaw, nad którymi pracuje Kongres, wpisać adres i dowiedzieć się, kto cię reprezentuje, śledzić projekty i polityków na własnym Panelu oraz poznać działanie Kongresu, w 19 językach.' },
-      { title: 'Niezależny i bezpartyjny', text: 'PolicyExplained to niezależny projekt. Nie ma powiązań z żadną partią, kandydatem, kampanią ani urzędem i nie mówi, co myśleć o projekcie ustawy. Nawet kolory omijają partyjną czerwień i błękit.' },
+      { title: 'Niezależny i bezpartyjny', text: 'Policy Explained to niezależny projekt. Nie ma powiązań z żadną partią, kandydatem, kampanią ani urzędem i nie mówi, co myśleć o projekcie ustawy. Nawet kolory omijają partyjną czerwień i błękit.' },
       { title: 'Skąd pochodzą informacje', text: 'Projekty ustaw i członkowie Kongresu pochodzą z Congress.gov, oficjalnej strony prowadzonej przez Bibliotekę Kongresu. Oficjalne streszczenia pisze Congressional Research Service. Wyszukiwanie po adresie korzysta z U.S. Census Bureau. Każda strona projektu ma link do oficjalnego zapisu.' },
       { title: 'Jak używana jest sztuczna inteligencja', text: 'Sztuczna inteligencja służy wyłącznie do tłumaczenia stron na inne języki. Nie pisze ani nie streszcza projektów ustaw. Tekst angielski jest zawsze wersją oficjalną, a każda przetłumaczona strona ma link do wersji angielskiej.' },
-      { title: 'Jak finansowana jest strona', text: 'PolicyExplained wspierają czytelnicy w serwisie Patreon. Na stronie nie ma reklam.' },
+      { title: 'Jak finansowana jest strona', text: 'Policy Explained wspierają czytelnicy w serwisie Patreon. Na stronie nie ma reklam.' },
     ],
-    patreon: 'Wesprzyj PolicyExplained na Patreonie',
+    patreon: 'Wesprzyj Policy Explained na Patreonie',
     learnMore: 'Zobacz, jak sprawdzić informację, i naszą listę wiarygodnych źródeł',
   },
 

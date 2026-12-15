@@ -29,7 +29,7 @@ const ht: Messages = {
 
   header: {
     openMenu: 'Louvri meni an',
-    homeLabel: 'Paj akèy PolicyExplained',
+    homeLabel: 'Paj akèy Policy Explained',
     searchPlaceholder: 'Chèche pwojè lwa...',
     searchShort: 'Chèche', // shorter hint for phones
     searchLabel: 'Chèche pwojè lwa',
@@ -278,7 +278,7 @@ const ht: Messages = {
     sourcesTitle: 'Ki kote enfòmasyon sa yo soti',
     sourceData: 'Enfòmasyon sou pwojè lwa a soti nan Congress.gov, sit ofisyèl lejislasyon federal la, ke Bibliyotèk Kongrè a jere.',
     sourceSummary: 'Se Congressional Research Service (CRS) ki ekri rezime ofisyèl la, yon biwo ki pa pran pati pou okenn pati politik e ki travay pou Kongrè a.',
-    aiNote: 'PolicyExplained pa itilize entèlijans atifisyèl pou ekri oswa rezime pwojè lwa. Li sèvi ak li sèlman pou tradui paj yo nan lòt lang, e tèks angle a toujou vèsyon ofisyèl la.',
+    aiNote: 'Policy Explained pa itilize entèlijans atifisyèl pou ekri oswa rezime pwojè lwa. Li sèvi ak li sèlman pou tradui paj yo nan lòt lang, e tèks angle a toujou vèsyon ofisyèl la.',
     lastUpdated: (date: string) => `Dènye fwa Congress.gov mete pwojè sa a ajou se ${date}.`,
   },
 
@@ -392,7 +392,7 @@ const ht: Messages = {
   privacy: {
     title: 'Vi prive',
     updated: (date: string) => `Dènye mizajou: ${date}`,
-    intro: 'PolicyExplained kenbe pi piti enfòmasyon posib sou ou. Paj sa a esplike sa sit la kenbe, sa li voye bay lòt sèvis, ak sa ou ka efase.',
+    intro: 'Policy Explained kenbe pi piti enfòmasyon posib sou ou. Paj sa a esplike sa sit la kenbe, sa li voye bay lòt sèvis, ak sa ou ka efase.',
     sections: [
       {
         title: 'Si ou jis ap gade',
@@ -407,14 +407,14 @@ const ht: Messages = {
         title: 'Si ou chèche adrès ou',
         items: [
           'Sèvè nou an voye adrès ou bay sèvis rechèch adrès Biwo Resansman Etazini pou jwenn distri ou. Biwo Resansman an wè adrès la, men li pa konnen kiyès ou ye.',
-          'PolicyExplained pa kenbe adrès la.',
+          'Policy Explained pa kenbe adrès la.',
         ],
       },
       {
         title: 'Si ou kreye yon kont',
         items: [
-          'Se Google Firebase ki jere koneksyon an. Li kenbe imèl ou, ak non ou si ou konekte ak Google. Modpas ou ale dirèkteman nan Firebase e PolicyExplained pa janm kenbe l.',
-          'PolicyExplained kenbe nimewo idantifikasyon kont ou ansanm ak pwojè lwa ak ofisyèl ou swiv yo.',
+          'Se Google Firebase ki jere koneksyon an. Li kenbe imèl ou, ak non ou si ou konekte ak Google. Modpas ou ale dirèkteman nan Firebase e Policy Explained pa janm kenbe l.',
+          'Policy Explained kenbe nimewo idantifikasyon kont ou ansanm ak pwojè lwa ak ofisyèl ou swiv yo.',
           'Si ou anrejistre distri ou sou Tablo de bò ou, se sèlman eta a ak nimewo distri a ki kenbe, pa janm adrès ou.',
           'Ou ka retire sa ou swiv ak distri ou anrejistre sou Tablo de bò ou nenpòt ki lè. Pou efase kont ou, voye yon demann sou paj Rapòte yon pwoblèm nan.',
         ],
@@ -434,9 +434,9 @@ const ht: Messages = {
         ],
       },
       {
-        title: 'Sa PolicyExplained pa fè',
+        title: 'Sa Policy Explained pa fè',
         items: [
-          'PolicyExplained pa vann enfòmasyon ou, e pa gen piblisite.',
+          'Policy Explained pa vann enfòmasyon ou, e pa gen piblisite.',
           'Sit la mache sou Cloudflare, ki jere koneksyon ou pou montre paj yo, tankou nenpòt sèvis ebèjman.',
         ],
       },
@@ -492,7 +492,7 @@ const ht: Messages = {
     pageTitle: 'Rapòte yon pwoblèm',
     pageIntro: 'Ou jwenn yon erè, yon lyen ki pa mache oswa yon bagay ki difisil pou konprann? Fè nou konnen.',
     correctionsTitle: 'Kijan nou fè koreksyon',
-    correctionsText: 'Nou verifye chak rapò ak sous ofisyèl la, e nou korije erè sou PolicyExplained pi vit posib. Enfòmasyon sou pwojè lwa yo soti dirèkteman nan Congress.gov, kidonk yon erè la a ap korije lè Congress.gov mete dosye a ajou.',
+    correctionsText: 'Nou verifye chak rapò ak sous ofisyèl la, e nou korije erè sou Policy Explained pi vit posib. Enfòmasyon sou pwojè lwa yo soti dirèkteman nan Congress.gov, kidonk yon erè la a ap korije lè Congress.gov mete dosye a ajou.',
     footer: 'Rapòte yon pwoblèm',
     aboutLink: 'Ou jwenn yon erè? Rapòte l',
   },
@@ -504,17 +504,17 @@ const ht: Messages = {
   },
 
   about: {
-    title: 'Konsènan PolicyExplained',
+    title: 'Konsènan Policy Explained',
     mission: 'Louvri aksè sivik pou tout moun',
-    missionText: 'PolicyExplained fè lwa ak politik piblik fasil pou jwenn e pou konprann, pou nenpòt moun ki vle ka santi yo enfòme e gen kouraj pou patisipe.',
+    missionText: 'Policy Explained fè lwa ak politik piblik fasil pou jwenn e pou konprann, pou nenpòt moun ki vle ka santi yo enfòme e gen kouraj pou patisipe.',
     sections: [
       { title: 'Sa ou ka fè isit la', text: 'Gade pwojè lwa Kongrè a ap travay sou yo, chèche konnen kiyès ki reprezante ou lè ou antre adrès ou, swiv pwojè lwa ak ofisyèl sou pwòp Tablo ou, epi aprann kijan Kongrè a mache, nan 19 lang.' },
-      { title: 'Endepandan e san pati pri', text: 'PolicyExplained se yon pwojè endepandan. Li pa gen okenn lyen ak okenn pati politik, kandida, kanpay oswa ajans gouvènman, e li pa di ou sa pou ou panse sou yon pwojè lwa. Menm koulè yo evite wouj ak ble pati yo.' },
+      { title: 'Endepandan e san pati pri', text: 'Policy Explained se yon pwojè endepandan. Li pa gen okenn lyen ak okenn pati politik, kandida, kanpay oswa ajans gouvènman, e li pa di ou sa pou ou panse sou yon pwojè lwa. Menm koulè yo evite wouj ak ble pati yo.' },
       { title: 'Ki kote enfòmasyon yo soti', text: 'Pwojè lwa ak manm Kongrè yo soti nan Congress.gov, sit ofisyèl Bibliyotèk Kongrè a jere. Se Congressional Research Service ki ekri rezime ofisyèl yo. Rechèch pa adrès la itilize Biwo Resansman Etazini. Chak paj pwojè lwa gen yon lyen pou dosye ofisyèl li.' },
       { title: 'Kijan nou itilize entèlijans atifisyèl', text: 'Nou itilize entèlijans atifisyèl sèlman pou tradui paj yo nan lòt lang. Li pa ekri ni rezime pwojè lwa. Tèks angle a toujou vèsyon ofisyèl la, e chak paj ki tradui gen yon lyen pou wè vèsyon angle a.' },
-      { title: 'Kijan sit la jwenn lajan', text: 'Se lektè sou Patreon ki soutni PolicyExplained. Pa gen piblisite sou sit la.' },
+      { title: 'Kijan sit la jwenn lajan', text: 'Se lektè sou Patreon ki soutni Policy Explained. Pa gen piblisite sou sit la.' },
     ],
-    patreon: 'Soutni PolicyExplained sou Patreon',
+    patreon: 'Soutni Policy Explained sou Patreon',
     learnMore: 'Gade kijan pou verifye yon deklarasyon ak lis sous serye nou yo',
   },
 

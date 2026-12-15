@@ -71,7 +71,7 @@ const Header = ({ handleDrawerToggle }: HeaderProps) => {
             component="span"
             sx={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.01em', whiteSpace: 'nowrap', display: { xs: 'none', sm: 'inline' } }}
           >
-            PolicyExplained
+            Policy Explained
           </Typography>
         </Box>
 

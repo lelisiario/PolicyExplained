@@ -29,7 +29,7 @@ const it: Messages = {
 
   header: {
     openMenu: 'Apri il menu',
-    homeLabel: 'Pagina iniziale di PolicyExplained',
+    homeLabel: 'Pagina iniziale di Policy Explained',
     searchPlaceholder: 'Cerca proposte di legge...',
     searchShort: 'Cerca', // shorter hint for phones
     searchLabel: 'Cerca proposte di legge',
@@ -269,7 +269,7 @@ const it: Messages = {
     sourcesTitle: 'Da dove vengono queste informazioni',
     sourceData: 'I dati sul disegno di legge vengono da Congress.gov, il sito ufficiale della legislazione federale, gestito dalla Biblioteca del Congresso.',
     sourceSummary: 'Il riassunto ufficiale è scritto dal Congressional Research Service (CRS), un ufficio apartitico che lavora per il Congresso.',
-    aiNote: 'PolicyExplained non usa l’intelligenza artificiale per scrivere o riassumere i disegni di legge. La usa solo per tradurre le pagine in altre lingue, e il testo inglese è sempre la versione ufficiale.',
+    aiNote: 'Policy Explained non usa l’intelligenza artificiale per scrivere o riassumere i disegni di legge. La usa solo per tradurre le pagine in altre lingue, e il testo inglese è sempre la versione ufficiale.',
     lastUpdated: (date: string) => `Congress.gov ha aggiornato questo disegno di legge l’ultima volta il ${date}.`,
   },
 
@@ -384,7 +384,7 @@ const it: Messages = {
   privacy: {
     title: 'Privacy',
     updated: (date: string) => `Ultimo aggiornamento: ${date}`,
-    intro: 'PolicyExplained conserva meno informazioni possibili su di te. Questa pagina spiega cosa salva il sito, cosa invia ad altri servizi e cosa puoi cancellare.',
+    intro: 'Policy Explained conserva meno informazioni possibili su di te. Questa pagina spiega cosa salva il sito, cosa invia ad altri servizi e cosa puoi cancellare.',
     sections: [
       {
         title: 'Se navighi soltanto',
@@ -399,14 +399,14 @@ const it: Messages = {
         title: 'Se cerchi il tuo indirizzo',
         items: [
           'Il nostro server invia il tuo indirizzo al servizio di ricerca indirizzi dello U.S. Census Bureau per trovare il tuo distretto. Il Census Bureau vede l’indirizzo, ma non sa chi sei.',
-          'PolicyExplained non salva l’indirizzo.',
+          'Policy Explained non salva l’indirizzo.',
         ],
       },
       {
         title: 'Se crei un account',
         items: [
-          'L’accesso è gestito da Google Firebase, che conserva il tuo indirizzo email, e il tuo nome se accedi con Google. La password va direttamente a Firebase e PolicyExplained non la salva mai.',
-          'PolicyExplained salva l’ID del tuo account insieme ai disegni di legge e ai funzionari che segui.',
+          'L’accesso è gestito da Google Firebase, che conserva il tuo indirizzo email, e il tuo nome se accedi con Google. La password va direttamente a Firebase e Policy Explained non la salva mai.',
+          'Policy Explained salva l’ID del tuo account insieme ai disegni di legge e ai funzionari che segui.',
           'Se salvi il tuo distretto nel Pannello, vengono conservati solo lo stato e il numero del distretto, mai il tuo indirizzo.',
           'Puoi togliere gli elementi seguiti e il distretto salvato dal Pannello in qualsiasi momento. Per cancellare l’account, invia una richiesta dalla pagina Segnala un problema.',
         ],
@@ -426,9 +426,9 @@ const it: Messages = {
         ],
       },
       {
-        title: 'Cosa PolicyExplained non fa',
+        title: 'Cosa Policy Explained non fa',
         items: [
-          'PolicyExplained non vende le tue informazioni e non ha pubblicità.',
+          'Policy Explained non vende le tue informazioni e non ha pubblicità.',
           'Il sito funziona su Cloudflare, che gestisce la tua connessione per mostrare le pagine, come qualsiasi servizio di hosting.',
         ],
       },
@@ -484,7 +484,7 @@ const it: Messages = {
     pageTitle: 'Segnala un problema',
     pageIntro: 'Hai trovato un errore, un link che non funziona o qualcosa di difficile da capire? Faccelo sapere.',
     correctionsTitle: 'Come funzionano le correzioni',
-    correctionsText: 'Ogni segnalazione viene verificata con la fonte ufficiale e gli errori su PolicyExplained vengono corretti il prima possibile. I dati sui disegni di legge vengono direttamente da Congress.gov, quindi un errore lì viene corretto quando Congress.gov aggiorna il suo archivio.',
+    correctionsText: 'Ogni segnalazione viene verificata con la fonte ufficiale e gli errori su Policy Explained vengono corretti il prima possibile. I dati sui disegni di legge vengono direttamente da Congress.gov, quindi un errore lì viene corretto quando Congress.gov aggiorna il suo archivio.',
     footer: 'Segnala un problema',
     aboutLink: 'Hai trovato un errore? Segnalalo',
   },
@@ -496,17 +496,17 @@ const it: Messages = {
   },
 
   about: {
-    title: 'Informazioni su PolicyExplained',
+    title: 'Informazioni su Policy Explained',
     mission: 'Ampliare l’accesso civico per tutti',
-    missionText: 'PolicyExplained rende leggi e politiche pubbliche facili da trovare e da capire, così che chiunque lo desideri possa sentirsi informato e in grado di partecipare.',
+    missionText: 'Policy Explained rende leggi e politiche pubbliche facili da trovare e da capire, così che chiunque lo desideri possa sentirsi informato e in grado di partecipare.',
     sections: [
       { title: 'Cosa puoi fare qui', text: 'Consultare i disegni di legge su cui lavora il Congresso, scoprire chi ti rappresenta inserendo il tuo indirizzo, seguire disegni di legge e funzionari nella tua Dashboard e imparare come funziona il Congresso, in 19 lingue.' },
-      { title: 'Indipendente e apartitico', text: 'PolicyExplained è un progetto indipendente. Non ha legami con partiti politici, candidati, campagne o enti governativi, e non ti dice cosa pensare di un disegno di legge. Anche i colori evitano il rosso e il blu dei partiti.' },
+      { title: 'Indipendente e apartitico', text: 'Policy Explained è un progetto indipendente. Non ha legami con partiti politici, candidati, campagne o enti governativi, e non ti dice cosa pensare di un disegno di legge. Anche i colori evitano il rosso e il blu dei partiti.' },
       { title: 'Da dove vengono le informazioni', text: 'I disegni di legge e i membri del Congresso vengono da Congress.gov, il sito ufficiale gestito dalla Biblioteca del Congresso. I riassunti ufficiali sono scritti dal Congressional Research Service. La ricerca per indirizzo usa lo U.S. Census Bureau. Ogni pagina di un disegno di legge rimanda al suo documento ufficiale.' },
       { title: 'Come viene usata l’intelligenza artificiale', text: 'L’intelligenza artificiale serve solo a tradurre le pagine in altre lingue. Non scrive né riassume i disegni di legge. Il testo inglese è sempre la versione ufficiale e ogni pagina tradotta ha un link per vedere l’inglese.' },
-      { title: 'Come si finanzia il sito', text: 'PolicyExplained è sostenuto dai lettori su Patreon. Sul sito non ci sono pubblicità.' },
+      { title: 'Come si finanzia il sito', text: 'Policy Explained è sostenuto dai lettori su Patreon. Sul sito non ci sono pubblicità.' },
     ],
-    patreon: 'Sostieni PolicyExplained su Patreon',
+    patreon: 'Sostieni Policy Explained su Patreon',
     learnMore: 'Scopri come verificare un’affermazione e la nostra lista di fonti affidabili',
   },
 

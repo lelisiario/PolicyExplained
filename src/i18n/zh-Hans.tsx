@@ -28,7 +28,7 @@ const zhHans: Messages = {
 
   header: {
     openMenu: '打开菜单',
-    homeLabel: 'PolicyExplained 首页',
+    homeLabel: 'Policy Explained 首页',
     searchPlaceholder: '搜索法案……',
     searchShort: '搜索法案', // shorter hint for phones
     searchLabel: '搜索法案',
@@ -303,7 +303,7 @@ const zhHans: Messages = {
     sourcesTitle: '这些信息的来源',
     sourceData: '法案信息来自 Congress.gov，这是由美国国会图书馆运营的联邦立法官方网站。',
     sourceSummary: '官方摘要由国会研究服务处（CRS）撰写，这是一个为国会工作的无党派机构。',
-    aiNote: 'PolicyExplained 不使用人工智能撰写或总结法案。人工智能只用于把页面翻译成其他语言，英文文本始终是官方版本。',
+    aiNote: 'Policy Explained 不使用人工智能撰写或总结法案。人工智能只用于把页面翻译成其他语言，英文文本始终是官方版本。',
     lastUpdated: (date: string) => `Congress.gov 最近一次更新此法案的日期：${date}。`,
   },
 
@@ -417,7 +417,7 @@ const zhHans: Messages = {
   privacy: {
     title: '隐私',
     updated: (date: string) => `最后更新：${date}`,
-    intro: 'PolicyExplained 尽可能少地保存关于你的信息。本页说明网站保存什么、向其他服务发送什么，以及你可以删除什么。',
+    intro: 'Policy Explained 尽可能少地保存关于你的信息。本页说明网站保存什么、向其他服务发送什么，以及你可以删除什么。',
     sections: [
       {
         title: '如果你只是浏览',
@@ -432,14 +432,14 @@ const zhHans: Messages = {
         title: '如果你查询地址',
         items: [
           '我们的服务器会把你的地址发送到美国人口普查局的地址查询服务，以找到你所在的选区。人口普查局能看到地址，但不知道你是谁。',
-          'PolicyExplained 不保存该地址。',
+          'Policy Explained 不保存该地址。',
         ],
       },
       {
         title: '如果你创建账户',
         items: [
-          '登录由 Google Firebase 处理，它会保存你的电子邮件地址；如果你用 Google 登录，还会保存你的姓名。你的密码直接发送给 Firebase，PolicyExplained 从不保存。',
-          'PolicyExplained 会把你的账户 ID 和你关注的法案及官员一起保存。',
+          '登录由 Google Firebase 处理，它会保存你的电子邮件地址；如果你用 Google 登录，还会保存你的姓名。你的密码直接发送给 Firebase，Policy Explained 从不保存。',
+          'Policy Explained 会把你的账户 ID 和你关注的法案及官员一起保存。',
           '如果你在个人主页上保存选区，只会保存州和选区编号，绝不保存你的街道地址。',
           '你可以随时在个人主页上移除关注的项目和已保存的选区。如需删除账户，请在“报告问题”页面提交请求。',
         ],
@@ -459,9 +459,9 @@ const zhHans: Messages = {
         ],
       },
       {
-        title: 'PolicyExplained 不做的事',
+        title: 'Policy Explained 不做的事',
         items: [
-          'PolicyExplained 不出售你的信息，也没有广告。',
+          'Policy Explained 不出售你的信息，也没有广告。',
           '网站运行在 Cloudflare 上，它像任何网站托管服务一样处理你的连接以显示页面。',
         ],
       },
@@ -517,7 +517,7 @@ const zhHans: Messages = {
     pageTitle: '报告问题',
     pageIntro: '发现错误、失效链接或难以理解的内容？请告诉我们。',
     correctionsTitle: '我们如何更正',
-    correctionsText: '每份报告都会对照官方来源核实，PolicyExplained 上的错误会尽快更正。法案信息直接来自 Congress.gov，因此那里的错误会在 Congress.gov 更新记录时得到更正。',
+    correctionsText: '每份报告都会对照官方来源核实，Policy Explained 上的错误会尽快更正。法案信息直接来自 Congress.gov，因此那里的错误会在 Congress.gov 更新记录时得到更正。',
     footer: '报告问题',
     aboutLink: '发现错误？报告问题',
   },
@@ -529,17 +529,17 @@ const zhHans: Messages = {
   },
 
   about: {
-    title: '关于 PolicyExplained',
+    title: '关于 Policy Explained',
     mission: '让每个人都能参与公民生活',
-    missionText: 'PolicyExplained 让法律和政策容易查找、容易理解，让每个愿意了解的人都能获得信息，并有信心参与其中。',
+    missionText: 'Policy Explained 让法律和政策容易查找、容易理解，让每个愿意了解的人都能获得信息，并有信心参与其中。',
     sections: [
       { title: '你可以在这里做什么', text: '查看国会正在审议的法案，输入地址找到代表你的议员，在你自己的仪表板上关注法案和官员，并了解国会如何运作，共有 19 种语言。' },
-      { title: '独立且无党派', text: 'PolicyExplained 是一个独立项目。它与任何政党、候选人、竞选活动或政府机构都没有关系，也不会告诉你该如何看待一项法案。就连网站的颜色也避开了政党的红色和蓝色。' },
+      { title: '独立且无党派', text: 'Policy Explained 是一个独立项目。它与任何政党、候选人、竞选活动或政府机构都没有关系，也不会告诉你该如何看待一项法案。就连网站的颜色也避开了政党的红色和蓝色。' },
       { title: '信息来自哪里', text: '法案和国会议员信息来自由国会图书馆运营的官方网站 Congress.gov。官方法案摘要由国会研究服务处撰写。地址查询使用美国人口普查局的服务。每个法案页面都链接到其官方记录。' },
       { title: '如何使用人工智能', text: '人工智能只用于把页面翻译成其他语言，不会撰写或总结法案。英文文本始终是官方版本，每个翻译页面都有查看英文原文的链接。' },
-      { title: '网站的资金来源', text: 'PolicyExplained 由读者通过 Patreon 支持。网站上没有广告。' },
+      { title: '网站的资金来源', text: 'Policy Explained 由读者通过 Patreon 支持。网站上没有广告。' },
     ],
-    patreon: '在 Patreon 上支持 PolicyExplained',
+    patreon: '在 Patreon 上支持 Policy Explained',
     learnMore: '了解如何核实说法，并查看我们的可信来源列表',
   },
 
