@@ -54,7 +54,9 @@ Today's numbers are on the owner page at `/usage`.
 1. Workers & Pages → Create → Import a repository → `PolicyExplained`.
 2. Project name: `policyexplained-assistant`.
 3. Root directory: `assistant`. Build command: leave empty. Deploy command:
-   `uv run pywrangler deploy`.
+   `uv run pywrangler deploy --config wrangler.jsonc`. The `--config` part
+   matters: without it, wrangler finds the main site's `wrangler.json` one
+   folder up and tries to deploy that instead.
 4. Save and deploy. It has no public address; only the main site can call it.
 5. The main site's `wrangler.json` has a service binding named `ASSISTANT`
    pointing at `policyexplained-assistant`, so once this Worker exists the chat
@@ -63,10 +65,18 @@ Today's numbers are on the owner page at `/usage`.
 To try the chat box design before that, open any page with
 `?assistant=preview`.
 
+## Known gaps
+
+- The site stores each bill's title and latest action, not an official
+  summary of what it does. So the assistant can find a bill like the
+  Medicare for All Act but can't explain what it does yet.
+- Planned: a short, hand-picked list of trusted, nonpartisan sources the
+  assistant could quote for questions bill data alone can't answer.
+
 ## Developing
 
 ```
 uv sync
 uv run pytest            # tests run on regular Python with a stand-in database
-uv run pywrangler dev    # runs the Worker locally (needs Cloudflare login)
+uv run pywrangler dev --config wrangler.jsonc   # runs the Worker locally (needs Cloudflare login)
 ```
