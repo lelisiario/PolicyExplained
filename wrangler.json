@@ -12,6 +12,13 @@
   "ai": {
     "binding": "AI"
   },
+  "ratelimits": [
+    {
+      "name": "ASSISTANT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 6, "period": 60 }
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *", "*/5 * * * *"]
   },

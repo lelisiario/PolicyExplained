@@ -17,6 +17,14 @@ interface Usage {
   resets_at: string;
   by_language: Record<string, number>;
   days: { date: string; used: number }[];
+  assistant?: {
+    enabled: boolean;
+    today: number;
+    cap: number;
+    questions: number;
+    claude_usd: number;
+    days: { date: string; used: number; questions: number; claude_usd: number }[];
+  };
 }
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -31,6 +39,44 @@ function timeUntil(iso: string) {
   const h = Math.floor(ms / 3600000);
   const m = Math.round((ms % 3600000) / 60000);
   return h > 0 ? `in ${h} h ${m} min` : `in ${m} min`;
+}
+
+// The question assistant's share: questions answered today and units used,
+// plus Claude spending when Claude is switched on.
+function AssistantUsage({ assistant }: { assistant: NonNullable<Usage['assistant']> }) {
+  const used = Math.min(assistant.today, assistant.cap);
+  const share = (used / assistant.cap) * 100;
+  return (
+    <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
+      <Typography variant="h6" component="h2" gutterBottom>
+        Question assistant
+      </Typography>
+      {!assistant.enabled && (
+        <Typography sx={{ color: colors.textMuted, mb: 1 }}>
+          The chat button is hidden until the assistant Worker is connected (see assistant/README.md).
+        </Typography>
+      )}
+      <Typography>
+        {fmt(assistant.questions)} {assistant.questions === 1 ? 'question' : 'questions'} today, using {fmt(used)} of{' '}
+        {fmt(assistant.cap)} units.
+      </Typography>
+      <LinearProgress
+        variant="determinate"
+        value={share}
+        aria-label="Share of today's assistant allowance used"
+        sx={{
+          height: 10,
+          borderRadius: 5,
+          my: 2,
+          backgroundColor: colors.chip,
+          '& .MuiLinearProgress-bar': { backgroundColor: share >= 90 ? colors.navy : colors.gold },
+        }}
+      />
+      {assistant.claude_usd > 0 && (
+        <Typography>Claude spending today: ${assistant.claude_usd.toFixed(2)}</Typography>
+      )}
+    </Paper>
+  );
 }
 
 function UsagePage() {
@@ -124,8 +170,9 @@ function UsagePage() {
         Translation usage
       </Typography>
       <Typography sx={{ color: colors.textMuted, mb: 3 }}>
-        Bill translations use Cloudflare's free daily allowance of {fmt(usage.free_limit)} units. The site stops
-        translating at {fmt(usage.cap)} to leave a margin, and shows bills in English until the reset.
+        Cloudflare's free AI allowance is {fmt(usage.free_limit)} units a day. Bill translations may use{' '}
+        {fmt(usage.cap)} of them and the question assistant {fmt(usage.assistant?.cap ?? 4000)}, so neither can use up
+        the other's share. Bills show in English once the translation share is used, until the reset.
       </Typography>
 
       <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
@@ -152,6 +199,8 @@ function UsagePage() {
           {timeUntil(usage.resets_at)}).
         </Typography>
       </Paper>
+
+      {usage.assistant && <AssistantUsage assistant={usage.assistant} />}
 
       <Typography variant="h6" component="h2" gutterBottom>
         Today by language
