@@ -121,7 +121,7 @@ async def _answer(env, db, model, question, history, page_bill, lang, usage, use
     terms = [t for t in (plan.get("search_terms") or []) if isinstance(t, str) and t.strip()][:2]
     numbers = retrieval.find_bill_numbers(question) or _plan_numbers(plan)
     congress = retrieval.find_congress(question)
-    if congress is None and isinstance(plan.get("congress"), int) and plan["congress"] in retrieval.CONGRESSES:
+    if congress is None and isinstance(plan.get("congress"), int) and plan["congress"] in retrieval.kept_congresses():
         congress = plan["congress"]
 
     # 2. Find sources (bills from the database, civics facts from civics.py).

@@ -209,3 +209,19 @@ def test_claude_is_used_only_with_key_and_cap(monkeypatch, db):
     result = run(agent.ask(env, {"question": "How many senators are there?"}, day="2026-12-15", claude_factory=factory))
     assert result["kind"] == "answer" and result["engine"] == "claude"
     assert made == [("sk-test", "claude-opus-5-5", "low")]
+
+
+def test_congress_changes_on_january_3():
+    from datetime import datetime, timezone
+
+    def at(*args):
+        return datetime(*args, tzinfo=timezone.utc)
+
+    assert retrieval.current_congress(at(2026, 12, 25)) == 119
+    assert retrieval.current_congress(at(2027, 1, 1)) == 119
+    assert retrieval.current_congress(at(2027, 1, 3, 16, 59)) == 119
+    assert retrieval.current_congress(at(2027, 1, 3, 17)) == 120
+    assert retrieval.current_congress(at(2028, 6, 1)) == 120
+    assert retrieval.kept_congresses(at(2026, 12, 25)) == (119, 118, 117)
+    assert retrieval.kept_congresses(at(2027, 2, 1)) == (120, 119, 118, 117)
+    assert retrieval.kept_congresses(at(2029, 2, 1)) == (121, 120, 119, 118)

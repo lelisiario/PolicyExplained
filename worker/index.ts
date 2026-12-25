@@ -227,9 +227,15 @@ async function ensurePolicyTodoIndex(env: Env) {
 
 // ---------- Helpers ----------
 
-// The 119th Congress runs 2025-2026, the 120th 2027-2028, and so on.
+// The 119th Congress runs 2025-2026, the 120th 2027-2028, and so on. A new
+// Congress begins at noon Eastern time on January 3 of an odd year (17:00
+// UTC), so January 1 and 2 still belong to the one before it.
 function currentCongress(now = new Date()) {
-  return Math.floor((now.getUTCFullYear() - 1789) / 2) + 1;
+  const year = now.getUTCFullYear();
+  const congress = Math.floor((year - 1789) / 2) + 1;
+  const startsThisYear = year % 2 === 1;
+  const beforeStart = now.getTime() < Date.UTC(year, 0, 3, 17);
+  return startsThisYear && beforeStart ? congress - 1 : congress;
 }
 
 // Turns Congress.gov's latest action text into a simple status people can filter by.
@@ -451,19 +457,75 @@ async function saveBills(env: Env, rawBills: any[], onWrites?: (rows: number) =>
   return statements.length;
 }
 
-// Newest-updated bills across all of Congress.
+// Newest-updated bills across all of Congress. Each run asks only for bills
+// Congress.gov changed since the last run (with two hours to spare), and pages
+// through them, so a busy hour like the first days of a new Congress, when
+// hundreds of bills are introduced at once, isn't cut off at 250. Bills that
+// haven't changed cost no writes (see saveBills). If a busy hour has more than
+// LATEST_PAGES_PER_RUN pages, the next run carries on where this one stopped.
+const LATEST_PAGES_PER_RUN = 6;
+
 async function syncLatest(env: Env): Promise<number> {
   await ensureSchema(env);
-  const data = await congressGet(env, '/bill', { limit: '250', sort: 'updateDate desc' });
   // Skip bills from Congresses the site doesn't keep. Congress.gov sometimes
   // touches the record of an old bill, which would otherwise pull it in.
   const oldest = Math.min(...keptCongresses());
+  const startedAt = Date.now();
+  const from = await getState(env, 'latest_from');
+  let offset = Number(await getState(env, 'latest_offset')) || 0;
+  let saved = 0;
+
+  for (let page = 0; page < LATEST_PAGES_PER_RUN; page++) {
+    const params: Record<string, string> = { limit: '250', sort: 'updateDate desc' };
+    if (from) {
+      params.fromDateTime = from;
+      params.offset = String(offset);
+    }
+    let data: any;
+    try {
+      data = await congressGet(env, '/bill', params);
+    } catch (err) {
+      if (!from) throw err;
+      // If Congress.gov won't take the date filter, fall back to the newest
+      // 250 and start the window again next hour.
+      console.error('Bill update window failed, using the newest 250:', err);
+      await setState(env, 'latest_from', '');
+      await setState(env, 'latest_offset', '0');
+      return saved + (await syncLatestPage(env, oldest));
+    }
+    const raw: any[] = data.bills ?? [];
+    let written = 0;
+    saved += await saveBills(
+      env,
+      raw.filter((b: any) => Number(b?.congress) >= oldest),
+      (rows) => (written = rows)
+    );
+    await addWrites(env, written);
+    offset += raw.length;
+    if (!from || raw.length < 250) {
+      // Caught up: the next run starts two hours before this one began.
+      const nextFrom = new Date(startedAt - 2 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+      await setState(env, 'latest_from', nextFrom);
+      await setState(env, 'latest_offset', '0');
+      return saved;
+    }
+  }
+  await setState(env, 'latest_offset', String(offset));
+  return saved;
+}
+
+async function syncLatestPage(env: Env, oldest: number): Promise<number> {
+  const data = await congressGet(env, '/bill', { limit: '250', sort: 'updateDate desc' });
   const bills = (data.bills ?? []).filter((b: any) => Number(b?.congress) >= oldest);
   return saveBills(env, bills);
 }
 
-// How many Congresses the site keeps: the current one and the two before it.
-const CONGRESSES_TO_KEEP = 3;
+// How many Congresses the site keeps: the current one and the three before
+// it, but never older than FIRST_KEPT_CONGRESS. Until January 3, 2027 that's
+// the 119th, 118th and 117th; from then on the 120th joins them. When the
+// 121st begins in 2029, the 117th is cleared out a little at a time.
+const CONGRESSES_TO_KEEP = 4;
+const FIRST_KEPT_CONGRESS = 117;
 // Pages of 250 bills loaded per hourly run. Each new bill costs about 8 rows
 // written (the bill plus its indexes), and the free plan allows 100,000 rows
 // written a day for the whole site, so loading older bills is also held to a
@@ -473,7 +535,8 @@ const BACKFILL_PAGES_PER_RUN = 1;
 
 function keptCongresses(): number[] {
   const current = currentCongress();
-  return Array.from({ length: CONGRESSES_TO_KEEP }, (_, i) => current - i);
+  const oldest = Math.max(FIRST_KEPT_CONGRESS, current - CONGRESSES_TO_KEEP + 1);
+  return Array.from({ length: current - oldest + 1 }, (_, i) => current - i);
 }
 
 // Works back through the kept Congresses, newest first, 250 bills at a time,
@@ -809,15 +872,24 @@ async function syncCommitteeBills(env: Env): Promise<number> {
 }
 
 // Removes bills from Congresses older than the ones the site keeps, unless
-// someone is tracking that bill.
+// someone is tracking that bill. A whole Congress is about 17,000 bills, and
+// each deleted bill counts as several rows written (the bill and its
+// indexes), so it goes a batch at a time inside the daily write budget
+// rather than all at once.
+const PRUNE_BILLS_PER_RUN = 1000;
+
 async function pruneOldCongresses(env: Env) {
+  if ((await writesToday(env)) >= DAILY_BACKFILL_WRITES) return;
   const oldest = Math.min(...keptCongresses());
-  await env.DB.prepare(
-    `DELETE FROM bills WHERE congress < ?
-       AND id NOT IN (SELECT item_id FROM tracked_items WHERE item_type = 'bill')`
+  const result = await env.DB.prepare(
+    `DELETE FROM bills WHERE id IN (
+       SELECT id FROM bills WHERE congress < ?
+         AND id NOT IN (SELECT item_id FROM tracked_items WHERE item_type = 'bill')
+       LIMIT ?)`
   )
-    .bind(oldest)
+    .bind(oldest, PRUNE_BILLS_PER_RUN)
     .run();
+  await addWrites(env, rowsWritten([result]));
 }
 
 async function syncAll(env: Env) {
@@ -1781,10 +1853,17 @@ async function syncMembers(env: Env): Promise<number> {
 }
 
 // Members change rarely, so refresh them at most once a day.
+// Members are refreshed once a day. In the first two weeks of a new Congress,
+// while members are sworn in and Congress.gov updates its list, they're
+// refreshed every 6 hours instead (about 1,100 rows written each time).
 async function syncMembersIfStale(env: Env): Promise<number> {
   await ensureSchema(env);
   const row = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'members_synced'").first<{ value: string }>();
-  if (row?.value && Date.now() - Date.parse(row.value) < 24 * 60 * 60 * 1000) return 0;
+  const congress = currentCongress();
+  const start = Date.UTC(1789 + (congress - 1) * 2, 0, 3, 17);
+  const newCongress = Date.now() - start < 14 * 24 * 60 * 60 * 1000;
+  const wait = (newCongress ? 6 : 24) * 60 * 60 * 1000;
+  if (row?.value && Date.now() - Date.parse(row.value) < wait) return 0;
   return syncMembers(env);
 }
 
@@ -2407,7 +2486,7 @@ export default {
   },
 
   // Runs on the cron schedule in wrangler.json: refreshes the newest bills,
-  // adds 250 older ones from the current Congress, and refreshes members daily.
+  // adds 250 older ones from the kept Congresses, and refreshes members daily.
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     // Every 5 minutes: look up policy areas, sponsors and committees. Every hour: everything else.
     if (controller.cron === '*/5 * * * *') {

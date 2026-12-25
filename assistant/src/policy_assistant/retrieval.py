@@ -4,11 +4,31 @@ and civics facts from civics.py. Nothing else counts as evidence."""
 import html
 import re
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from . import cf
 from .civics import find_facts
 
-CONGRESSES = (119, 118, 117)  # newest first; the site loads these three
+FIRST_KEPT_CONGRESS = 117  # must match FIRST_KEPT_CONGRESS in worker/index.ts
+CONGRESSES_TO_KEEP = 4  # must match CONGRESSES_TO_KEEP in worker/index.ts
+
+
+def current_congress(now: datetime | None = None) -> int:
+    """The Congress in session. A new one begins at noon Eastern on January 3
+    of an odd year (17:00 UTC), like currentCongress() in worker/index.ts."""
+    now = now or datetime.now(timezone.utc)
+    congress = (now.year - 1789) // 2 + 1
+    if now.year % 2 == 1 and now < datetime(now.year, 1, 3, 17, tzinfo=timezone.utc):
+        return congress - 1
+    return congress
+
+
+def kept_congresses(now: datetime | None = None) -> tuple[int, ...]:
+    """The Congresses the site loads, newest first."""
+    current = current_congress(now)
+    oldest = max(FIRST_KEPT_CONGRESS, current - CONGRESSES_TO_KEEP + 1)
+    return tuple(range(current, oldest - 1, -1))
+
 MAX_BILLS = 5
 SUMMARY_CHARS = 700
 
@@ -186,7 +206,7 @@ async def find_sources(
     # 1. The bill the reader is looking at, and any bill named by number.
     #    A number like "H.R. 1" exists in every Congress, so the newest one
     #    is used unless the question names a Congress.
-    congresses = (congress,) if congress else CONGRESSES
+    congresses = (congress,) if congress else kept_congresses()
     ids: list[str] = []
     if page_bill_id and BILL_ID_RE.match(page_bill_id):
         ids.append(page_bill_id)

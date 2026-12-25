@@ -18,7 +18,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 | **Phase 6** | New-Congress update, President/VP/SCOTUS data, interactive map, voting records, news, alerts, accessibility settings | **Planned** |
 
 ### ✅ Live now
-*   **Bills:** the current Congress and the two before it (119th, 118th, 117th) from the official Congress.gov API, refreshed every hour, with a page for each bill and a sources box.
+*   **Bills:** the 119th, 118th and 117th Congresses, with the 120th added automatically when it begins on January 3, 2027, from the official Congress.gov API, refreshed every hour, with a page for each bill and a sources box.
 *   **Search:** whole-word keyword search, common abbreviations (like EPA), bill numbers typed any way (`HR 1234`, `hr1234`), and policy areas.
 *   **Filters and sorting:** chamber, status, Congress, topic, sponsor and committee; sort by latest action and more.
 *   **Members of Congress:** House and Senate lists and a page for each member, refreshed daily.
@@ -31,7 +31,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 *   **Design rule:** no party-coded colors (no Democrat blue or Republican red) anywhere on the site.
 
 ### 🔜 Planned (each its own change)
-1.  **New Congress in January:** add the 120th Congress and update members when new legislators are sworn in.
+1.  **New Congress in January:** built. The 120th Congress is added on January 3, 2027, and members refresh every 6 hours for the first two weeks while new legislators are sworn in.
 2.  **President, Vice President and current Supreme Court:** import who holds each office (the pages now explain the offices and link to the official sites).
 3.  **Interactive map** of districts and their elected officials (the page is a placeholder today).
 4.  **Voting records** on each member's page.
@@ -117,7 +117,7 @@ This section serves as the master blueprint for application logic and feature ex
 *   **Notification Pipelines:** *(Planned)*
     *   *WHEN* I track legislation or saved officials, 
     *   *THEN* I can opt to receive email or SMS notifications for updates.
-*   **Historical Data:** *(Partly live: the 117th to 119th Congresses)*
+*   **Historical Data:** *(Partly live: the 117th Congress onward)*
     *   *WHEN* I visit the historical data section, 
     *   *THEN* I can access past legislation and elected officials’ information.
 
@@ -160,7 +160,7 @@ The site is a React + TypeScript app built with Vite, served by a Cloudflare Wor
 ### Cloudflare settings
 Add these in Workers & Pages > policyexplained > Settings > Variables and Secrets, as type **Secret**:
 * `CONGRESS_API_KEY`: your Congress.gov API key (required for bills to load)
-* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills refresh on their own every hour, and the list of members of Congress once a day. The site keeps bills from the current Congress and the two before it (`CONGRESSES_TO_KEEP` in `worker/index.ts`), loading about 1,000 older bills an hour until all three are in. Every 5 minutes it also looks up the policy area of 40 bills (newest first), so search can match topics like "Environmental Protection" that aren't in a bill's title.
+* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills refresh on their own every hour, and the list of members of Congress once a day. The site keeps bills from the current Congress and the three before it, but none older than the 117th (`CONGRESSES_TO_KEEP` and `FIRST_KEPT_CONGRESS` in `worker/index.ts`, matched in `assistant/src/policy_assistant/retrieval.py`). A new Congress is picked up on its own at noon Eastern on January 3 of odd years. Older bills load 250 an hour until every kept Congress is in, and a Congress that ages out is removed 1,000 bills an hour, so neither goes past the free plan's daily write limit. Every 5 minutes it also looks up the policy area of 40 bills (newest first), so search can match topics like "Environmental Protection" that aren't in a bill's title.
 
 ### Accounts (Firebase)
 Sign-in uses Firebase Authentication (project `policy-explained`). The Worker checks each signed-in request itself, so no extra secret is needed. Two things to check in the Firebase console:
