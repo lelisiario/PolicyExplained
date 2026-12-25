@@ -210,8 +210,12 @@ async function fetchFeed(env: NewsEnv, feed: Feed, congress: number, firstCheck:
   if (!res.ok) throw new Error(`returned ${res.status}`);
 
   if (feed.kind === 'federalRegister') {
+    // Documents filed for public inspection can carry a publication date a
+    // few days ahead. Those wait until a check on or after that day.
+    const today = new Date().toISOString().slice(0, 10);
     const data: any = await res.json();
     return (data?.results ?? [])
+      .filter((d: any) => String(d?.publication_date || '') <= today)
       .map((d: any) => ({
         title: decode(String(d?.title || '')).slice(0, 300),
         url: safeUrl(String(d?.html_url || '')) || '',
@@ -272,7 +276,8 @@ async function saveItems(env: NewsEnv, feed: Feed, items: NewsItem[], congress: 
   const billCongress = feed.billCongress ? feed.billCongress(congress) : null;
   for (const item of items) {
     const id = `${feed.key}|${item.url}`.slice(0, 500);
-    statements.push(itemStmt.bind(id, feed.source, feed.key, item.title, item.url, item.published, added));
+    const published = item.published > added ? added : item.published; // never a date in the future
+    statements.push(itemStmt.bind(id, feed.source, feed.key, item.title, item.url, published, added));
     for (const billId of billIdsFor(item, billCongress)) statements.push(billStmt.bind(billId, id));
   }
   return rowsWritten(await env.DB.batch(statements));
@@ -359,8 +364,10 @@ export async function getNews(request: Request, env: NewsEnv): Promise<Response>
 
   const source = url.searchParams.get('source') || '';
   const page = Math.max(1, Math.min(20, Math.floor(Number(url.searchParams.get('page')) || 1)));
-  const where = NEWS_SOURCES.includes(source as NewsSource) ? ' WHERE source = ?' : '';
-  const params: (string | number)[] = where ? [source] : [];
+  const now = new Date().toISOString();
+  const bySource = NEWS_SOURCES.includes(source as NewsSource);
+  const where = bySource ? ' WHERE source = ? AND published <= ?' : ' WHERE published <= ?';
+  const params: (string | number)[] = bySource ? [source, now] : [now];
   const { results } = await env.DB.prepare(
     `SELECT source, title, url, published FROM news_items${where}
      ORDER BY published DESC LIMIT ? OFFSET ?`

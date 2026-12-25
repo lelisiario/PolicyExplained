@@ -51,6 +51,7 @@ const NewsPage = () => {
         size="small"
         label={m.news.source}
         value={source}
+        slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
         onChange={(e) => {
           setSource(e.target.value);
           setPage(1);
