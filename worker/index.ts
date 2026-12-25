@@ -9,6 +9,7 @@ import {
   ensureExplainerSchema,
   fingerprint,
   flatten,
+  plainSource,
   makePlain,
   makeSides,
   readSides,
@@ -1862,7 +1863,7 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
 
   const deps = explainerDeps(env);
   let status = crs ? 'ok' : 'none';
-  let plain: string | null = crs && row?.plain_text && row.plain_source === fingerprint(crs) ? row.plain_text : null;
+  let plain: string | null = crs && row?.plain_text && row.plain_source === plainSource(crs) ? row.plain_text : null;
   if (crs && !plain) {
     try {
       if (await deps.canSpend(PLAIN_NEURONS_ESTIMATE)) plain = await makePlain(deps, id, crs);
