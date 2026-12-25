@@ -1599,6 +1599,7 @@ async function translateFields(
     'Translate accurately and neutrally, in clear everyday language, without adding, removing or explaining anything. ' +
     'Keep bill numbers (like H.R. 1234 or S. 56), public law numbers, dates, dollar amounts, U.S. Code citations and people\'s names exactly as written. ' +
     'Translate the names of committees and agencies. ' +
+    '"Ranking Member" is the most senior member of the minority party on a committee; translate it with that meaning. ' +
     'Always translate a bill\'s title, including the name of an Act, and then add the original English name of the Act in parentheses so readers can find it, ' +
     'for example "Lei do Ar Limpo (Clean Air Act)". If the name is an acronym (like the READ Act), keep the acronym. ' +
     (TRANSLATION_TERMS[lang] ? TRANSLATION_TERMS[lang] + ' ' : '') +
@@ -1898,7 +1899,7 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
 
   if (lang !== 'en' && (plain || sides)) {
     const fields = flatten(plain, sides);
-    const source = fingerprint(JSON.stringify(fields));
+    const source = `t2|${fingerprint(JSON.stringify(fields))}`;
     const saved: any = await env.DB.prepare('SELECT * FROM explainer_translations WHERE bill_id = ? AND lang = ?')
       .bind(id, lang)
       .first<any>();
