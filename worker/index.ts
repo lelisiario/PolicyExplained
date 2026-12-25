@@ -1522,7 +1522,7 @@ function getAssistantStatus(env: Env): Response {
 async function askAssistant(request: Request, env: Env): Promise<Response> {
   const noStore = { 'Cache-Control': 'no-store' };
   if (!env.ASSISTANT) return json({ kind: 'resting' }, 200, noStore);
-  let body: { question?: unknown; lang?: unknown; bill_id?: unknown; history?: unknown };
+  let body: { question?: unknown; lang?: unknown; bill_id?: unknown; issue_id?: unknown; history?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -1541,6 +1541,8 @@ async function askAssistant(request: Request, env: Env): Promise<Response> {
     question,
     lang: typeof body.lang === 'string' && ASSISTANT_LANGS.has(body.lang) ? body.lang : 'en',
     bill_id: typeof body.bill_id === 'string' && BILL_ID_PATTERN.test(body.bill_id) ? body.bill_id : null,
+    // The Issues page the reader is on, like "medicare-for-all".
+    issue_id: typeof body.issue_id === 'string' && /^[a-z0-9-]{1,60}$/.test(body.issue_id) ? body.issue_id : null,
     history: Array.isArray(body.history) ? body.history.slice(-6) : [],
   };
   try {

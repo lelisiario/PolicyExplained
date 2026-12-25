@@ -15,11 +15,17 @@ advice.
    numbers, or says the question asks for an opinion.
 3. **Find sources** (`retrieval.py`): bills from the site's own database (the
    bill being viewed, bills named by number, or a word search), plus checked
-   civics facts from `civics.py`, each linked to an official page.
-4. **Answer** (`prompts.py`): the model writes 2 to 5 sentences in the
+   civics facts from `civics.py`, each linked to an official page. When the
+   question is about a topic with an Issues page (`issues.py`), it uses that
+   guide's bills, its studies with who paid for each, and each side's
+   credited arguments, all read from the site's `public/data/issues.json`.
+4. **Answer** (`prompts.py`): the model writes 3 to 6 sentences in the
    reader's language, using only those sources, with [1], [2] markers.
 5. **Check** (`answer.py`): citations that don't match a source are removed,
    and an answer with no valid citation is never shown.
+6. **Link the guide**: an answer on an Issues topic links its page, plus one
+   study when the answer didn't cite any. A declined opinion question gets the
+   link too.
 
 The website shows its own translated message for anything that isn't a
 sourced answer (declined, not found, resting, slow down).
@@ -73,10 +79,9 @@ To try the chat box design before that, open any page with
   Service summary, saved when someone opens the bill or fetched for the
   first few bills a question finds. New bills often have none for weeks, and
   the assistant says so.
-- Both sides come only from committee reports with minority or dissenting
-  views, so most bills (including ones never voted on in committee, like the
-  Medicare for All Act) have none, and the assistant says the official
-  sources here don't lay out arguments.
+- Outside the Issues topics, both sides come only from committee reports with
+  minority or dissenting views, so most bills have none, and the assistant
+  says the official sources here don't lay out arguments.
 - Planned: a short, hand-picked list of trusted, nonpartisan sources the
   assistant could quote for questions bill data alone can't answer.
 

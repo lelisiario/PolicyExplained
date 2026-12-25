@@ -16,6 +16,8 @@ import ElectedOfficials from './pages/ElectedOfficialsPage';
 import EducationalResources from './pages/EducationalResourcesPage';
 import ErrorPage from './pages/error';
 import Home from './pages/HomePage';
+import IssuePage from './pages/IssuePage';
+import Issues from './pages/IssuesPage';
 import News from './pages/NewsPage';
 import LegislationList from './pages/LegislationListPage';
 import Login from './pages/LoginPage';
@@ -49,6 +51,8 @@ function App() {
           <Route path="/legislation" element={<LegislationList />} />
           <Route path="/legislation-list" element={<LegislationList />} />
           <Route path="/legislation/:id" element={<BillDetail />} />
+          <Route path="/issues" element={<Issues />} />
+          <Route path="/issues/:id" element={<IssuePage />} />
           <Route path="/news" element={<News />} />
           <Route path="/login" element={<Login />} />
           <Route path="/search" element={<SearchResults />} />

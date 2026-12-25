@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from . import cf
+from . import cf, issues
 from .civics import find_facts
 
 FIRST_KEPT_CONGRESS = 117  # must match FIRST_KEPT_CONGRESS in worker/index.ts
@@ -32,6 +32,7 @@ def kept_congresses(now: datetime | None = None) -> tuple[int, ...]:
     return tuple(range(current, oldest - 1, -1))
 
 MAX_BILLS = 5
+MAX_ISSUE_BILLS = 2  # studies need room too
 SUMMARY_CHARS = 1200
 MAX_SUMMARY_LOOKUPS = 3
 
@@ -82,7 +83,8 @@ class Source:
     title: str
     url: str
     text: str
-    path: str | None = None  # page on this site, for bills
+    path: str | None = None  # page on this site, for bills and studies
+    kind: str = "other"  # "bill", "study", "sides" or "other"
 
 
 def ordinal(n: int) -> str:
@@ -203,6 +205,7 @@ def bill_source(row: dict) -> Source | None:
         url=f"https://www.congress.gov/bill/{ordinal(congress)}-congress/{path}/{number}",
         text="\n".join(lines),
         path=f"/legislation/{row['id']}",
+        kind="bill",
     )
 
 
@@ -281,8 +284,11 @@ async def find_sources(
     page_bill_id: str | None,
     allow_keyword_search: bool = True,
     site=None,
+    issue: dict | None = None,
+    issue_data: dict | None = None,
 ) -> Found:
     bills: list[dict] = []
+    planned_terms = search_terms
     reads = 0
     seen: set[str] = set()
 
@@ -314,7 +320,21 @@ async def find_sources(
                     keep([row])
                     break
 
-    # 2. A word search, newest Congress first, when nothing was named.
+    # 2. The bills an Issues guide is about, looked up by id (a few rows read
+    #    instead of a search through thousands). The guide's bills are from one
+    #    Congress, so a newer Congress is still searched for new ones.
+    if issue and not bill_numbers and not congress:
+        issue_ids = [b["id"] for b in issue.get("bills") or [] if BILL_ID_RE.match(b.get("id") or "")]
+        if issue_ids:
+            rows, n = await _select(db, f"id IN ({','.join('?' * len(issue_ids))})", *issue_ids)
+            reads += n
+            by_id = {row["id"]: row for row in rows}
+            keep([by_id[i] for i in issue_ids if i in by_id][:MAX_ISSUE_BILLS])
+        newest = max((int(i.split("-")[0]) for i in issue_ids), default=0)
+        congresses = tuple(c for c in congresses if c > newest)
+        search_terms = [issue.get("bill_search") or issue["title"]]
+
+    # 3. A word search, newest Congress first, when nothing was named.
     if allow_keyword_search and not bill_numbers:
         for term in search_terms[:2]:
             condition, params = keyword_condition(term)
@@ -342,11 +362,16 @@ async def find_sources(
     # What each side says, from committee reports, after the bills.
     sources.extend(sides)
 
-    # 3. Civics facts that match the question's words.
+    # 4. The issue's studies, then each side's credited arguments.
+    if issue and issue_data:
+        sources.extend(Source(**part, kind="study") for part in issues.study_parts(issue_data, issue))
+        sources.extend(Source(**part, kind="sides") for part in issues.side_parts(issue_data, issue))
+
+    # 5. Civics facts that match the question's words.
     words = set(search_words(question))
-    for term in search_terms:
+    for term in planned_terms:
         words.update(search_words(term))
-    for fact in find_facts(words):
+    for fact in find_facts(words, 1 if issue else 4):
         sources.append(Source(title=fact.source[0], url=fact.source[1], text=fact.text))
 
     return Found(sources=sources, rows_read=reads)
