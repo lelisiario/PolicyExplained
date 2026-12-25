@@ -151,22 +151,36 @@ function safeUrl(value: string): string | null {
 }
 
 // RSS 2.0 <item> or Atom <entry>.
-export function parseFeed(xml: string, now = new Date()): NewsItem[] {
+// Congress.gov's items have only a bill number as the title ("H.R.6332"),
+// with the bill's name in the description, and no date of their own: the
+// feed's date applies to every item.
+// Items with no date of their own get the feed's date, which is only right
+// for the newest ones, so fewer of them are kept: 10 per check, and 3 on a
+// feed's very first check.
+export function parseFeed(xml: string, now = new Date(), firstCheck = false): NewsItem[] {
   const blocks = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  const header = xml.slice(0, Math.max(0, xml.search(/<item[\s>]|<entry[\s>]/i)));
+  const feedDate =
+    toIso(decode(tag(header, 'pubDate') || tag(header, 'lastBuildDate') || tag(header, 'updated'))) || now.toISOString();
   const items: NewsItem[] = [];
+  let undated = 0;
   for (const block of blocks.slice(0, ITEMS_PER_CHECK)) {
-    const title = decode(tag(block, 'title')).slice(0, 300);
+    let title = decode(tag(block, 'title'));
+    const description = decode(tag(block, 'description'));
+    if (description && /^[A-Z][A-Za-z.\s]{0,12}\d{1,5}$/.test(title)) title = `${title}: ${description}`;
+    title = title.slice(0, 300);
     const href = /<link[^>]*href="([^"]+)"/i.exec(block)?.[1];
     const url = safeUrl(decode(href || tag(block, 'link') || tag(block, 'guid')));
     const date =
       toIso(decode(tag(block, 'pubDate') || tag(block, 'published') || tag(block, 'updated') || tag(block, 'dc:date'))) ||
-      now.toISOString();
-    if (title && url) items.push({ title, url, published: date });
+      '';
+    if (!date && undated++ >= (firstCheck ? 3 : 10)) continue;
+    if (title && url) items.push({ title, url, published: date || feedDate });
   }
   return items;
 }
 
-async function fetchFeed(env: NewsEnv, feed: Feed, congress: number): Promise<NewsItem[]> {
+async function fetchFeed(env: NewsEnv, feed: Feed, congress: number, firstCheck: boolean): Promise<NewsItem[]> {
   if (feed.kind === 'crs') {
     if (!env.CONGRESS_API_KEY) throw new Error('Missing CONGRESS_API_KEY secret');
     const url = new URL('https://api.congress.gov/v3/crsreport');
@@ -204,7 +218,7 @@ async function fetchFeed(env: NewsEnv, feed: Feed, congress: number): Promise<Ne
       }))
       .filter((d: NewsItem) => d.title && d.url);
   }
-  return parseFeed(await res.text());
+  return parseFeed(await res.text(), new Date(), firstCheck);
 }
 
 // ---------- Linking headlines to bills ----------
@@ -285,7 +299,7 @@ export async function refreshStalestFeed(env: NewsEnv, congress: number, minAgeM
   // Mark it checked first, so two runs at once don't both fetch it.
   await save(`checking ${now}`);
   try {
-    const items = await fetchFeed(env, feed, congress);
+    const items = await fetchFeed(env, feed, congress, !times.get(feed.key)?.startsWith('ok'));
     const written = await saveItems(env, feed, items, congress);
     await save(`ok ${now} ${items.length}`);
     return written + 2;
