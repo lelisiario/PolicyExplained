@@ -15,7 +15,8 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 | **Phase 3** | Data pipelines: hourly bill refresh, three Congresses kept, policy areas, search and filters | **Complete** |
 | **Phase 4** | Translation (19 languages), trust pages, educational resources | **Complete** |
 | **Phase 5** | AI question assistant | **Live (first version)** |
-| **Phase 6** | New-Congress update, President/VP/SCOTUS data, interactive map, voting records, news, alerts, accessibility settings | **Planned** |
+| **Phase 6** | New-Congress update and official news | **Live** |
+| **Phase 7** | President/VP/SCOTUS data, interactive map, voting records, alerts, accessibility settings | **Planned** |
 
 ### ✅ Live now
 *   **Bills:** the 119th, 118th and 117th Congresses, with the 120th added automatically when it begins on January 3, 2027, from the official Congress.gov API, refreshed every hour, with a page for each bill and a sources box.
