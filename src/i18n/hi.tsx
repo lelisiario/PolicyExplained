@@ -203,7 +203,7 @@ const hi: Messages = {
     sections: {
       legislation: {
         title: 'विधेयक',
-        text: 'पिछली तीन कांग्रेस के विधेयक खोजें और देखें कि हर विधेयक कहाँ तक पहुँचा है।',
+        text: '{year} से आज तक के विधेयक खोजें और देखें कि हर विधेयक कहाँ तक पहुँचा है।',
         link: 'विधेयक देखें',
       },
       officials: {
@@ -285,6 +285,10 @@ const hi: Messages = {
     loadError: 'अभी विधेयक लोड नहीं हो पा रहे हैं। कृपया बाद में फिर कोशिश करें।',
     noMatches: 'इन फ़िल्टर से कोई विधेयक नहीं मिला। कम फ़िल्टर या दूसरे शब्द आज़माएँ।',
     noneYet: 'अभी तक कोई विधेयक नहीं मिला।',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained में {year} से आज तक के विधेयक हैं। पुराने विधेयकों के लिए {link} पर खोजें।</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' पुराने विधेयकों के प्रस्तावक और समितियाँ अभी जोड़ी जा रही हैं, इसलिए अगले कुछ दिनों में और नतीजे दिखेंगे।',
     count: (total: string, _n: number, search: string) =>

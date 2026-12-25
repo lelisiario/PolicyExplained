@@ -149,7 +149,7 @@ const tl: Messages = {
     sections: {
       legislation: {
         title: 'Mga Panukalang Batas',
-        text: 'Maghanap ng mga panukalang batas mula sa huling tatlong Kongreso at tingnan kung nasaan na ang bawat isa.',
+        text: 'Maghanap ng mga panukalang batas mula {year} hanggang ngayon at tingnan kung nasaan na ang bawat isa.',
         link: 'Tingnan ang mga panukalang batas',
       },
       officials: {
@@ -231,6 +231,10 @@ const tl: Messages = {
     loadError: 'Hindi ma-load ang mga panukalang batas ngayon. Pakisubukang muli mamaya.',
     noMatches: 'Walang panukalang batas na tugma sa mga filter na iyan. Subukang bawasan ang mga filter o gumamit ng ibang salita.',
     noneYet: 'Wala pang nahanap na panukalang batas.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>May mga panukalang batas ang Policy Explained mula {year} hanggang ngayon. Para sa mas lumang panukalang batas, maghanap sa {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Idinadagdag pa ang datos ng may-akda at komite sa mas lumang mga panukalang batas, kaya mas marami pang resulta ang lalabas sa mga susunod na araw.',
     count: (total: string, n: number, search: string) =>

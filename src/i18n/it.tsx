@@ -156,7 +156,7 @@ const it: Messages = {
     sections: {
       legislation: {
         title: 'Legislazione',
-        text: 'Cerca le proposte di legge degli ultimi tre Congressi e guarda a che punto è ciascuna.',
+        text: 'Cerca le proposte di legge dal {year} a oggi e guarda a che punto è ciascuna.',
         link: 'Sfoglia le proposte di legge',
       },
       officials: {
@@ -238,6 +238,10 @@ const it: Messages = {
     loadError: 'Non riusciamo a caricare le proposte di legge in questo momento. Riprova più tardi.',
     noMatches: 'Nessuna proposta di legge corrisponde a questi filtri. Prova con meno filtri o con altre parole.',
     noneYet: 'Ancora nessuna proposta di legge trovata.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained contiene le proposte di legge dal {year} a oggi. Per quelle più vecchie, cerca su {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Proponenti e commissioni vengono ancora aggiunti alle proposte più vecchie, quindi nei prossimi giorni compariranno altri risultati.',
     count: (total: string, n: number, search: string) =>

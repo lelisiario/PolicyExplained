@@ -202,7 +202,7 @@ const pa: Messages = {
     sections: {
       legislation: {
         title: 'ਕਾਨੂੰਨ',
-        text: 'ਪਿਛਲੀਆਂ ਤਿੰਨ ਕਾਂਗਰਸਾਂ ਦੇ ਬਿੱਲ ਖੋਜੋ ਅਤੇ ਦੇਖੋ ਕਿ ਹਰ ਬਿੱਲ ਕਿੱਥੇ ਪਹੁੰਚਿਆ ਹੈ।',
+        text: '{year} ਤੋਂ ਅੱਜ ਤੱਕ ਦੇ ਬਿੱਲ ਖੋਜੋ ਅਤੇ ਦੇਖੋ ਕਿ ਹਰ ਬਿੱਲ ਕਿੱਥੇ ਪਹੁੰਚਿਆ ਹੈ।',
         link: 'ਬਿੱਲ ਦੇਖੋ',
       },
       officials: {
@@ -284,6 +284,10 @@ const pa: Messages = {
     loadError: 'ਇਸ ਵੇਲੇ ਬਿੱਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     noMatches: 'ਇਹਨਾਂ ਫ਼ਿਲਟਰਾਂ ਨਾਲ ਕੋਈ ਬਿੱਲ ਨਹੀਂ ਮਿਲਦਾ। ਘੱਟ ਫ਼ਿਲਟਰ ਜਾਂ ਹੋਰ ਸ਼ਬਦ ਵਰਤ ਕੇ ਦੇਖੋ।',
     noneYet: 'ਅਜੇ ਕੋਈ ਬਿੱਲ ਨਹੀਂ ਮਿਲਿਆ।',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained ਵਿੱਚ {year} ਤੋਂ ਅੱਜ ਤੱਕ ਦੇ ਬਿੱਲ ਹਨ। ਪੁਰਾਣੇ ਬਿੱਲਾਂ ਲਈ {link} ’ਤੇ ਖੋਜੋ।</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' ਪੁਰਾਣੇ ਬਿੱਲਾਂ ਵਿੱਚ ਪੇਸ਼ ਕਰਨ ਵਾਲੇ ਮੈਂਬਰ ਅਤੇ ਕਮੇਟੀਆਂ ਅਜੇ ਜੋੜੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ, ਇਸ ਲਈ ਅਗਲੇ ਕੁਝ ਦਿਨਾਂ ਵਿੱਚ ਹੋਰ ਨਤੀਜੇ ਦਿਸਣਗੇ।',
     count: (total: string, _n: number, search: string) =>

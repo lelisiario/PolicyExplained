@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import LegislationCard from '../components/LegislationCard';
+import OlderBillsNote from '../components/OlderBillsNote';
 import { fetchBillFilters, fetchBills, formatNumber } from '../services/bills';
 import { partyLetter } from '../services/members';
 import { Bill, BillFilters, SponsorOption } from '../types/Legislation';
@@ -266,7 +267,7 @@ export const LegislationListPage = () => {
       ) : bills.length === 0 ? (
         <Alert severity="info">
           {hasFilters ? m.legislation.noMatches : m.legislation.noneYet}
-          {stillLoadingNote && m.legislation.stillLoading}
+          {stillLoadingNote && m.legislation.stillLoading} <OlderBillsNote />
         </Alert>
       ) : (
         <>

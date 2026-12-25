@@ -200,7 +200,7 @@ const zhHant: Messages = {
     sections: {
       legislation: {
         title: '立法',
-        text: '搜尋最近三屆國會的法案，查看每項法案進行到哪一步。',
+        text: '搜尋從 {year} 年至今的法案，查看每項法案進行到哪一步。',
         link: '瀏覽法案',
       },
       officials: {
@@ -277,6 +277,10 @@ const zhHant: Messages = {
     loadError: '暫時無法載入法案，請稍後再試。',
     noMatches: '沒有符合這些條件的法案。可以減少篩選條件或換個關鍵字試試。',
     noneYet: '目前還沒有找到任何法案。',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained 收錄了從 {year} 年至今的法案。如需查找更早的法案，請在 {link} 上搜尋。</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading: '較早法案的提案人和委員會資訊仍在陸續加入，未來幾天會出現更多結果。',
     count: (total: string, _n: number, search: string) => `${search ? `「${search}」的搜尋結果：` : ''}共 ${total} 項法案`,
   },

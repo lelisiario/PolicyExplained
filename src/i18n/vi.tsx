@@ -148,7 +148,7 @@ const vi: Messages = {
     sections: {
       legislation: {
         title: 'Luật pháp',
-        text: 'Tìm dự luật của ba khóa Quốc hội gần nhất và xem mỗi dự luật đang ở giai đoạn nào.',
+        text: 'Tìm dự luật từ năm {year} đến nay và xem mỗi dự luật đang ở giai đoạn nào.',
         link: 'Xem các dự luật',
       },
       officials: {
@@ -230,6 +230,10 @@ const vi: Messages = {
     loadError: 'Hiện không tải được các dự luật. Vui lòng thử lại sau.',
     noMatches: 'Không có dự luật nào khớp với các bộ lọc này. Hãy bớt bộ lọc hoặc thử từ khác.',
     noneYet: 'Chưa tìm thấy dự luật nào.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained có các dự luật từ năm {year} đến nay. Để tìm dự luật cũ hơn, hãy tìm trên {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Thông tin về người đề xuất và ủy ban vẫn đang được bổ sung cho các dự luật cũ hơn, nên sẽ có thêm kết quả trong vài ngày tới.',
     count: (total: string, n: number, search: string) =>

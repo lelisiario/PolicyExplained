@@ -166,7 +166,7 @@ const ptBR: Messages = {
     sections: {
       legislation: {
         title: 'Legislação',
-        text: 'Pesquise projetos de lei dos últimos três Congressos e veja em que etapa cada um está.',
+        text: 'Pesquise projetos de lei de {year} até hoje e veja em que etapa cada um está.',
         link: 'Ver projetos de lei',
       },
       officials: {
@@ -248,6 +248,10 @@ const ptBR: Messages = {
     loadError: 'Não foi possível carregar os projetos de lei agora. Tente novamente mais tarde.',
     noMatches: 'Nenhum projeto de lei corresponde a esses filtros. Tente usar menos filtros ou outras palavras.',
     noneYet: 'Nenhum projeto de lei encontrado ainda.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>O Policy Explained tem projetos de lei de {year} até hoje. Para projetos mais antigos, pesquise no {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Os dados de autor e comissão ainda estão sendo adicionados aos projetos mais antigos, então mais resultados vão aparecer nos próximos dias.',
     count: (total: string, n: number, search: string) =>
