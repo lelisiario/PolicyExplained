@@ -362,9 +362,10 @@ async def find_sources(
     # What each side says, from committee reports, after the bills.
     sources.extend(sides)
 
-    # 4. The issue's studies, then each side's credited arguments.
+    # 4. The issue's studies, how things are today, then each side's credited arguments.
     if issue and issue_data:
         sources.extend(Source(**part, kind="study") for part in issues.study_parts(issue_data, issue))
+        sources.extend(Source(**part, kind="today") for part in issues.today_parts(issue_data, issue))
         sources.extend(Source(**part, kind="sides") for part in issues.side_parts(issue_data, issue))
 
     # 5. Civics facts that match the question's words.

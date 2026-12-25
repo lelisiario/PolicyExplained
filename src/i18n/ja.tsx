@@ -597,6 +597,7 @@ const ja: Messages = {
     checked: (date: string) => `出典の最終確認日：${date}`,
     onThisPage: "このページの内容",
     short: "かんたんなまとめ",
+    today: "現在の状況",
     how: "どのような仕組みになるか",
     bills: "議会の法案",
     billsNote: "法案を開くと、公式の要約と現在の状況を確認できます。",

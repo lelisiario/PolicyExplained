@@ -560,6 +560,7 @@ const ht: Messages = {
     checked: (date: string) => `Dènye fwa yo verifye sous yo: ${date}.`,
     onThisPage: "Nan paj sa a",
     short: "An kout",
+    today: "Kijan bagay yo ye jodi a",
     how: "Kijan sa t ap mache",
     bills: "Pwojè lwa nan Kongrè a",
     billsNote: "Louvri yon pwojè lwa pou wè rezime ofisyèl li ak ki kote li rive kounye a.",

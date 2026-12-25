@@ -593,6 +593,7 @@ const ko: Messages = {
     checked: (date: string) => `출처 최종 확인일: ${date}.`,
     onThisPage: "이 페이지의 내용",
     short: "간단히 보기",
+    today: "지금의 상황",
     how: "어떻게 운영되나",
     bills: "의회의 법안",
     billsNote: "법안을 열면 공식 요약과 현재 진행 상황을 볼 수 있습니다.",

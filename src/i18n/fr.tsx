@@ -560,6 +560,7 @@ const fr: Messages = {
     checked: (date: string) => `Sources vérifiées pour la dernière fois le ${date}.`,
     onThisPage: "Sur cette page",
     short: "En bref",
+    today: "La situation aujourd’hui",
     how: "Comment cela fonctionnerait",
     bills: "Projets de loi au Congrès",
     billsNote: "Ouvrez un projet de loi pour voir son résumé officiel et où il en est.",

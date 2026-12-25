@@ -545,6 +545,7 @@ const tl: Messages = {
     checked: (date: string) => `Huling sinuri ang mga sanggunian noong ${date}.`,
     onThisPage: "Sa pahinang ito",
     short: "Ang maikling bersyon",
+    today: "Ano ang kalagayan ngayon",
     how: "Paano ito gagana",
     bills: "Mga panukalang batas sa Kongreso",
     billsNote: "Buksan ang isang panukalang batas para makita ang opisyal na buod at kung nasaan na ito ngayon.",

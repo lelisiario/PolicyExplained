@@ -585,6 +585,7 @@ const zhHans: Messages = {
     checked: (date: string) => `来源最近核对日期：${date}。`,
     onThisPage: "本页内容",
     short: "简短版",
+    today: "现在的情况",
     how: "将如何运作",
     bills: "国会中的法案",
     billsNote: "打开法案可查看官方摘要和当前进展。",

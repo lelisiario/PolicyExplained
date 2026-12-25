@@ -71,7 +71,7 @@ def test_no_source_is_left_that_nothing_uses():
 
 def test_every_statement_has_a_source_and_sides_are_equal():
     for issue in DATA["issues"]:
-        for item in [*issue["short"], *issue["how"], *issue["faq"], issue["differ"],
+        for item in [*issue["short"], *issue.get("today", []), *issue["how"], *issue["faq"], issue["differ"],
                      *issue["sides"]["supporters"], *issue["sides"]["opponents"]]:
             assert item["cites"], item
         assert len(issue["sides"]["supporters"]) == len(issue["sides"]["opponents"])
@@ -168,10 +168,21 @@ def test_site_without_the_file_still_answers(monkeypatch, bills):
 def test_issue_questions_fit_the_budget_estimate():
     for issue in DATA["issues"]:
         bill = retrieval.Source("H.R. 1 (119th Congress)", "https://x", "x" * 1500, kind="bill")
-        sources = [bill, bill] + [retrieval.Source(**p) for p in issues.study_parts(DATA, issue) + issues.side_parts(DATA, issue)]
+        sources = [bill, bill] + [retrieval.Source(**p) for p in issues.study_parts(DATA, issue) + issues.today_parts(DATA, issue) + issues.side_parts(DATA, issue)]
         history = [{"role": "user", "text": "x" * 200}] * 2
         chars_in = (len(prompts.PLANNER_SYSTEM) + 400 + len(prompts.answer_system("English"))
                     + len(prompts.answer_user("x" * 100, history, sources)))
         neurons = budget.neurons_for(chars_in // 4, 80 + 260)
         print(issue["id"], chars_in, neurons)
         assert neurons <= budget.NEURONS_PER_QUESTION_ESTIMATE
+
+
+def test_new_costs_come_with_todays_costs():
+    issue = issues.find(DATA, ["medicare for all"])
+    for item in [*issue["short"], *[f for f in issue["faq"] if "save money" in f["q"]]]:
+        text = item.get("text") or item["a"]
+        if "$3.0 trillion" in text:
+            assert "cms2025" in item["cites"], text
+    today = issues.today_parts(DATA, issue)
+    assert "$5.7 trillion" in today[0]["text"] and today[0]["path"] == "/issues/medicare-for-all#today"
+    assert not issues.today_parts(DATA, issues.find(DATA, ["minimum wage"]))

@@ -494,6 +494,7 @@ export const en = {
     checked: (date: string) => `Sources last checked ${date}.`,
     onThisPage: "On this page",
     short: "The short version",
+    today: "How things are today",
     how: "How it would work",
     bills: "Bills in Congress",
     billsNote: "Open a bill to see its official summary and where it stands now.",

@@ -586,6 +586,7 @@ const zhHant: Messages = {
     checked: (date: string) => `來源最近核對日期：${date}。`,
     onThisPage: "本頁內容",
     short: "簡短版",
+    today: "現在的情況",
     how: "將如何運作",
     bills: "國會中的法案",
     billsNote: "開啟法案可查看官方摘要和目前進展。",

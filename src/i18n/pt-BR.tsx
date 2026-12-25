@@ -562,6 +562,7 @@ const ptBR: Messages = {
     checked: (date: string) => `Fontes verificadas pela última vez em ${date}.`,
     onThisPage: "Nesta página",
     short: "Em resumo",
+    today: "Como as coisas estão hoje",
     how: "Como funcionaria",
     bills: "Projetos de lei no Congresso",
     billsNote: "Abra um projeto de lei para ver o resumo oficial e em que etapa ele está.",

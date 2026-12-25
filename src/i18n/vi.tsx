@@ -544,6 +544,7 @@ const vi: Messages = {
     checked: (date: string) => `Nguồn được kiểm tra lần cuối ngày ${date}.`,
     onThisPage: "Trên trang này",
     short: "Tóm tắt ngắn",
+    today: "Tình hình hiện nay",
     how: "Cách thức hoạt động",
     bills: "Dự luật tại Quốc hội",
     billsNote: "Mở một dự luật để xem bản tóm tắt chính thức và tình trạng hiện tại.",

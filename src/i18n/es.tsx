@@ -561,6 +561,7 @@ const es: Messages = {
     checked: (date: string) => `Fuentes revisadas por última vez el ${date}.`,
     onThisPage: "En esta página",
     short: "En pocas palabras",
+    today: "Cómo están las cosas hoy",
     how: "Cómo funcionaría",
     bills: "Proyectos de ley en el Congreso",
     billsNote: "Abre un proyecto de ley para ver su resumen oficial y en qué etapa está.",

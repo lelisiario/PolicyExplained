@@ -106,6 +106,7 @@ const IssuePage = () => {
 
   const sources = data.sources;
   const nav: [string, string][] = [
+    ...(issue.today ? [['today', t.today] as [string, string]] : []),
     ['how', t.how],
     ['bills', t.bills],
     ['findings', t.findings],
@@ -113,6 +114,18 @@ const IssuePage = () => {
     ['faq', t.faq],
     ['studies', t.studies],
   ];
+  const points = (items: { title: string; text: string; cites: string[] }[]) =>
+    items.map((item) => (
+      <Box key={item.title} {...english} sx={{ mb: 2 }}>
+        <Typography component="h3" sx={{ fontWeight: 600 }}>
+          {item.title}
+        </Typography>
+        <Typography sx={{ lineHeight: 1.6 }}>
+          {item.text}
+          <Cites ids={item.cites} sources={sources} />
+        </Typography>
+      </Box>
+    ));
   const side = (title: string, claims: Claim[]) => (
     <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: colors.page, border: `1px solid ${colors.border}` }}>
       <Typography variant="h6" component="h3" sx={{ mb: 1 }}>
@@ -194,18 +207,14 @@ const IssuePage = () => {
         ))}
       </Box>
 
+      {issue.today && (
+        <Section id="today" title={t.today}>
+          {points(issue.today)}
+        </Section>
+      )}
+
       <Section id="how" title={t.how}>
-        {issue.how.map((item) => (
-          <Box key={item.title} {...english} sx={{ mb: 2 }}>
-            <Typography component="h3" sx={{ fontWeight: 600 }}>
-              {item.title}
-            </Typography>
-            <Typography sx={{ lineHeight: 1.6 }}>
-              {item.text}
-              <Cites ids={item.cites} sources={sources} />
-            </Typography>
-          </Box>
-        ))}
+        {points(issue.how)}
       </Section>
 
       <Section id="bills" title={t.bills}>

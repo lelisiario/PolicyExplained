@@ -68,7 +68,11 @@ def path(issue: dict) -> str:
 def study_parts(data: dict, issue: dict) -> list[dict]:
     """The issue's studies, as the title, link and text of a source."""
     parts = []
+    # Studies about how things are now reach the assistant through today_parts.
+    plan = {item["study"] for group in issue.get("findings") or [] for item in group["items"]}
     for study_id in issue.get("studies") or []:
+        if study_id not in plan:
+            continue
         s = data["sources"].get(study_id)
         if not s:
             continue
@@ -78,6 +82,17 @@ def study_parts(data: dict, issue: dict) -> list[dict]:
         text += f"\nWhat the study found: {s['finding']}"
         parts.append({"title": f"{s['title']}, {s['authors']}, {s['year']}", "url": s["url"], "text": text,
                       "path": f"{path(issue)}#{study_id}"})
+    return parts
+
+
+def today_parts(data: dict, issue: dict) -> list[dict]:
+    """How things are now, so a new cost or wait is never given without today's."""
+    parts = []
+    for item in issue.get("today") or []:
+        cited = [data["sources"][i] for i in item["cites"] if i in data["sources"]]
+        if cited:
+            parts.append({"title": f"Today: {item['title']} ({'; '.join(s['short'] for s in cited)})", "url": cited[0]["url"],
+                          "text": item["text"], "path": f"{path(issue)}#today"})
     return parts
 
 

@@ -21,6 +21,7 @@ export interface Issue {
   bill_search: string;
   bills: { id: string; label: string; title: string }[];
   short: Cited[];
+  today?: (Cited & { title: string })[]; // what the policy would replace, so new costs aren't shown alone
   how: (Cited & { title: string })[];
   findings: { question: string; items: { study: string; text: string }[] }[];
   differ: Cited & { points: string[] };
@@ -67,6 +68,7 @@ export function fetchIssues(): Promise<IssueData> {
 export function otherSources(issue: Issue): string[] {
   const cited = [
     ...issue.short,
+    ...(issue.today ?? []),
     ...issue.how,
     issue.differ,
     ...issue.sides.supporters,

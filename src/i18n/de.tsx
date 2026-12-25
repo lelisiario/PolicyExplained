@@ -545,6 +545,7 @@ const de: Messages = {
     checked: (date: string) => `Quellen zuletzt geprüft am ${date}.`,
     onThisPage: "Auf dieser Seite",
     short: "Kurz gesagt",
+    today: "Wie es heute ist",
     how: "Wie es funktionieren würde",
     bills: "Gesetzentwürfe im Kongress",
     billsNote: "Öffnen Sie einen Gesetzentwurf, um die offizielle Zusammenfassung und den aktuellen Stand zu sehen.",

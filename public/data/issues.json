@@ -13,9 +13,19 @@
       ],
       "short": [
         { "text": "Medicare for All would put everyone who lives in the United States on one public health insurance plan. Two bills in Congress would set it up: H.R. 3069 in the House and S. 1506 in the Senate.", "cites": ["hr3069", "s1506"] },
-        { "text": "Families and employers would stop paying premiums, and most care would have no bill at the doctor or hospital. The federal government would pay instead, so it would need trillions of dollars more from taxes, cuts to other spending, or borrowing.", "cites": ["hr3069", "cbo2020"] },
-        { "text": "The big question is the country’s total health bill: everything families, employers and governments spend, added together. The Congressional Budget Office says it could go down or up, depending on how the plan is designed.", "cites": ["cbo2020", "cbo2019"] },
-        { "text": "That is why two people can both point to real numbers. “It costs the government trillions” is about federal spending. “It costs less overall” is about the total bill.", "cites": ["cbo2020"] }
+        { "text": "Families and employers would stop paying premiums, and most care would have no bill at the doctor or hospital. The federal government would pay instead: $1.5 trillion to $3.0 trillion more in 2030, from new taxes, cuts to other spending, or borrowing. Most of that would take the place of money already being spent on health care. In 2025, private insurance cost the country $1.8 trillion, and people paid another $588 billion out of their own pockets.", "cites": ["hr3069", "cbo2020", "cms2025"] },
+        { "text": "The big question is the country’s total health bill: everything families, employers and governments spend, added together. It was $5.7 trillion in 2025. The Congressional Budget Office looked at five versions of the plan. In 2030, four of them would bring the total down, by up to $0.7 trillion, and one would raise it, by $0.3 trillion.", "cites": ["cms2025", "cbo2020"] },
+        { "text": "That is why two people can both point to real numbers. “It costs the government trillions” is about federal spending, and leaves out what families and employers already pay. “It costs less overall” is about the total bill, and is true for some versions of the plan but not all.", "cites": ["cbo2020"] },
+        { "text": "Going without care has a cost too. In 2025, 6 percent of adults did not get medical care they needed because of the price. With Medicare for All, nearly everyone would be covered and people would get more care overall, the budget office says.", "cites": ["nhis2025", "cbo2020"] },
+        { "text": "Waits are part of both pictures. The budget office expects demand for care to grow faster than supply under the plan, which means more delays. Those would come on top of waits people already have today, and of a doctor shortage the government expects under today’s system.", "cites": ["cbo2020", "nchs2024", "hrsa2026"] }
+      ],
+      "today": [
+        { "title": "What we pay now", "text": "The country spent $5.7 trillion on health care in 2025, or $16,667 per person. Private insurance paid $1.8 trillion of it, and people paid $588 billion out of their own pockets. The federal government already paid for about a third.", "cites": ["cms2025"] },
+        { "title": "Skipping care and medicine", "text": "In 2025, 6 percent of adults did not get medical care they needed because of the cost. In 2021, about 9.2 million adults under 65 skipped doses, took less medicine or put off a refill to save money. That was 22.9 percent of people without insurance who took prescriptions, and 6.5 percent of those with private insurance.", "cites": ["nhis2025", "nchs2023"] },
+        { "title": "Finding illness late", "text": "A New Jersey study of about 54,000 people with cancer found that people whose cancer was found late were more likely to have no insurance, or to have Medicaid. Both groups were also less likely to be alive five years later than people with private insurance. This shows a link, not proof that insurance made the difference.", "cites": ["niu2013"] },
+        { "title": "Lives", "text": "The Congressional Budget Office says having insurance has been shown to improve health and lower the number of deaths among adults of working age. That research is about insurance in general, not Medicare for All, and researchers still debate how large the effect is.", "cites": ["cbo2022"] },
+        { "title": "Waits and a doctor shortage", "text": "In 2022, 10.6 percent of adults put off or went without care because they could not get an appointment when they needed one. If today’s patterns continue, the government expects the country to be short about 208,000 doctors in 2039, with only 84 percent of the doctors it needs.", "cites": ["nchs2024", "hrsa2026"] },
+        { "title": "Who pays to train doctors", "text": "After medical school, new doctors train in hospitals for several years, called residency, before they can practice on their own. The government already helps pay for that. Medicare alone paid about $22 billion in 2023, and hospitals and other programs pay too. A 1997 law limits how many residents Medicare helps pay for at each hospital. Congress has since agreed to add 1,000 spots, and 600 had been given out by September 2025.", "cites": ["gao2026d"] }
       ],
       "how": [
         { "title": "Who is covered", "text": "Every U.S. resident. People would be enrolled automatically at birth or when they become residents.", "cites": ["hr3069"] },
@@ -30,14 +40,14 @@
         {
           "question": "How much more would the federal government spend?",
           "items": [
-            { "study": "cbo2020", "text": "$1.5 trillion to $3.0 trillion more in 2030, depending on how the plan is designed." },
+            { "study": "cbo2020", "text": "$1.5 trillion to $3.0 trillion more in 2030, depending on how the plan is designed. Most of that would replace money that families, employers and states would otherwise spend, so the country’s total changes much less." },
             { "study": "cbo2019", "text": "Government spending would rise substantially. How much depends on the design." }
           ]
         },
         {
           "question": "Would the country’s total health bill go up or down?",
           "items": [
-            { "study": "cbo2020", "text": "Anywhere from $0.7 trillion lower to $0.3 trillion higher in 2030, across five versions of the plan." },
+            { "study": "cbo2020", "text": "Without the plan, the office expected the country to spend $6.6 trillion in 2030. Four of the five versions it studied would lower that, by up to $0.7 trillion. The fifth would raise it by $0.3 trillion." },
             { "study": "cbo2019", "text": "It could be higher or lower than today, depending on choices like what is covered and how much doctors and hospitals are paid." }
           ]
         },
@@ -51,7 +61,7 @@
         {
           "question": "What would happen to care and to people’s health?",
           "items": [
-            { "study": "cbo2020", "text": "Nearly everyone would be covered and people would get more care overall. Demand would also grow faster than the supply of care, which means more delays and some care people would go without." },
+            { "study": "cbo2020", "text": "Nearly everyone would be covered and people would get more care overall. Demand would also grow faster than the supply of care, which means more delays and some care people would go without. That would add to the delays the office already expects under today’s system. Paying doctors and hospitals less might also lead fewer people to go into health care." },
             { "study": "cbo2022", "text": "Wider coverage would improve people’s health and help them live longer. People would get more care overall, and delays would grow too." }
           ]
         },
@@ -85,15 +95,16 @@
         ]
       },
       "faq": [
-        { "q": "Would my taxes go up?", "a": "Most likely, yes. Senator Sanders, who wrote the Senate bill, says so himself, and the Congressional Budget Office says the government would need new money. Whether you come out ahead depends on two things: how much you and your employer pay for insurance today, and which taxes Congress picks. The House bill does not name them.", "cites": ["sanders2022", "cbo2020", "hr3069"] },
-        { "q": "Does it save money or cost more?", "a": "It depends on whose money you mean. The Congressional Budget Office estimates that federal spending would be $1.5 trillion to $3.0 trillion higher in 2030. The country’s total health bill, which also counts what families and employers pay, could be anywhere from $0.7 trillion lower to $0.3 trillion higher that year.", "cites": ["cbo2020"] },
+        { "q": "Would my taxes go up?", "a": "Most likely, yes, and your premiums would end. Senator Sanders, who wrote the Senate bill, says taxes would rise, and the Congressional Budget Office says the government would need new money. Whether you come out ahead depends on two things: how much you and your employer pay for insurance and care today, and which taxes Congress picks. The House bill does not name them.", "cites": ["sanders2022", "cbo2020", "hr3069"] },
+        { "q": "Does it save money or cost more?", "a": "It depends on whose money you mean. The country already spends $5.7 trillion a year on health care (2025), through premiums, bills and taxes. Under the plan, more of that would go through the federal government, which would spend $1.5 trillion to $3.0 trillion more in 2030. The total for everyone together could be anywhere from $0.7 trillion lower to $0.3 trillion higher that year, the Congressional Budget Office estimates.", "cites": ["cms2025", "cbo2020"] },
         { "q": "Is a government plan cheaper to run because it makes no profit?", "a": "Probably, according to the Congressional Budget Office. One public plan would combine paperwork and end insurers’ profits. That is only part of the total, though. How much doctors and hospitals are paid, and how much care people use, matter a lot too.", "cites": ["cbo2019", "cbo2020"] },
         { "q": "Could I keep my current insurance?", "a": "Not for the same benefits. Once the plan starts, insurers and employers could only offer coverage for things the public plan does not cover.", "cites": ["hr3069", "s1506"] },
         { "q": "Could I choose my own doctor?", "a": "Yes, under the House bill you could see any doctor, hospital or other provider that takes part in the program.", "cites": ["hr3069"] },
-        { "q": "Would I have to wait longer for care?", "a": "Possibly. The Congressional Budget Office says people would get more care overall, but demand would grow faster than supply, so there would be more delays. It says the effect is stronger if patients pay less and doctors and hospitals are paid less.", "cites": ["cbo2020"] },
+        { "q": "Would I have to wait longer for care?", "a": "Possibly. The Congressional Budget Office says people would get more care overall, but demand would grow faster than supply, so there would be more delays. Waits are not new, though. In 2022, 10.6 percent of adults put off or went without care because they could not get an appointment when they needed one, and the office expects delays under today’s system too.", "cites": ["cbo2020", "nchs2024"] },
+        { "q": "Would there be enough doctors?", "a": "The country is expected to run short either way. If today’s patterns continue, the government projects a shortage of about 208,000 doctors in 2039. Medicare already helps pay to train new doctors, and the Congressional Budget Office assumed that money would continue under the plan. It also says that paying doctors less than today’s system would might lead fewer people to go into health care.", "cites": ["hrsa2026", "gao2026d", "cbo2020"] },
         { "q": "Has Congress voted on it?", "a": "Not on these two bills. Both were introduced on April 29, 2025 and sent to committees. The 119th Congress ends on January 3, 2027, and bills that have not passed by then have to be introduced again. Open each bill’s page on this site to see where it stands now.", "cites": ["hr3069", "s1506"] }
       ],
-      "studies": ["cbo2020", "cbo2022", "cbo2019"]
+      "studies": ["cbo2020", "cbo2022", "cbo2019", "niu2013"]
     },
     {
       "id": "minimum-wage",
@@ -208,7 +219,7 @@
       "url": "https://www.cbo.gov/publication/56811",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
       "review": "Experts from universities and from research groups that often disagree, including the Mercatus Center, the Urban Institute and the American Action Forum, gave comments.",
-      "finding": "Looked at five versions of a single public plan. Federal health spending would be $1.5 trillion to $3.0 trillion higher in 2030. The country’s total health spending would change by between $0.7 trillion less and $0.3 trillion more. Lower payments to doctors and hospitals and less administrative spending push the total down, and more use of care pushes it up. Nearly everyone would be covered, but demand for care would grow faster than supply, causing more delays."
+      "finding": "Looked at five versions of a single public plan. Federal health spending would be $1.5 trillion to $3.0 trillion higher in 2030, mostly replacing what families, employers and states would otherwise spend. The country’s total health spending, expected to be $6.6 trillion that year without the plan, would change by between $0.7 trillion less and $0.3 trillion more. Lower payments to doctors and hospitals and less administrative spending push the total down, and more use of care pushes it up. Nearly everyone would be covered, but demand for care would grow faster than supply, adding to the delays expected under today’s system."
     },
     "cbo2022": {
       "short": "CBO 2022", "kind": "study", "year": 2022,
@@ -227,6 +238,18 @@
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
       "review": "Experts from the Mercatus Center, the Urban Institute, Harvard University and RAND gave comments.",
       "finding": "Government spending on health care would rise substantially. Total health spending could be higher or lower than today, depending on the design. A single public plan would probably cost less to administer, and patients might face longer waits if there are not enough providers."
+    },
+    "niu2013": {
+      "short": "New Jersey 2013",
+      "kind": "study",
+      "year": 2013,
+      "title": "Cancer survival disparities by health insurance status",
+      "authors": "Xiaoling Niu, Lisa Roche, Karen Pawlish and Kevin Henry",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3699851/",
+      "funding": "Taxpayers. The National Cancer Institute, the Centers for Disease Control and Prevention, and the State of New Jersey support the cancer registry behind it.",
+      "review": "Published in Cancer Medicine, a scientific journal that has outside experts review its studies.",
+      "note": "It is about today’s system, not Medicare for All. The cancers were found from 1999 to 2004, and the study could not account for treatment or other illnesses.",
+      "finding": "Looked at about 54,000 people aged 18 to 64 with seven common cancers. People whose cancer was found after it had spread, or at an unknown stage, were more likely to be uninsured or on Medicaid. Five-year survival was 5 to 19 percentage points lower for uninsured people than for people with private insurance, and 10 to 22 points lower for people on Medicaid."
     },
     "cbo2023w": {
       "short": "CBO 2023", "kind": "study", "year": 2023,
@@ -283,6 +306,12 @@
     "senateGop2022": { "short": "Senate Republicans 2022", "kind": "statement", "title": "Senate Budget Committee Republicans on Medicare for All, May 12, 2022", "url": "https://www.budget.senate.gov/ranking-member/newsroom/press/correct-the-record-medicare-for-all-means-medicare-for-none" },
     "hearing2019": { "short": "House hearing 2019", "kind": "statement", "title": "House Rules Committee hearing on the Medicare for All Act, April 30, 2019", "url": "https://www.congress.gov/116/chrg/CHRG-116hhrg36400/CHRG-116hhrg36400.htm" },
     "hrept150": { "short": "House report 2019", "kind": "statement", "title": "House Report 116-150 on the Raise the Wage Act, with minority views, July 11, 2019", "url": "https://www.govinfo.gov/content/pkg/CRPT-116hrpt150/html/CRPT-116hrpt150.htm" },
+    "cms2025": { "short": "Medicare agency, 2025 figures", "kind": "official", "title": "National Health Expenditure Fact Sheet, 2025 figures, Centers for Medicare & Medicaid Services", "url": "https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet" },
+    "nhis2025": { "short": "CDC survey, 2025", "kind": "official", "title": "Early Release of Selected Estimates Based on Data From the 2025 National Health Interview Survey, National Center for Health Statistics", "url": "https://www.cdc.gov/nchs/data/nhis/earlyrelease/Early-Release-of-Selected-Estimates-Based-on-Data-from-the-2025.pdf" },
+    "nchs2023": { "short": "CDC on medicine costs, 2021", "kind": "official", "title": "Characteristics of Adults Aged 18–64 Who Did Not Take Medication as Prescribed to Reduce Costs: United States, 2021, National Center for Health Statistics", "url": "https://www.cdc.gov/nchs/products/databriefs/db470.htm" },
+    "nchs2024": { "short": "CDC on access to care, 2022", "kind": "official", "title": "Sociodemographic Differences in Nonfinancial Access Barriers to Health Care Among Adults: United States, 2022, National Center for Health Statistics", "url": "https://stacks.cdc.gov/view/cdc/158782" },
+    "hrsa2026": { "short": "Doctor supply projections, 2026", "kind": "official", "title": "Physician Workforce: Projections, 2024–2039, Health Resources and Services Administration", "url": "https://bhw.hrsa.gov/sites/default/files/bureau-health-workforce/data-research/physicians-projections-factsheet.pdf" },
+    "gao2026d": { "short": "GAO on doctor training", "kind": "official", "title": "Information on Initial Distributions of New Medicare-Funded Physician Residency Positions (GAO-26-107686), U.S. Government Accountability Office", "url": "https://www.gao.gov/products/gao-26-107686" },
     "roll496": { "short": "House vote 2019", "kind": "official", "title": "House vote 496 on H.R. 582, July 18, 2019", "url": "https://clerk.house.gov/evs/2019/roll496" },
     "dol2026": { "short": "Department of Labor", "kind": "official", "title": "State minimum wage laws, U.S. Department of Labor", "url": "https://www.dol.gov/agencies/whd/minimum-wage/state" },
     "cpi2026": { "short": "Prices, November 2026", "kind": "official", "title": "Consumer Price Index, November 2026 (336.040), U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/news.release/cpi.htm" },

@@ -552,6 +552,7 @@ const it: Messages = {
     checked: (date: string) => `Fonti controllate l’ultima volta il ${date}.`,
     onThisPage: "In questa pagina",
     short: "In breve",
+    today: "Com’è la situazione oggi",
     how: "Come funzionerebbe",
     bills: "Proposte di legge al Congresso",
     billsNote: "Apri una proposta di legge per vedere il riassunto ufficiale e a che punto è.",

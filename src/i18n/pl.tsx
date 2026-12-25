@@ -572,6 +572,7 @@ const pl: Messages = {
     checked: (date: string) => `Źródła ostatnio sprawdzono: ${date}.`,
     onThisPage: "Na tej stronie",
     short: "W skrócie",
+    today: "Jak jest dzisiaj",
     how: "Jak by to działało",
     bills: "Projekty ustaw w Kongresie",
     billsNote: "Otwórz projekt ustawy, aby zobaczyć oficjalne streszczenie i obecny etap prac.",
