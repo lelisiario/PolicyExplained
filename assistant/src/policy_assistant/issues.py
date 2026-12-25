@@ -4,8 +4,10 @@ The site keeps them in one plain file, public/data/issues.json, which its
 Issues pages also show. The assistant reads that same file, so an answer and
 the page never disagree. Reading it uses no database and no AI.
 
-Every study in the file was picked by the site's owner's rule: none was paid
-for by private industry, and each says who paid for it.
+Every study in the file passed the same four checks, whatever its politics: no
+industry, big personal donor or advocacy group paid for it, it shows its data
+and method, experts who didn't write it checked it, and the guide says when
+good studies disagree. Each says who paid for it and who checked it.
 """
 
 import re
@@ -70,7 +72,7 @@ def study_parts(data: dict, issue: dict) -> list[dict]:
         s = data["sources"].get(study_id)
         if not s:
             continue
-        text = f"A study by {s['authors']} ({s['year']}). Paid for by: {s['funding']}"
+        text = f"A study by {s['authors']} ({s['year']}). Paid for by: {s['funding']} Checked by: {s['review']}"
         if s.get("note"):
             text += f" Note: {s['note']}"
         text += f"\nWhat the study found: {s['finding']}"

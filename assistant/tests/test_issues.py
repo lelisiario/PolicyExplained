@@ -61,7 +61,12 @@ def test_every_study_says_who_paid_and_what_it_found():
     for source_id, s in DATA["sources"].items():
         assert s["url"].startswith("https://"), source_id
         if s["kind"] == "study":
-            assert s["funding"] and s["finding"] and s["authors"] and s["year"], source_id
+            assert s["funding"] and s["review"] and s["finding"] and s["authors"] and s["year"], source_id
+
+
+def test_no_source_is_left_that_nothing_uses():
+    used = {i for issue in DATA["issues"] for i in [*cited(issue), *issue["studies"]]}
+    assert used == set(DATA["sources"])
 
 
 def test_every_statement_has_a_source_and_sides_are_equal():
@@ -115,7 +120,7 @@ def test_answer_gets_studies_bills_and_guide(monkeypatch, bills):
 def test_answer_without_a_study_still_links_one(monkeypatch, bills):
     result, _ = ask_with(monkeypatch, bills, [plan(terms=["medicare for all"]), answered("H.R. 3069 would cover everyone [1].")],
                          {"question": "What is Medicare for All?"}, SITE=IssueSite())
-    assert result["guide"]["study"]["url"] == "https://www.cbo.gov/publication/56898"
+    assert result["guide"]["study"]["url"] == "https://www.cbo.gov/publication/56811"
 
 
 def test_minimum_wage_finds_bills_without_those_words_in_the_title(monkeypatch, bills):

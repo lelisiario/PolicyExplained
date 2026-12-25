@@ -37,6 +37,7 @@ export interface IssueSource {
   year?: number;
   authors?: string;
   funding?: string;
+  review?: string;
   note?: string;
   finding?: string;
 }

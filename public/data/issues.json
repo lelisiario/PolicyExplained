@@ -14,8 +14,8 @@
       "short": [
         { "text": "Medicare for All would put everyone who lives in the United States on one public health insurance plan. Two bills in Congress would set it up: H.R. 3069 in the House and S. 1506 in the Senate.", "cites": ["hr3069", "s1506"] },
         { "text": "Families and employers would stop paying premiums, and most care would have no bill at the doctor or hospital. The federal government would pay instead, so it would need trillions of dollars more from taxes, cuts to other spending, or borrowing.", "cites": ["hr3069", "cbo2020"] },
-        { "text": "The big disagreement is about the country’s total health bill: everything families, employers and governments spend, added together. Some studies say it would go down. Others say it would go up.", "cites": ["cbo2020", "urban2019", "lancet2020"] },
-        { "text": "That is why two people can both point to real numbers. “It costs the government trillions” is about federal spending. “It costs less overall” is about the total bill.", "cites": ["cbo2020", "lancet2020"] }
+        { "text": "The big question is the country’s total health bill: everything families, employers and governments spend, added together. The Congressional Budget Office says it could go down or up, depending on how the plan is designed.", "cites": ["cbo2020", "cbo2019"] },
+        { "text": "That is why two people can both point to real numbers. “It costs the government trillions” is about federal spending. “It costs less overall” is about the total bill.", "cites": ["cbo2020"] }
       ],
       "how": [
         { "title": "Who is covered", "text": "Every U.S. resident. People would be enrolled automatically at birth or when they become residents.", "cites": ["hr3069"] },
@@ -31,29 +31,28 @@
           "question": "How much more would the federal government spend?",
           "items": [
             { "study": "cbo2020", "text": "$1.5 trillion to $3.0 trillion more in 2030, depending on how the plan is designed." },
-            { "study": "urban2019", "text": "About $34 trillion more over ten years for a plan with broad benefits and no charges. A slimmer plan would need about $17.6 trillion more." }
+            { "study": "cbo2019", "text": "Government spending would rise substantially. How much depends on the design." }
           ]
         },
         {
           "question": "Would the country’s total health bill go up or down?",
           "items": [
-            { "study": "lancet2020", "text": "Down about 13 percent, or more than $450 billion a year." },
             { "study": "cbo2020", "text": "Anywhere from $0.7 trillion lower to $0.3 trillion higher in 2030, across five versions of the plan." },
-            { "study": "urban2019", "text": "Up about $720 billion in one year for the plan with broad benefits. Down about $210 billion, or 6 percent, for the slimmer plan." }
+            { "study": "cbo2019", "text": "It could be higher or lower than today, depending on choices like what is covered and how much doctors and hospitals are paid." }
           ]
         },
         {
-          "question": "Is there really that much paperwork cost to cut?",
+          "question": "How much could be saved on paperwork and profit?",
           "items": [
-            { "study": "admin2020", "text": "Administration made up 34.2 percent of U.S. health spending in 2017, compared with 17.0 percent in Canada, where public insurance covers everyone." },
-            { "study": "cbo2020", "text": "Less administrative spending is one of the two biggest things that would push costs down. The other is paying doctors and hospitals less." }
+            { "study": "cbo2019", "text": "One public plan would probably cost less to run, because it would combine paperwork and end insurers’ profits. Running Medicare took 1.4 percent of its spending in 2017, or about 6 percent counting the private plans inside Medicare. Private insurers averaged about 12 percent, which includes their profits." },
+            { "study": "cbo2020", "text": "Spending on running health coverage would be about $400 billion lower in 2030. That is one of the two biggest things pushing the total down. The other is paying doctors and hospitals less. Both are already counted in the totals above." }
           ]
         },
         {
           "question": "What would happen to care and to people’s health?",
           "items": [
             { "study": "cbo2020", "text": "Nearly everyone would be covered and people would get more care overall. Demand would also grow faster than the supply of care, which means more delays and some care people would go without." },
-            { "study": "lancet2020", "text": "About 68,000 deaths a year would be prevented." }
+            { "study": "cbo2022", "text": "Wider coverage would improve people’s health and help them live longer. People would get more care overall, and delays would grow too." }
           ]
         },
         {
@@ -64,7 +63,7 @@
         }
       ],
       "differ": {
-        "text": "The studies agree on many basics but make different guesses about the parts nobody can know yet. Four guesses matter most:",
+        "text": "The Congressional Budget Office studied five versions of the plan and got five different totals. Four things matter most:",
         "points": [
           "How much the plan pays doctors and hospitals. Lower payments bring the total down.",
           "How much more care people use once it is free at the point of care. More use brings the total up.",
@@ -87,14 +86,14 @@
       },
       "faq": [
         { "q": "Would my taxes go up?", "a": "Most likely, yes. Senator Sanders, who wrote the Senate bill, says so himself, and the Congressional Budget Office says the government would need new money. Whether you come out ahead depends on two things: how much you and your employer pay for insurance today, and which taxes Congress picks. The House bill does not name them.", "cites": ["sanders2022", "cbo2020", "hr3069"] },
-        { "q": "Does it save money or cost more?", "a": "It depends on whose money you mean. Federal spending goes up by trillions in the estimates from the Congressional Budget Office and the Urban Institute. The country’s total health bill could go up or down. The studies below disagree on that.", "cites": ["cbo2020", "urban2019", "lancet2020"] },
-        { "q": "Is a government plan cheaper to run because it makes no profit?", "a": "Supporters say so. The Congressional Budget Office expects a single public plan to spend less on administration, and one study found that the U.S. spends twice the share that Canada does. Lower overhead is only part of the total, though. How much doctors and hospitals are paid, and how much care people use, matter a lot too.", "cites": ["cbo2020", "admin2020"] },
+        { "q": "Does it save money or cost more?", "a": "It depends on whose money you mean. The Congressional Budget Office estimates that federal spending would be $1.5 trillion to $3.0 trillion higher in 2030. The country’s total health bill, which also counts what families and employers pay, could be anywhere from $0.7 trillion lower to $0.3 trillion higher that year.", "cites": ["cbo2020"] },
+        { "q": "Is a government plan cheaper to run because it makes no profit?", "a": "Probably, according to the Congressional Budget Office. One public plan would combine paperwork and end insurers’ profits. That is only part of the total, though. How much doctors and hospitals are paid, and how much care people use, matter a lot too.", "cites": ["cbo2019", "cbo2020"] },
         { "q": "Could I keep my current insurance?", "a": "Not for the same benefits. Once the plan starts, insurers and employers could only offer coverage for things the public plan does not cover.", "cites": ["hr3069", "s1506"] },
         { "q": "Could I choose my own doctor?", "a": "Yes, under the House bill you could see any doctor, hospital or other provider that takes part in the program.", "cites": ["hr3069"] },
         { "q": "Would I have to wait longer for care?", "a": "Possibly. The Congressional Budget Office says people would get more care overall, but demand would grow faster than supply, so there would be more delays. It says the effect is stronger if patients pay less and doctors and hospitals are paid less.", "cites": ["cbo2020"] },
         { "q": "Has Congress voted on it?", "a": "Not on these two bills. Both were introduced on April 29, 2025 and sent to committees. The 119th Congress ends on January 3, 2027, and bills that have not passed by then have to be introduced again. Open each bill’s page on this site to see where it stands now.", "cites": ["hr3069", "s1506"] }
       ],
-      "studies": ["cbo2020", "cbo2022", "cbo2019", "urban2019", "lancet2020", "admin2020"]
+      "studies": ["cbo2020", "cbo2022", "cbo2019"]
     },
     {
       "id": "minimum-wage",
@@ -111,15 +110,17 @@
       "short": [
         { "text": "The federal minimum wage is $7.25 an hour and has not changed since 2009. States can set a higher one, and 30 states have.", "cites": ["cbo2019w", "dol2026"] },
         { "text": "Bills in Congress would raise it to $15 or to $17 an hour and then let it grow every year.", "cites": ["s1332", "hawley2025"] },
-        { "text": "Studies agree that a higher minimum raises pay for many low-wage workers. They disagree about how many people would lose jobs or hours.", "cites": ["cbo2023w", "cengiz2019", "seattle2022", "dube2019"] },
-        { "text": "Size matters. The research covers modest raises much better than very large ones, so there is less certainty about a big jump.", "cites": ["cengiz2019", "dube2019"] }
+        { "text": "Studies agree that a higher minimum raises pay for many low-wage workers. They disagree about how many people would lose jobs.", "cites": ["cbo2023w", "dube2019"] },
+        { "text": "Size matters. Modest raises look like they have little effect on jobs. There is less evidence about large ones, so a big jump is less certain.", "cites": ["cbo2019w", "dube2019"] },
+        { "text": "Prices go up with or without a raise. They rose about 56 percent from 2009 to 2026 while the federal minimum stayed the same. A higher minimum would add some extra on top, most of all for things like restaurant meals.", "cites": ["cpi2026", "cpi2009", "cbo2023w"] }
       ],
       "how": [
         { "title": "What the law is now", "text": "The federal minimum of $7.25 an hour is a floor. Where a state’s minimum is higher, workers there get the higher one. As of July 2026, 30 states were above the federal level.", "cites": ["dol2026"] },
         { "title": "Who earns it", "text": "In 2024 about 82,000 hourly workers earned exactly $7.25 and about 760,000 earned less, which some workers legally can. Together that is about 1 percent of hourly workers. Many more earn a little above it and would get a raise from a higher minimum.", "cites": ["bls2024", "cbo2023w"] },
         { "title": "The $17 bills", "text": "H.R. 2743 and S. 1332 start at $9.50 and reach $17 after five years. After that the minimum would rise each year with the middle wage in the country.", "cites": ["s1332"] },
         { "title": "The $15 bill", "text": "S. 2013, from Senators Josh Hawley, a Republican, and Peter Welch, a Democrat, was written to set $15 an hour starting in January 2026 and then rise with inflation.", "cites": ["hawley2025"] },
-        { "title": "Tipped, young and disabled workers", "text": "Today some of these workers can legally be paid less than the regular minimum. The $17 bills would raise those lower rates step by step until everyone is on the same minimum.", "cites": ["s1332"] }
+        { "title": "Tipped, young and disabled workers", "text": "Today some of these workers can legally be paid less than the regular minimum. The $17 bills would raise those lower rates step by step until everyone is on the same minimum.", "cites": ["s1332"] },
+        { "title": "What prices do anyway", "text": "The federal minimum reached $7.25 in July 2009. From then to November 2026, consumer prices rose about 56 percent and the federal minimum did not change. So the fair question about a raise is not whether prices go up, but how much extra it would add and who would come out ahead.", "cites": ["cpi2026", "cpi2009"] }
       ],
       "findings": [
         {
@@ -132,10 +133,8 @@
         {
           "question": "Would people lose jobs?",
           "items": [
-            { "study": "cbo2023w", "text": "About 0.7 million fewer people working in 2029, or 0.4 percent, with a $17 minimum. The office says the real number could be close to zero or well above that." },
+            { "study": "cbo2023w", "text": "About 0.7 million fewer people working in 2029, or 0.4 percent, with a $17 minimum. That is the average estimate. The office sees a one-in-three chance that the loss is under 0.5 million, a one-in-three chance that it is 0.5 to 1.4 million, and a one-in-three chance that it is even bigger or that jobs go up." },
             { "study": "cbo2019w", "text": "About 1.3 million fewer with a $15 minimum by 2025. The likely range ran from about zero to 3.7 million." },
-            { "study": "cengiz2019", "text": "Looking back at 138 state increases, the number of low-wage jobs stayed essentially the same for five years after a raise." },
-            { "study": "seattle2022", "text": "When Seattle went as high as $13, workers were just as likely to keep a job, but their hours fell, most of all for people with less experience. Fewer new workers were hired into low-wage jobs." },
             { "study": "dube2019", "text": "Across studies from several countries, the effect on jobs was small, while pay for the lowest-paid workers rose significantly." }
           ]
         },
@@ -147,9 +146,22 @@
           ]
         },
         {
-          "question": "What about prices and taxpayers?",
+          "question": "How much extra would it add to prices?",
           "items": [
-            { "study": "cbo2023w", "text": "Prices would rise most for things that depend on low-wage work, such as restaurant meals." },
+            { "study": "cbo2023w", "text": "Inflation would be higher for the first several years of a raise to $17, then back to about where it would have been by 2032. Prices would rise most for things that depend on low-wage work, such as restaurant meals, and less for other things." },
+            { "study": "dube2019", "text": "There is clear evidence that raising prices is one of the main ways businesses cover the cost." }
+          ]
+        },
+        {
+          "question": "Who would come out ahead, and who would not?",
+          "items": [
+            { "study": "cbo2023w", "text": "Counting higher prices, families with workers near the minimum would gain, mostly in the lowest-income fifth. Families where someone lost a job would lose, also mostly in the lowest-income fifth, but by less in total than others there gained. Business owners and families whose pay did not change would lose some buying power, mostly in the highest-income fifth." },
+            { "study": "cbo2019w", "text": "Everyone who buys things would pay higher prices. Higher-income families would pay more of that cost, because they spend more." }
+          ]
+        },
+        {
+          "question": "What about taxpayers?",
+          "items": [
             { "study": "gao2026", "text": "About 13.8 million adults on Medicaid and 10.6 million adults in homes that get food assistance (SNAP) worked at some point in 2024. This report counts workers who use these programs. It does not estimate what a higher minimum wage would change." }
           ]
         }
@@ -162,7 +174,7 @@
           "Which workers and places it compares, and for how long.",
           "How strongly employers react. The Congressional Budget Office calls this “considerable uncertainty,” because many studies find little or no job loss and many others find a lot."
         ],
-        "cites": ["cbo2019w", "seattle2022", "cengiz2019"]
+        "cites": ["cbo2019w", "dube2019"]
       },
       "sides": {
         "supporters": [
@@ -178,22 +190,24 @@
       },
       "faq": [
         { "q": "What is the minimum wage in my state?", "a": "The U.S. Department of Labor keeps an up-to-date list for every state. If your state’s minimum is higher than $7.25, your employer has to pay the higher one. Some cities set their own, higher still.", "cites": ["dol2026"] },
-        { "q": "Would I lose my job if the minimum wage went up?", "a": "Most low-wage workers would keep their jobs and earn more, according to the Congressional Budget Office. Some would lose jobs or hours, and studies disagree about how many. A study of Seattle found the biggest cut in hours among workers with less experience.", "cites": ["cbo2019w", "seattle2022"] },
-        { "q": "Would prices go up?", "a": "Some would. The Congressional Budget Office expects the largest increases for things that rely on low-wage work, such as restaurant meals, and smaller ones elsewhere.", "cites": ["cbo2023w"] },
+        { "q": "Would I lose my job if the minimum wage went up?", "a": "Most low-wage workers would keep their jobs and earn more, according to the Congressional Budget Office. Some would lose jobs, and younger people with less schooling would be a larger share of them. Studies disagree about how many jobs would be lost.", "cites": ["cbo2023w", "dube2019"] },
+        { "q": "Would prices go up?", "a": "Prices go up either way. They rose about 56 percent from July 2009 to November 2026 while the federal minimum stayed at $7.25. A higher minimum would add some extra for several years, the Congressional Budget Office says, most of all for things that rely on low-wage work, such as restaurant meals.", "cites": ["cpi2026", "cpi2009", "cbo2023w"] },
+        { "q": "Would workers still come out ahead after higher prices?", "a": "Most would, according to the Congressional Budget Office. Families with workers near the minimum would have more buying power even after prices went up. People who lost a job would face the higher prices without the raise.", "cites": ["cbo2023w"] },
         { "q": "Do taxpayers make up the difference when pay is low?", "a": "Millions of people who work also use Medicaid or food assistance. A 2026 report from the Government Accountability Office counted 13.8 million working adults on Medicaid. The report does not say how much of that a higher minimum wage would change.", "cites": ["gao2026"] },
         { "q": "What would happen to workers who get tips?", "a": "Under the $17 bills, the lower federal rate for tipped workers would rise step by step until it matches the regular minimum. Workers would also have a right in law to keep their tips.", "cites": ["s1332"] },
         { "q": "Has Congress voted on raising it?", "a": "The House passed a $15 bill, H.R. 582, by 231 to 199 on July 18, 2019, but it did not become law. The current bills are from the 119th Congress, which ends on January 3, 2027. Bills that have not passed by then have to be introduced again.", "cites": ["roll496", "s1332"] }
       ],
-      "studies": ["cbo2023w", "cbo2019w", "cengiz2019", "seattle2022", "dube2019", "gao2026", "bls2024"]
+      "studies": ["cbo2023w", "cbo2019w", "dube2019", "gao2026", "bls2024"]
     }
   ],
   "sources": {
     "cbo2020": {
       "short": "CBO 2020", "kind": "study", "year": 2020,
-      "title": "How CBO Analyzes Proposals for a Single-Payer Health Care System",
+      "title": "How CBO Analyzes the Costs of Proposals for Single-Payer Health Care Systems That Are Based on Medicare’s Fee-for-Service Program",
       "authors": "Congressional Budget Office",
-      "url": "https://www.cbo.gov/publication/56898",
+      "url": "https://www.cbo.gov/publication/56811",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
+      "review": "Experts from universities and from research groups that often disagree, including the Mercatus Center, the Urban Institute and the American Action Forum, gave comments.",
       "finding": "Looked at five versions of a single public plan. Federal health spending would be $1.5 trillion to $3.0 trillion higher in 2030. The country’s total health spending would change by between $0.7 trillion less and $0.3 trillion more. Lower payments to doctors and hospitals and less administrative spending push the total down, and more use of care pushes it up. Nearly everyone would be covered, but demand for care would grow faster than supply, causing more delays."
     },
     "cbo2022": {
@@ -202,6 +216,7 @@
       "authors": "Jaeger Nelson, Congressional Budget Office",
       "url": "https://www.cbo.gov/publication/57637",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
+      "review": "Experts from the Urban Institute, Towson University and the Penn Wharton Budget Model gave comments.",
       "finding": "Premiums would end, out-of-pocket costs would fall, and employers would pass savings on as higher taxable wages. Before counting how the plan is paid for, the economy would be between 0.3 percent smaller and 1.8 percent larger after ten years. If income or payroll taxes paid for it, the economy would be about 1 to 10 percent smaller by 2030."
     },
     "cbo2019": {
@@ -210,33 +225,8 @@
       "authors": "Congressional Budget Office",
       "url": "https://www.cbo.gov/publication/55150",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
+      "review": "Experts from the Mercatus Center, the Urban Institute, Harvard University and RAND gave comments.",
       "finding": "Government spending on health care would rise substantially. Total health spending could be higher or lower than today, depending on the design. A single public plan would probably cost less to administer, and patients might face longer waits if there are not enough providers."
-    },
-    "urban2019": {
-      "short": "Urban Institute 2019", "kind": "study", "year": 2019,
-      "title": "From Incremental to Comprehensive Health Insurance Reform",
-      "authors": "Linda Blumberg, John Holahan and colleagues, Urban Institute",
-      "url": "https://www.urban.org/research/publication/incremental-comprehensive-health-reform-how-various-reform-options-compare-coverage-and-costs",
-      "funding": "The Commonwealth Fund, a private charitable foundation that pays for health policy research.",
-      "finding": "A single public plan with broad benefits and no charges would leave no one uninsured. It would raise federal spending by $34.0 trillion over ten years and the country’s total health spending by about $720 billion in 2020. A slimmer version would raise federal spending by $17.6 trillion over ten years and lower total health spending by about $210 billion, or 6 percent, in 2020."
-    },
-    "lancet2020": {
-      "short": "Galvani and others 2020", "kind": "study", "year": 2020,
-      "title": "Improving the prognosis of health care in the USA (The Lancet)",
-      "authors": "Alison Galvani and colleagues, Yale School of Public Health and other universities",
-      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8572548/",
-      "funding": "The National Institutes of Health (taxpayers), a family endowment, and two private charitable foundations.",
-      "note": "The lead author has advised Senator Sanders, who wrote the Senate bill.",
-      "finding": "A single public plan would lower the country’s health spending by about 13 percent, or more than $450 billion a year, and prevent more than 68,000 deaths a year. The estimate assumes all care is paid at Medicare’s rates, lower drug prices, and Medicare’s low overhead."
-    },
-    "admin2020": {
-      "short": "Himmelstein and others 2020", "kind": "study", "year": 2020,
-      "title": "Health Care Administrative Costs in the United States and Canada, 2017 (Annals of Internal Medicine)",
-      "authors": "David Himmelstein, Terry Campbell and Steffie Woolhandler",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/31905376/",
-      "funding": "No main funder. The Open Society Foundations, a private charity, helped pay for some of the data.",
-      "note": "Two of the authors co-founded Physicians for a National Health Program, a group that supports single-payer.",
-      "finding": "Administration cost the U.S. $812 billion in 2017, or 34.2 percent of health spending, compared with 17.0 percent in Canada."
     },
     "cbo2023w": {
       "short": "CBO 2023", "kind": "study", "year": 2023,
@@ -244,6 +234,7 @@
       "authors": "Congressional Budget Office",
       "url": "https://www.cbo.gov/system/files/2023-12/The_Budgetary_and_Economic_Effects_of_S.%202488_the_Raise_the_Wage_Act_of_2023_1.pdf",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
+      "review": "Senior staff at the office. It names no outside reviewers. It builds on the 2019 report below, which outside economists reviewed.",
       "finding": "Studied an earlier bill that would have reached $17 an hour by July 2029. About 8.9 million workers would be directly affected. About 0.7 million fewer people would be working (0.4 percent), and 0.4 million fewer people would be in poverty. Prices would rise most for things that rely on low-wage work, such as restaurant meals."
     },
     "cbo2019w": {
@@ -252,24 +243,8 @@
       "authors": "Congressional Budget Office",
       "url": "https://www.cbo.gov/publication/55410",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
+      "review": "Three outside economists reviewed it. Others who often disagree with each other, including David Neumark and Michael Reich, gave comments on its methods.",
       "finding": "A $15 minimum by 2025 would raise pay for 17 million workers and move about 1.3 million people out of poverty. About 1.3 million workers would become jobless, with a likely range from about zero to 3.7 million. A $10 minimum would have almost no effect on jobs."
-    },
-    "cengiz2019": {
-      "short": "Cengiz and others 2019", "kind": "study", "year": 2019,
-      "title": "The Effect of Minimum Wages on Low-Wage Jobs (Quarterly Journal of Economics)",
-      "authors": "Doruk Cengiz, Arindrajit Dube, Attila Lindner and Ben Zipperer",
-      "url": "https://www.nber.org/papers/w25434",
-      "funding": "The Russell Sage Foundation and the Arnold Foundation, both private charitable foundations.",
-      "note": "One author works at the Economic Policy Institute, which supports raising the minimum wage.",
-      "finding": "Looked at 138 state minimum wage increases from 1979 to 2016. The number of low-wage jobs stayed essentially unchanged for five years after a raise, while pay went up. There was some evidence of fewer jobs in industries whose products are traded across borders."
-    },
-    "seattle2022": {
-      "short": "Jardim and others 2022", "kind": "study", "year": 2022,
-      "title": "Minimum-Wage Increases and Low-Wage Employment: Evidence from Seattle (American Economic Journal)",
-      "authors": "Ekaterina Jardim, Mark Long, Robert Plotnick and colleagues, University of Washington team",
-      "url": "https://pure.psu.edu/en/publications/minimum-wage-increases-and-low-wage-employment-evidence-from-seat/",
-      "funding": "The City of Seattle and the National Institutes of Health (taxpayers), and private charitable foundations. The team says it took no money from unions or business groups.",
-      "finding": "Seattle raised its minimum to as much as $13 in 2016. Workers were no less likely to keep a job, but their hours fell significantly, most of all for less experienced workers. Fewer people left their jobs, and fewer new workers were hired into low-wage jobs."
     },
     "dube2019": {
       "short": "Dube 2019", "kind": "study", "year": 2019,
@@ -277,6 +252,8 @@
       "authors": "Arindrajit Dube, University of Massachusetts Amherst",
       "url": "https://www.gov.uk/government/publications/impacts-of-minimum-wages-review-of-the-international-evidence",
       "funding": "Requested and published by the United Kingdom’s government.",
+      "review": "Five economists who study wages gave comments on a draft, and so did the United Kingdom’s Low Pay Commission.",
+      "note": "The author’s own studies have found small effects on jobs, and this review counts some of them.",
       "finding": "Reviewed studies from the U.S., the U.K. and other countries. The effect of minimum wages on jobs was very small overall, while pay for the lowest-paid workers rose significantly. In the U.S., job effects were small for minimums up to about 59 percent of the middle wage."
     },
     "gao2026": {
@@ -285,6 +262,7 @@
       "authors": "U.S. Government Accountability Office",
       "url": "https://www.gao.gov/products/gao-26-108703",
       "funding": "Taxpayers. This nonpartisan watchdog works for Congress.",
+      "review": "The office has people outside the team check each report, and audit offices from other countries review its work.",
       "finding": "About 13.8 million adults on Medicaid and 10.6 million adults in homes that get food assistance (SNAP) worked at some point in 2024. About two thirds worked full time, and most worked for private employers. The report does not estimate what a higher minimum wage would change."
     },
     "bls2024": {
@@ -293,6 +271,7 @@
       "authors": "U.S. Bureau of Labor Statistics",
       "url": "https://www.bls.gov/opub/reports/minimum-wage/2024/home.htm",
       "funding": "Taxpayers. This is the federal agency that publishes job and wage statistics.",
+      "review": "The report names no reviewers. It is an official count from a monthly government survey of about 60,000 homes.",
       "finding": "In 2024, 82,000 hourly workers earned exactly $7.25 and 760,000 earned less. Together they were 1.0 percent of hourly workers, down from 13.4 percent in 1979. Workers under 25 were about a fifth of hourly workers but 43 percent of this group."
     },
     "hr3069": { "short": "H.R. 3069", "kind": "bill", "title": "H.R. 3069, Medicare for All Act: full text", "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr3069ih/html/BILLS-119hr3069ih.htm" },
@@ -305,6 +284,8 @@
     "hearing2019": { "short": "House hearing 2019", "kind": "statement", "title": "House Rules Committee hearing on the Medicare for All Act, April 30, 2019", "url": "https://www.congress.gov/116/chrg/CHRG-116hhrg36400/CHRG-116hhrg36400.htm" },
     "hrept150": { "short": "House report 2019", "kind": "statement", "title": "House Report 116-150 on the Raise the Wage Act, with minority views, July 11, 2019", "url": "https://www.govinfo.gov/content/pkg/CRPT-116hrpt150/html/CRPT-116hrpt150.htm" },
     "roll496": { "short": "House vote 2019", "kind": "official", "title": "House vote 496 on H.R. 582, July 18, 2019", "url": "https://clerk.house.gov/evs/2019/roll496" },
-    "dol2026": { "short": "Department of Labor", "kind": "official", "title": "State minimum wage laws, U.S. Department of Labor", "url": "https://www.dol.gov/agencies/whd/minimum-wage/state" }
+    "dol2026": { "short": "Department of Labor", "kind": "official", "title": "State minimum wage laws, U.S. Department of Labor", "url": "https://www.dol.gov/agencies/whd/minimum-wage/state" },
+    "cpi2026": { "short": "Prices, November 2026", "kind": "official", "title": "Consumer Price Index, November 2026 (336.040), U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/news.release/cpi.htm" },
+    "cpi2009": { "short": "Prices, July 2009", "kind": "official", "title": "Consumer Price Index, July 2009 (215.351), U.S. Bureau of Labor Statistics", "url": "https://www.bls.gov/news.release/archives/cpi_08142009.htm" }
   }
 }

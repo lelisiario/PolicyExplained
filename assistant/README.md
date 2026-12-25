@@ -17,7 +17,7 @@ advice.
    bill being viewed, bills named by number, or a word search), plus checked
    civics facts from `civics.py`, each linked to an official page. When the
    question is about a topic with an Issues page (`issues.py`), it uses that
-   guide's bills, its studies with who paid for each, and each side's
+   guide's bills, its studies with who paid for and checked each, and each side's
    credited arguments, all read from the site's `public/data/issues.json`.
 4. **Answer** (`prompts.py`): the model writes 3 to 6 sentences in the
    reader's language, using only those sources, with [1], [2] markers.

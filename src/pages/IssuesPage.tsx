@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Box, CircularProgress, Typography } from '@mui/material';
 import BalanceIcon from '@mui/icons-material/Balance';
 import FeatureCard from '../components/FeatureCard';
+import StudyChecks from '../components/StudyChecks';
 import { Issue, fetchIssues } from '../services/issues';
 import { useI18n } from '../i18n/I18nContext';
 import { DEFAULT_LANGUAGE } from '../i18n/languages';
@@ -53,6 +54,9 @@ const IssuesPage = () => {
             linkText={t.read}
           />
         ))}
+      </Box>
+      <Box sx={{ mt: 3 }}>
+        <StudyChecks />
       </Box>
     </Box>
   );

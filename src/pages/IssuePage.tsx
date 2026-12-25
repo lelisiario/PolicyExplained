@@ -15,6 +15,7 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ReportButton from '../components/ReportButton';
+import StudyChecks from '../components/StudyChecks';
 import { Claim, IssueData, IssueSource, fetchIssues, otherSources } from '../services/issues';
 import { formatDate } from '../services/bills';
 import { useI18n } from '../i18n/I18nContext';
@@ -35,7 +36,7 @@ const Section = ({ id, title, children }: { id: string; title: string; children:
 );
 
 // Small source links after a statement. Studies jump to their card in the
-// source library, which shows who paid; everything else opens the source.
+// source library, which shows who paid and who checked it; everything else opens the source.
 const Cites = ({ ids, sources }: { ids: string[]; sources: Record<string, IssueSource> }) => (
   <Box component="span" sx={{ fontSize: '0.8125rem', whiteSpace: 'normal' }}>
     {ids.map((id) => {
@@ -292,7 +293,8 @@ const IssuePage = () => {
       </Section>
 
       <Section id="studies" title={t.studies}>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>
+        <StudyChecks />
+        <Typography color="text.secondary" sx={{ my: 2 }}>
           {t.studiesNote}
         </Typography>
         {issue.studies.map((studyId) => {
@@ -311,6 +313,9 @@ const IssuePage = () => {
               </Typography>
               <Typography variant="body2" sx={{ mt: 1, lineHeight: 1.6 }}>
                 <strong>{t.paidBy}</strong> <span {...english}>{study.funding}</span>
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+                <strong>{t.checkedBy}</strong> <span {...english}>{study.review}</span>
               </Typography>
               {study.note && (
                 <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.6 }}>
