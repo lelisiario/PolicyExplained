@@ -12,6 +12,7 @@ import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
 import ReportButton from '../components/ReportButton';
 import { statusStyle } from '../theme';
+import OlderBillsNote from '../components/OlderBillsNote';
 
 const BillDetailPage = () => {
   const { id = '' } = useParams();
@@ -91,7 +92,7 @@ const BillDetailPage = () => {
     return (
       <Box sx={{ maxWidth: 860, mx: 'auto', p: 3 }}>
         <Alert severity="error" sx={{ mb: 2 }}>
-          {m.bill.notFound}
+          {m.bill.notFound} <OlderBillsNote />
         </Alert>
         <Button component={RouterLink} to="/legislation">
           {m.bill.back}

@@ -166,7 +166,7 @@ const ht: Messages = {
     sections: {
       legislation: {
         title: 'Lejislasyon',
-        text: 'Chèche pwojè lwa twa dènye Kongrè yo epi gade kote chak pwojè rive.',
+        text: 'Chèche pwojè lwa depi {year} rive jodi a epi gade kote chak pwojè rive.',
         link: 'Gade pwojè lwa yo',
       },
       officials: {
@@ -248,6 +248,10 @@ const ht: Messages = {
     loadError: 'Nou pa ka chaje pwojè lwa yo kounye a. Tanpri eseye ankò pita.',
     noMatches: 'Pa gen pwojè lwa ki koresponn ak filt sa yo. Eseye mwens filt oswa lòt mo.',
     noneYet: 'Nou poko jwenn pwojè lwa.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained gen pwojè lwa depi {year} rive jodi a. Pou pwojè lwa ki pi ansyen, chèche sou {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' N ap toujou ajoute otè ak komisyon pou pwojè lwa ki pi ansyen yo, kidonk plis rezilta ap parèt nan kèk jou k ap vini yo.',
     count: (total: string, _n: number, search: string) =>

@@ -203,7 +203,7 @@ const ja: Messages = {
     sections: {
       legislation: {
         title: '法案',
-        text: '直近3つの議会の法案を検索し、それぞれがどこまで進んでいるかを確認できます。',
+        text: '{year} 年から現在までの法案を検索し、それぞれがどこまで進んでいるかを確認できます。',
         link: '法案を見る',
       },
       officials: {
@@ -285,6 +285,10 @@ const ja: Messages = {
     loadError: '現在、法案を読み込めません。後でもう一度お試しください。',
     noMatches: 'この条件に合う法案はありません。絞り込みを減らすか、別の言葉でお試しください。',
     noneYet: 'まだ法案が見つかりません。',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained には {year} 年から現在までの法案があります。それより前の法案は {link} で検索してください。</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' 古い法案の提出者と委員会の情報はまだ追加中のため、今後数日で結果が増えます。',
     count: (total: string, _n: number, search: string) =>

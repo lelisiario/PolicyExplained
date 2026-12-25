@@ -151,7 +151,7 @@ const de: Messages = {
     sections: {
       legislation: {
         title: 'Gesetzgebung',
-        text: 'Durchsuchen Sie Gesetzentwürfe der letzten drei Kongresse und sehen Sie, wie weit jeder gekommen ist.',
+        text: 'Durchsuchen Sie Gesetzentwürfe von {year} bis heute und sehen Sie, wie weit jeder gekommen ist.',
         link: 'Gesetzentwürfe ansehen',
       },
       officials: {
@@ -233,6 +233,10 @@ const de: Messages = {
     loadError: 'Die Gesetzentwürfe können gerade nicht geladen werden. Bitte versuchen Sie es später erneut.',
     noMatches: 'Keine Gesetzentwürfe passen zu diesen Filtern. Versuchen Sie weniger Filter oder andere Wörter.',
     noneYet: 'Es wurden noch keine Gesetzentwürfe gefunden.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained enthält Gesetzentwürfe von {year} bis heute. Ältere Gesetzentwürfe finden Sie auf {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Für ältere Gesetzentwürfe werden noch Einbringer und Ausschüsse ergänzt, daher erscheinen in den nächsten Tagen weitere Ergebnisse.',
     count: (total: string, n: number, search: string) =>

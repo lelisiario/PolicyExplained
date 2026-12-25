@@ -102,7 +102,7 @@ export const en = {
     sections: {
       legislation: {
         title: 'Legislation',
-        text: 'Search bills from the last three Congresses and see where each one stands.',
+        text: 'Search bills from {year} to today and see where each one stands.',
         link: 'Browse bills',
       },
       officials: {
@@ -183,6 +183,10 @@ export const en = {
     loadError: "Bills couldn't load right now. Please try again later.",
     noMatches: 'No bills match these filters. Try fewer filters or different words.',
     noneYet: 'No bills found yet.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained has bills from {year} to today. For older bills, search {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Sponsor and committee details are still being added for older bills, so more results will show up over the next few days.',
     count: (total: string, n: number, search: string) =>

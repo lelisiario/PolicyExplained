@@ -5,6 +5,7 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import CloseIcon from '@mui/icons-material/Close';
 import { useI18n } from '../i18n/I18nContext';
 import { colors } from '../theme';
+import OlderBillsNote from './OlderBillsNote';
 
 // The question assistant: a round button in the bottom corner of every page
 // that opens a small chat box. Answers come from the Python assistant Worker
@@ -220,6 +221,11 @@ function AssistantChat() {
                   <Typography dir="auto" variant="body2" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                     {msg.kind === 'answer' ? msg.text : fixedMessage(msg.kind)}
                   </Typography>
+                  {msg.kind === 'not_found' && (
+                    <Typography dir="auto" variant="body2" sx={{ mt: 0.5 }}>
+                      <OlderBillsNote />
+                    </Typography>
+                  )}
                   {(msg.kind === 'not_found' || msg.kind === 'resting') && (
                     <Link component={RouterLink} to="/legislation" variant="body2" sx={{ color: colors.goldDark, mt: 0.5, display: 'inline-block' }}>
                       {t.searchLink}

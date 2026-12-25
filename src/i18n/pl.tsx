@@ -177,7 +177,7 @@ const pl: Messages = {
     sections: {
       legislation: {
         title: 'Ustawodawstwo',
-        text: 'Przeszukuj projekty ustaw z trzech ostatnich kadencji Kongresu i sprawdzaj, na jakim etapie jest każdy z nich.',
+        text: 'Przeszukuj projekty ustaw od {year} roku do dziś i sprawdzaj, na jakim etapie jest każdy z nich.',
         link: 'Przeglądaj projekty ustaw',
       },
       officials: {
@@ -259,6 +259,10 @@ const pl: Messages = {
     loadError: 'Nie możemy teraz wczytać projektów ustaw. Spróbuj ponownie później.',
     noMatches: 'Żaden projekt ustawy nie pasuje do tych filtrów. Spróbuj z mniejszą liczbą filtrów lub innymi słowami.',
     noneYet: 'Nie znaleziono jeszcze projektów ustaw.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained zawiera projekty ustaw od {year} roku do dziś. Starszych projektów szukaj na stronie {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Wnioskodawcy i komisje są wciąż dodawani do starszych projektów, więc w najbliższych dniach pojawi się więcej wyników.',
     count: (total: string, n: number, search: string) =>

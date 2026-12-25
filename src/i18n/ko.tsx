@@ -201,7 +201,7 @@ const ko: Messages = {
     sections: {
       legislation: {
         title: '법안',
-        text: '최근 세 회기 의회의 법안을 검색하고 각 법안이 어디까지 진행됐는지 확인하세요.',
+        text: '{year}년부터 현재까지의 법안을 검색하고 각 법안이 어디까지 진행됐는지 확인하세요.',
         link: '법안 둘러보기',
       },
       officials: {
@@ -283,6 +283,10 @@ const ko: Messages = {
     loadError: '지금은 법안을 불러올 수 없습니다. 나중에 다시 시도해 주세요.',
     noMatches: '조건에 맞는 법안이 없습니다. 필터를 줄이거나 다른 단어로 검색해 보세요.',
     noneYet: '아직 찾은 법안이 없습니다.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained에는 {year}년부터 현재까지의 법안이 있습니다. 더 오래된 법안은 {link}에서 검색하세요.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' 이전 법안에는 아직 발의자와 위원회 정보를 추가하는 중이라, 앞으로 며칠 동안 결과가 더 늘어납니다.',
     count: (total: string, _n: number, search: string) =>

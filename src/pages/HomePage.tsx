@@ -14,6 +14,7 @@ import { Bill } from '../types/Legislation';
 import { colors } from '../theme';
 import { useI18n } from '../i18n/I18nContext';
 import { useTranslatedBills } from '../i18n/useTranslatedBills';
+import { oldestKeptYear } from '../services/congress';
 
 const SECTIONS = [
   { key: 'legislation' as const, to: '/legislation', icon: <DescriptionOutlinedIcon /> },
@@ -83,7 +84,7 @@ function Home() {
             to={section.to}
             icon={section.icon}
             title={m.home.sections[section.key].title}
-            text={m.home.sections[section.key].text}
+            text={m.home.sections[section.key].text.replace('{year}', String(oldestKeptYear()))}
             linkText={m.home.sections[section.key].link}
           />
         ))}

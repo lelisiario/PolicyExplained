@@ -200,7 +200,7 @@ const zhHans: Messages = {
     sections: {
       legislation: {
         title: '立法',
-        text: '搜索最近三届国会的法案，查看每项法案进行到了哪一步。',
+        text: '搜索从 {year} 年至今的法案，查看每项法案进行到了哪一步。',
         link: '浏览法案',
       },
       officials: {
@@ -277,6 +277,10 @@ const zhHans: Messages = {
     loadError: '暂时无法加载法案，请稍后再试。',
     noMatches: '没有符合这些条件的法案。可以减少筛选条件或换个关键词试试。',
     noneYet: '还没有找到任何法案。',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained 收录了从 {year} 年至今的法案。如需查找更早的法案，请在 {link} 上搜索。</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading: '较早法案的提案人和委员会信息仍在陆续添加，未来几天会出现更多结果。',
     count: (total: string, _n: number, search: string) => `${search ? `“${search}”的搜索结果：` : ''}共 ${total} 项法案`,
   },

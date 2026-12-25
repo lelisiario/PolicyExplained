@@ -165,7 +165,7 @@ const fr: Messages = {
     sections: {
       legislation: {
         title: 'Législation',
-        text: 'Recherchez les projets de loi des trois derniers Congrès et voyez où en est chacun.',
+        text: 'Recherchez les projets de loi de {year} à aujourd’hui et voyez où en est chacun.',
         link: 'Parcourir les projets de loi',
       },
       officials: {
@@ -247,6 +247,10 @@ const fr: Messages = {
     loadError: 'Impossible de charger les projets de loi pour le moment. Réessayez plus tard.',
     noMatches: 'Aucun projet de loi ne correspond à ces filtres. Essayez avec moins de filtres ou d’autres mots.',
     noneYet: 'Aucun projet de loi trouvé pour le moment.',
+    olderBills: (year: string, link: ReactNode): ReactNode => (
+      <>Policy Explained contient les projets de loi de {year} à aujourd’hui. Pour des projets plus anciens, cherchez sur {link}.</>
+    ),
+    olderBillsLink: 'Congress.gov',
     stillLoading:
       ' Les auteurs et les commissions sont encore en cours d’ajout aux projets plus anciens, donc d’autres résultats apparaîtront dans les prochains jours.',
     count: (total: string, n: number, search: string) =>
