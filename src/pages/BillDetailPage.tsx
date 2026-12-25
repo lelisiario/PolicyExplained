@@ -3,6 +3,7 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typography } from '@mui/material';
 import { congressGovUrl, fetchBill, formatDate } from '../services/bills';
 import { NewsItem, fetchBillNews } from '../services/news';
+import { BillExplainer, fetchBillExplainer } from '../services/explainers';
 import NewsList from '../components/NewsList';
 import { BillTranslation, fetchBillTranslation } from '../services/translations';
 import { useI18n, label } from '../i18n/I18nContext';
@@ -11,7 +12,7 @@ import { isolateLatin } from '../i18n/bidi';
 import { BillDetail } from '../types/Legislation';
 import TrackButton from '../components/TrackButton';
 import ReportButton from '../components/ReportButton';
-import { statusStyle } from '../theme';
+import { colors, statusStyle } from '../theme';
 import OlderBillsNote from '../components/OlderBillsNote';
 
 const BillDetailPage = () => {
@@ -26,6 +27,8 @@ const BillDetailPage = () => {
   const [translating, setTranslating] = useState(false);
   const [showEnglish, setShowEnglish] = useState(false);
   const [news, setNews] = useState<NewsItem[]>([]);
+  const [explainer, setExplainer] = useState<BillExplainer | null>(null);
+  const [explaining, setExplaining] = useState(false);
 
   useEffect(() => {
     setNews([]);
@@ -58,6 +61,20 @@ const BillDetailPage = () => {
       cancelled = true;
     };
   }, [id]);
+
+  useEffect(() => {
+    setExplainer(null);
+    if (!bill?.official_summary) return;
+    let cancelled = false;
+    setExplaining(true);
+    fetchBillExplainer(bill.id, lang)
+      .then((data) => !cancelled && setExplainer(data))
+      .catch(() => {}) // The plain-words box just stays hidden.
+      .finally(() => !cancelled && setExplaining(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [bill, lang]);
 
   useEffect(() => {
     setTranslation(null);
@@ -208,12 +225,30 @@ const BillDetailPage = () => {
 
       <Divider sx={{ mb: 3 }} />
 
-      {bill.plain_english_summary && (
-        <Box sx={{ mb: 3 }}>
-          <Typography variant="h5" component="h2" gutterBottom>
+      {(explaining || explainer?.plain) && (
+        <Box
+          component="section"
+          aria-labelledby="bill-plain-title"
+          sx={{ mb: 3, p: 2, borderRadius: 2, border: `1px solid ${colors.border}`, bgcolor: colors.cream, borderColor: colors.creamBorder }}
+        >
+          <Typography id="bill-plain-title" variant="h5" component="h2" gutterBottom>
             {m.bill.plainEnglish}
           </Typography>
-          <Typography dir="auto">{bill.plain_english_summary}</Typography>
+          {explainer?.plain ? (
+            <>
+              <Typography dir="auto" lang={explainer.lang} sx={{ mb: 1 }}>
+                {explainer.plain}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                {m.bill.plainNote}
+              </Typography>
+            </>
+          ) : (
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', color: 'text.secondary' }}>
+              <CircularProgress size={16} aria-hidden />
+              <Typography variant="body2">{m.bill.plainLoading}</Typography>
+            </Stack>
+          )}
         </Box>
       )}
 
@@ -247,6 +282,38 @@ const BillDetailPage = () => {
         <Typography color="text.secondary">
           {m.bill.noSummary}
         </Typography>
+      )}
+
+      {explainer?.sides && (
+        <Box component="section" aria-labelledby="bill-sides-title" sx={{ mt: 4 }}>
+          <Typography id="bill-sides-title" variant="h5" component="h2" gutterBottom>
+            {m.bill.sidesTitle}
+          </Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mb: 1 }}>
+            {[explainer.sides.supporters, explainer.sides.critics].map((side, i) => (
+              <Box key={i} sx={{ p: 2, borderRadius: 2, border: `1px solid ${colors.border}`, bgcolor: '#FFFFFF' }}>
+                <Typography dir="auto" lang={explainer.lang} sx={{ fontWeight: 'bold', mb: 1 }}>
+                  {side.who}
+                </Typography>
+                <Box component="ul" sx={{ m: 0, ps: 2.5 }}>
+                  {side.points.map((point, j) => (
+                    <Typography component="li" dir="auto" lang={explainer.lang} key={j} sx={{ mb: 0.5 }}>
+                      {point}
+                    </Typography>
+                  ))}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+            {m.bill.sidesNote}{' '}
+            {explainer.report && (
+              <Link href={explainer.report.url} target="_blank" rel="noopener noreferrer">
+                {m.bill.sidesLink} (<bdi>{explainer.report.citation}</bdi>)
+              </Link>
+            )}
+          </Typography>
+        </Box>
       )}
 
       {news.length > 0 && (

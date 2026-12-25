@@ -75,7 +75,7 @@ def test_congress_in_question():
 
 def test_bill_source_links():
     source = retrieval.bill_source({"id": "119-hr-3346", "title": "Sovereign State Environmental Quality Assurance Act",
-                                    "summary": "<p>Some &amp; text</p>"})
+                                    "crs_text": "<p>Some &amp; text</p>"})
     assert source.title == "H.R. 3346 (119th Congress)"
     assert source.url == "https://www.congress.gov/bill/119th-congress/house-bill/3346"
     assert source.path == "/legislation/119-hr-3346"
@@ -225,3 +225,103 @@ def test_congress_changes_on_january_3():
     assert retrieval.kept_congresses(at(2026, 12, 25)) == (119, 118, 117)
     assert retrieval.kept_congresses(at(2027, 2, 1)) == (120, 119, 118, 117)
     assert retrieval.kept_congresses(at(2029, 2, 1)) == (121, 120, 119, 118)
+
+
+# ---------- Official summaries, both sides, and matching bills ----------
+
+def add_explainers(db):
+    db.conn.executescript(
+        """CREATE TABLE bill_explainers (bill_id TEXT PRIMARY KEY, crs_text TEXT, crs_date TEXT, crs_label TEXT,
+             checked_at TEXT, plain_text TEXT, plain_source TEXT, plain_at TEXT, sides_json TEXT,
+             sides_source TEXT, sides_checked_at TEXT);"""
+    )
+
+
+class FakeResponse:
+    def __init__(self, data, status=200):
+        self.data, self.status = data, status
+
+    async def json(self):
+        return self.data
+
+
+class FakeSite:
+    def __init__(self, summaries):
+        self.summaries, self.urls = summaries, []
+
+    async def fetch(self, url):
+        self.urls.append(url)
+        bill_id = url.rsplit("/", 1)[-1]
+        text = self.summaries.get(bill_id)
+        return FakeResponse({"bill": {"official_summary": {"text": text} if text else None}})
+
+
+def test_saved_official_summary_is_used(db):
+    add_explainers(db)
+    db.add_bill("119-hr-3069", "Medicare for All Act of 2025", "Health")
+    db.conn.execute("INSERT INTO bill_explainers (bill_id, crs_text, checked_at) VALUES (?, ?, ?)",
+                    ("119-hr-3069", "This bill establishes a national health insurance program.", "2026-12-25"))
+    site = FakeSite({})
+    found = run(retrieval.find_sources(db, "what is medicare for all", ["medicare for all"], [], None, None, site=site))
+    assert "national health insurance program" in found.sources[0].text
+    assert site.urls == []  # nothing to fetch
+
+
+def test_missing_summary_is_fetched_from_the_site(db):
+    add_explainers(db)
+    db.add_bill("119-s-1506", "Medicare for All Act of 2025", "Health")
+    site = FakeSite({"119-s-1506": "This bill establishes a national health insurance program."})
+    found = run(retrieval.find_sources(db, "medicare for all", ["medicare for all"], [], None, None, site=site))
+    assert site.urls == ["https://site/api/bills/119-s-1506"]
+    assert "national health insurance program" in found.sources[0].text
+
+
+def test_no_summary_yet_is_said_plainly(db):
+    db.add_bill("119-hr-9", "Some New Act", "Health")
+    found = run(retrieval.find_sources(db, "some new act", ["some new act"], [], None, None))
+    assert "none published yet" in found.sources[0].text
+
+
+def test_both_sides_come_from_the_committee_report(db):
+    add_explainers(db)
+    db.add_bill("118-hr-5", "Parents Bill of Rights Act", "Education")
+    sides = {"supporters": {"who": "The House Committee on Education and the Workforce", "points": ["They say parents get more say."]},
+             "critics": {"who": "Minority views signed by Rep. A", "points": ["They say it adds paperwork for schools."]}}
+    db.conn.execute(
+        "INSERT INTO bill_explainers (bill_id, crs_text, checked_at, sides_json, sides_source) VALUES (?, ?, ?, ?, ?)",
+        ("118-hr-5", "This bill sets out rights for parents.", "2026-12-25", json.dumps(sides), "H. Rept. 118-7"),
+    )
+    found = run(retrieval.find_sources(db, "H.R. 5", [], [("hr", 5)], 118, None))
+    titles = [s.title for s in found.sources]
+    assert titles[0] == "H.R. 5 (118th Congress)"
+    assert titles[1].startswith("H. Rept. 118-7, committee report on H.R. 5")
+    assert found.sources[1].url == "https://www.congress.gov/congressional-report/118th-congress/house-report/7"
+    assert "Minority views signed by Rep. A" in found.sources[1].text
+
+
+def test_arguments_question_is_not_an_opinion():
+    assert not guard.asks_for_opinion("What do supporters and critics say about H.R. 5?")
+    assert not guard.asks_for_opinion("What are the arguments for and against Medicare for All?")
+
+
+def test_matching_bills_are_listed_when_they_dont_answer(monkeypatch, db):
+    db.add_bill("119-hr-3069", "Medicare for All Act of 2025", "Health")
+    result, _ = ask_with(monkeypatch, db, [
+        {"topic": "bill", "search_terms": ["medicare for all"], "bill_numbers": [], "congress": None},
+        {"status": "not_in_sources", "answer": "", "used_sources": []},
+    ], {"question": "Explain to me what Medicare for All is", "lang": "en"})
+    assert result["kind"] == "bills_only"
+    assert result["bills"][0]["path"] == "/legislation/119-hr-3069"
+
+
+def test_topic_answer_names_the_bills(monkeypatch, db):
+    add_explainers(db)
+    db.add_bill("119-hr-3069", "Medicare for All Act of 2025", "Health")
+    site = FakeSite({"119-hr-3069": "This bill establishes a national health insurance program."})
+    result, model = ask_with(monkeypatch, db, [
+        {"topic": "bill", "search_terms": ["medicare for all"], "bill_numbers": [], "congress": None},
+        {"status": "answered", "answer": "H.R. 3069 would set up one national health insurance program [1].", "used_sources": [1]},
+    ], {"question": "Explain to me what Medicare for All is", "lang": "en"}, SITE=site)
+    assert result["kind"] == "answer"
+    assert "national health insurance program" in model.calls[1][1]
+    assert "naming each bill" in model.calls[1][0]

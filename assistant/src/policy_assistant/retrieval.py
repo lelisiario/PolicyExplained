@@ -1,7 +1,9 @@
 """Finds the sources an answer may use: bills from the site's own database,
 and civics facts from civics.py. Nothing else counts as evidence."""
 
+import asyncio
 import html
+import json
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -30,7 +32,8 @@ def kept_congresses(now: datetime | None = None) -> tuple[int, ...]:
     return tuple(range(current, oldest - 1, -1))
 
 MAX_BILLS = 5
-SUMMARY_CHARS = 700
+SUMMARY_CHARS = 1200
+MAX_SUMMARY_LOOKUPS = 3
 
 BILL_TYPES = {
     "hr": ("H.R.", "house-bill"),
@@ -121,12 +124,54 @@ def find_congress(text: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def _clean(text: str | None) -> str:
+def _clean(text: str | None, limit: int = SUMMARY_CHARS) -> str:
     text = html.unescape(re.sub(r"<[^>]+>", " ", text or ""))
     text = " ".join(text.split())
-    if len(text) > SUMMARY_CHARS:
-        text = text[:SUMMARY_CHARS].rsplit(" ", 1)[0] + " ..."
+    if len(text) > limit:
+        text = text[:limit].rsplit(" ", 1)[0] + " ..."
     return text
+
+
+_REPORT_RE = re.compile(r"^\s*([HS])\.\s*Rept\.\s*(\d{2,3})-(\d{1,5})", re.IGNORECASE)
+
+
+def report_url(citation: str) -> str | None:
+    """Congress.gov's page for a committee report, like "H. Rept. 118-45"."""
+    match = _REPORT_RE.match(citation or "")
+    if not match:
+        return None
+    chamber = "house" if match.group(1).upper() == "H" else "senate"
+    return (
+        f"https://www.congress.gov/congressional-report/{ordinal(int(match.group(2)))}-congress/"
+        f"{chamber}-report/{match.group(3)}"
+    )
+
+
+def sides_source(row: dict, bill_title: str) -> Source | None:
+    """What the committee majority and the minority say about a bill, as the
+    site summed it up from the official committee report."""
+    citation = row.get("sides_source") or ""
+    url = report_url(citation)
+    if not row.get("sides_json") or not url:
+        return None
+    try:
+        sides = json.loads(row["sides_json"])
+    except ValueError:
+        return None
+    lines = []
+    for name in ("supporters", "critics"):
+        side = sides.get(name) or {}
+        who = _clean(side.get("who"), 200)
+        points = [_clean(p, 300) for p in side.get("points") or [] if isinstance(p, str)]
+        if who and points:
+            lines.append(f"{who}: " + " ".join(points))
+    if len(lines) < 2:
+        return None
+    return Source(
+        title=f"{citation}, committee report on {bill_title}",
+        url=url,
+        text="What each side says in this official committee report:\n" + "\n".join(lines),
+    )
 
 
 def bill_source(row: dict) -> Source | None:
@@ -145,8 +190,14 @@ def bill_source(row: dict) -> Source | None:
     if row.get("latest_action"):
         date = f" ({row['latest_action_date']})" if row.get("latest_action_date") else ""
         lines.append(f"Latest action{date}: {row['latest_action']}")
-    summary = _clean(row.get("plain_english_summary") or row.get("summary"))
-    lines.append(f"Summary: {summary}" if summary else "Summary: none published yet")
+    # The official summary by the Congressional Research Service. (The bills
+    # table's "summary" column only repeats the latest action, so it isn't used.)
+    summary = _clean(row.get("crs_text"))
+    lines.append(
+        f"Official summary (Congressional Research Service): {summary}"
+        if summary
+        else "Official summary: none published yet. The bill's full text is on Congress.gov."
+    )
     return Source(
         title=f"{label} {number} ({ordinal(congress)} Congress)",
         url=f"https://www.congress.gov/bill/{ordinal(congress)}-congress/{path}/{number}",
@@ -159,6 +210,12 @@ _COLUMNS = (
     "id, title, summary, plain_english_summary, status, latest_action, latest_action_date, "
     "policy_area, introduced_date"
 )
+# The same, with the saved official summary and both sides (worker/explainers.ts).
+_COLUMNS_WITH_EXPLAINER = (
+    "id, title, status, latest_action, latest_action_date, policy_area, introduced_date, "
+    "e.crs_text, e.checked_at, e.sides_json, e.sides_source"
+)
+_JOIN = "bills LEFT JOIN bill_explainers e ON e.bill_id = bills.id"
 _SEARCHABLE = "(search_text || COALESCE(policy_search, ''))"
 
 
@@ -178,6 +235,37 @@ def keyword_condition(term: str) -> tuple[str, list[str]]:
     return (" AND ".join(parts) if parts else "1=0"), params
 
 
+async def _select(db, where: str, *params) -> tuple[list[dict], int]:
+    """Bills with their saved official summaries. Before anyone has opened a
+    bill page, the explainers table may not exist yet; then plain bills."""
+    try:
+        return await cf.query(db, f"SELECT {_COLUMNS_WITH_EXPLAINER} FROM {_JOIN} WHERE {where}", *params)
+    except Exception:
+        return await cf.query(db, f"SELECT {_COLUMNS} FROM bills WHERE {where}", *params)
+
+
+async def fill_summaries(site, rows: list[dict]) -> None:
+    """Fetches the official summary of bills nobody has opened yet, through
+    the main site (which saves it for next time). At most a few, at once."""
+    if site is None:
+        return
+    todo = [r for r in rows if not r.get("crs_text") and not r.get("checked_at")][:MAX_SUMMARY_LOOKUPS]
+
+    async def one(row: dict) -> None:
+        try:
+            response = await site.fetch(f"https://site/api/bills/{row['id']}")
+            if int(getattr(response, "status", 200)) != 200:
+                return
+            data = cf.to_py(await response.json()) or {}
+            summary = ((data.get("bill") or {}).get("official_summary") or {}).get("text")
+            if isinstance(summary, str) and summary.strip():
+                row["crs_text"] = summary
+        except Exception:
+            pass  # the bill is still used, without its summary
+
+    await asyncio.gather(*(one(r) for r in todo))
+
+
 @dataclass
 class Found:
     sources: list[Source]
@@ -192,6 +280,7 @@ async def find_sources(
     congress: int | None,
     page_bill_id: str | None,
     allow_keyword_search: bool = True,
+    site=None,
 ) -> Found:
     bills: list[dict] = []
     reads = 0
@@ -213,9 +302,7 @@ async def find_sources(
     for kind, number in bill_numbers:
         ids.extend(f"{c}-{kind}-{number}" for c in congresses)
     if ids:
-        rows, n = await cf.query(
-            db, f"SELECT {_COLUMNS} FROM bills WHERE id IN ({','.join('?' * len(ids))})", *ids
-        )
+        rows, n = await _select(db, f"id IN ({','.join('?' * len(ids))})", *ids)
         reads += n
         by_id = {row["id"]: row for row in rows}
         if page_bill_id in by_id:
@@ -236,15 +323,24 @@ async def find_sources(
             for c in congresses:
                 if len(bills) >= MAX_BILLS:
                     break
-                rows, n = await cf.query(
-                    db,
-                    f"SELECT {_COLUMNS} FROM bills WHERE congress = ? AND {condition} LIMIT ?",
-                    c, *params, MAX_BILLS - len(bills),
+                rows, n = await _select(
+                    db, f"congress = ? AND {condition} LIMIT ?", c, *params, MAX_BILLS - len(bills)
                 )
                 reads += n
                 keep(rows)
 
-    sources = [s for s in (bill_source(r) for r in bills) if s]
+    await fill_summaries(site, bills)
+    sources: list[Source] = []
+    sides: list[Source] = []
+    for row in bills:
+        bill = bill_source(row)
+        if bill:
+            sources.append(bill)
+            side = sides_source(row, bill.title)
+            if side:
+                sides.append(side)
+    # What each side says, from committee reports, after the bills.
+    sources.extend(sides)
 
     # 3. Civics facts that match the question's words.
     words = set(search_words(question))

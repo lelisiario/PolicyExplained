@@ -13,7 +13,7 @@ import OlderBillsNote from './OlderBillsNote';
 // answer. Anything that isn't a sourced answer shows one of the fixed,
 // translated messages below instead, so nothing unsourced is ever shown.
 
-type Kind = 'answer' | 'decline' | 'off_topic' | 'not_found' | 'resting' | 'slow_down' | 'error' | 'too_long';
+type Kind = 'answer' | 'bills_only' | 'decline' | 'off_topic' | 'not_found' | 'resting' | 'slow_down' | 'error' | 'too_long';
 
 interface Source {
   title: string;
@@ -111,6 +111,9 @@ function AssistantChat() {
       const data: any = await res.json().catch(() => null);
       if (data?.kind === 'answer' && typeof data.answer === 'string') {
         reply = { role: 'assistant', text: data.answer, kind: 'answer', sources: data.sources || [] };
+      } else if (data?.kind === 'bills_only' && Array.isArray(data.bills) && data.bills.length) {
+        // The assistant found matching bills but couldn't answer from them.
+        reply = { role: 'assistant', text: '', kind: 'bills_only', sources: data.bills };
       } else if (data?.kind) {
         reply = { role: 'assistant', text: '', kind: data.kind as Kind };
       }
@@ -129,6 +132,8 @@ function AssistantChat() {
         return t.offTopic;
       case 'not_found':
         return t.notFound;
+      case 'bills_only':
+        return t.billsOnly;
       case 'resting':
         return t.resting(resetTime(lang));
       case 'slow_down':
@@ -231,11 +236,13 @@ function AssistantChat() {
                       {t.searchLink}
                     </Link>
                   )}
-                  {msg.kind === 'answer' && !!msg.sources?.length && (
+                  {(msg.kind === 'answer' || msg.kind === 'bills_only') && !!msg.sources?.length && (
                     <Box sx={{ mt: 1, pt: 1, borderTop: `1px solid ${colors.border}` }}>
-                      <Typography variant="caption" sx={{ color: colors.textMuted, fontWeight: 600 }}>
-                        {t.sources}
-                      </Typography>
+                      {msg.kind === 'answer' && (
+                        <Typography variant="caption" sx={{ color: colors.textMuted, fontWeight: 600 }}>
+                          {t.sources}
+                        </Typography>
+                      )}
                       <Box component="ol" sx={{ m: 0, mt: 0.5, ps: 2.5 }}>
                         {msg.sources.map((s, j) => (
                           <Box component="li" key={j} sx={{ fontSize: '0.8125rem', mb: 0.5 }}>

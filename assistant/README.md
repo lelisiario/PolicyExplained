@@ -60,16 +60,23 @@ Today's numbers are on the owner page at `/usage`.
 4. Save and deploy. It has no public address; only the main site can call it.
 5. The main site's `wrangler.json` has a service binding named `ASSISTANT`
    pointing at `policyexplained-assistant`, so once this Worker exists the chat
-   button appears on every page.
+   button appears on every page. This Worker has one back, named `SITE`, to
+   fetch the official summary of a bill nobody has opened yet (the main site
+   saves it in `bill_explainers` for next time).
 
 To try the chat box design before that, open any page with
 `?assistant=preview`.
 
 ## Known gaps
 
-- The site stores each bill's title and latest action, not an official
-  summary of what it does. So the assistant can find a bill like the
-  Medicare for All Act but can't explain what it does yet.
+- Official summaries: the assistant uses each bill's Congressional Research
+  Service summary, saved when someone opens the bill or fetched for the
+  first few bills a question finds. New bills often have none for weeks, and
+  the assistant says so.
+- Both sides come only from committee reports with minority or dissenting
+  views, so most bills (including ones never voted on in committee, like the
+  Medicare for All Act) have none, and the assistant says the official
+  sources here don't lay out arguments.
 - Planned: a short, hand-picked list of trusted, nonpartisan sources the
   assistant could quote for questions bill data alone can't answer.
 

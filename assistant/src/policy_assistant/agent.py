@@ -1,11 +1,12 @@
 """Answers one question: plan, find sources, answer, check.
 
 Returns a plain dict the website shows:
-  kind     "answer", "decline", "off_topic", "not_found", "resting" or "error"
+  kind     "answer", "bills_only", "decline", "off_topic", "not_found", "resting" or "error"
   answer   the answer text with [1], [2] ... markers (only for "answer")
   sources  [{title, url, path}] in marker order (only for "answer")
+  bills    [{title, url, path}] of matching bills (only for "bills_only")
   engine   "workers-ai" or "claude"
-For every kind except "answer" the website shows its own translated message,
+For every other kind the website shows its own translated message,
 so nothing unsourced is ever shown.
 """
 
@@ -133,6 +134,7 @@ async def _answer(env, db, model, question, history, page_bill, lang, usage, use
         congress,
         page_bill,
         allow_keyword_search=budget.reads_have_room(usage),
+        site=getattr(env, "SITE", None),
     )
     used.reads += found.rows_read
     if not found.sources:
@@ -152,6 +154,16 @@ async def _answer(env, db, model, question, history, page_bill, lang, usage, use
 
     # 4. Check every citation before showing anything.
     checked = check(prompts.parse_json(answer_reply.text), found.sources)
+    if checked.kind == "not_found":
+        # Matching bills were found but don't answer the question: list them,
+        # so the reader can open them, instead of a bare "not found".
+        bills = [s for s in found.sources if s.path]
+        if bills:
+            return {
+                "kind": "bills_only",
+                "bills": [{"title": s.title, "url": s.url, "path": s.path} for s in bills],
+                "engine": model.name,
+            }
     if checked.kind != "answer":
         return {"kind": checked.kind, "engine": model.name}
     return {

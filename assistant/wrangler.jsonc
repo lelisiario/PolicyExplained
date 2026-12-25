@@ -17,6 +17,9 @@
     }
   ],
   "ai": { "binding": "AI" },
+  // The main site, to fetch (and save) the official summary of a bill
+  // nobody has opened yet.
+  "services": [{ "binding": "SITE", "service": "policyexplained" }],
   "observability": { "enabled": true }
   // Optional secrets, set in the Cloudflare dashboard to switch to Claude:
   //   ANTHROPIC_API_KEY    your Claude API key
