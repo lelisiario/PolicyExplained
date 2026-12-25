@@ -39,6 +39,7 @@ const it: Messages = {
     home: 'Home',
     dashboard: 'Pannello',
     legislation: 'Legislazione',
+    news: "Notizie",
     electedOfficials: 'Eletti',
     allOfficials: 'Tutti gli eletti',
     house: 'Camera dei Rappresentanti',
@@ -514,6 +515,19 @@ const it: Messages = {
     title: 'Pagina non trovata',
     text: 'Non abbiamo trovato questa pagina.',
     home: 'Vai alla pagina iniziale',
+  },
+
+  news: {
+    title: "Notizie",
+    intro: "Aggiornamenti ufficiali dal Congresso e dalle agenzie federali, dai più recenti: attività in aula, nuove leggi, stime dei costi, rapporti di controllo e ricerche. Ogni titolo si apre sul sito ufficiale.",
+    source: "Fonte",
+    allSources: "Tutte le fonti",
+    loading: "Caricamento delle notizie",
+    error: "Al momento non è stato possibile caricare le notizie. Riprova più tardi.",
+    empty: "Non ci sono ancora titoli. Il sito controlla ogni fonte circa una volta all’ora.",
+    more: "Mostra altro",
+    englishNote: "I titoli sono in inglese, come li pubblicano le fonti ufficiali.",
+    inTheNews: "Nelle notizie",
   },
 
   assistant: {

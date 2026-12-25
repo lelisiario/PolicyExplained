@@ -40,6 +40,7 @@ const ja: Messages = {
     home: 'ホーム',
     dashboard: 'ダッシュボード',
     legislation: '法案',
+    news: "ニュース",
     electedOfficials: '選出議員・公職者',
     allOfficials: 'すべての公職者',
     house: '下院',
@@ -559,6 +560,19 @@ const ja: Messages = {
     title: 'ページが見つかりません',
     text: 'このページは見つかりませんでした。',
     home: 'ホームに戻る',
+  },
+
+  news: {
+    title: "ニュース",
+    intro: "議会と連邦機関からの公式情報を新しい順に表示します：本会議の動き、新しい法律、費用の見積もり、監査報告、調査報告。見出しを選ぶと公式サイトで開きます。",
+    source: "情報源",
+    allSources: "すべての情報源",
+    loading: "ニュースを読み込んでいます",
+    error: "現在ニュースを読み込めません。しばらくしてからもう一度お試しください。",
+    empty: "まだ見出しはありません。このサイトは各情報源をおよそ1時間に1回確認します。",
+    more: "さらに表示",
+    englishNote: "見出しは公式の情報源が発表したとおり英語で表示されます。",
+    inTheNews: "関連ニュース",
   },
 
   assistant: {

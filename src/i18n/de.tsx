@@ -40,6 +40,7 @@ const de: Messages = {
     home: 'Startseite',
     dashboard: 'Übersicht',
     legislation: 'Gesetzgebung',
+    news: "Nachrichten",
     electedOfficials: 'Gewählte Amtsträger',
     allOfficials: 'Alle Amtsträger',
     house: 'Repräsentantenhaus',
@@ -507,6 +508,19 @@ const de: Messages = {
     title: 'Seite nicht gefunden',
     text: 'Diese Seite wurde nicht gefunden.',
     home: 'Zur Startseite',
+  },
+
+  news: {
+    title: "Nachrichten",
+    intro: "Offizielle Meldungen des Kongresses und der Bundesbehörden, neueste zuerst: Plenarsitzungen, neue Gesetze, Kostenschätzungen, Prüfberichte und Analysen. Jede Schlagzeile öffnet sich auf der offiziellen Website.",
+    source: "Quelle",
+    allSources: "Alle Quellen",
+    loading: "Nachrichten werden geladen",
+    error: "Die Nachrichten konnten gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
+    empty: "Noch keine Schlagzeilen. Die Website prüft jede Quelle etwa einmal pro Stunde.",
+    more: "Mehr anzeigen",
+    englishNote: "Schlagzeilen werden auf Englisch angezeigt, so wie die offiziellen Quellen sie veröffentlichen.",
+    inTheNews: "In den Nachrichten",
   },
 
   assistant: {

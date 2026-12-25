@@ -38,6 +38,7 @@ const vi: Messages = {
     home: 'Trang chủ',
     dashboard: 'Trang cá nhân',
     legislation: 'Luật pháp',
+    news: "Tin tức",
     electedOfficials: 'Quan chức dân cử',
     allOfficials: 'Tất cả quan chức',
     house: 'Hạ viện',
@@ -506,6 +507,19 @@ const vi: Messages = {
     title: 'Không tìm thấy trang',
     text: 'Chúng tôi không tìm thấy trang đó.',
     home: 'Về trang chủ',
+  },
+
+  news: {
+    title: "Tin tức",
+    intro: "Cập nhật chính thức từ Quốc hội và các cơ quan liên bang, mới nhất trước: hoạt động tại phiên họp, luật mới, ước tính chi phí, báo cáo giám sát và nghiên cứu. Mỗi tiêu đề mở trên trang web chính thức.",
+    source: "Nguồn",
+    allSources: "Tất cả các nguồn",
+    loading: "Đang tải tin tức",
+    error: "Hiện không tải được tin tức. Vui lòng thử lại sau.",
+    empty: "Chưa có tiêu đề nào. Trang web kiểm tra mỗi nguồn khoảng một lần mỗi giờ.",
+    more: "Xem thêm",
+    englishNote: "Tiêu đề được hiển thị bằng tiếng Anh, đúng như các nguồn chính thức công bố.",
+    inTheNews: "Tin tức liên quan",
   },
 
   assistant: {

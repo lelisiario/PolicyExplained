@@ -38,6 +38,7 @@ const ptBR: Messages = {
     home: 'Início',
     dashboard: 'Painel',
     legislation: 'Legislação',
+    news: "Notícias",
     electedOfficials: 'Autoridades eleitas',
     allOfficials: 'Todas as autoridades',
     house: 'Câmara dos Representantes',
@@ -524,6 +525,19 @@ const ptBR: Messages = {
     title: 'Página não encontrada',
     text: 'Não encontramos essa página.',
     home: 'Ir para a página inicial',
+  },
+
+  news: {
+    title: "Notícias",
+    intro: "Atualizações oficiais do Congresso e de órgãos federais, das mais recentes para as mais antigas: atividade no plenário, novas leis, estimativas de custo, relatórios de fiscalização e pesquisas. Cada manchete abre no site oficial.",
+    source: "Fonte",
+    allSources: "Todas as fontes",
+    loading: "Carregando notícias",
+    error: "Não foi possível carregar as notícias agora. Tente novamente mais tarde.",
+    empty: "Ainda não há manchetes. O site verifica cada fonte cerca de uma vez por hora.",
+    more: "Mostrar mais",
+    englishNote: "As manchetes aparecem em inglês, como as fontes oficiais as publicam.",
+    inTheNews: "Nas notícias",
   },
 
   assistant: {

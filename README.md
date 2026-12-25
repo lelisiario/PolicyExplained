@@ -15,7 +15,8 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 | **Phase 3** | Data pipelines: hourly bill refresh, three Congresses kept, policy areas, search and filters | **Complete** |
 | **Phase 4** | Translation (19 languages), trust pages, educational resources | **Complete** |
 | **Phase 5** | AI question assistant | **Live (first version)** |
-| **Phase 6** | New-Congress update, President/VP/SCOTUS data, interactive map, voting records, news, alerts, accessibility settings | **Planned** |
+| **Phase 6** | New-Congress update and official news | **Live** |
+| **Phase 7** | President/VP/SCOTUS data, interactive map, voting records, alerts, accessibility settings | **Planned** |
 
 ### ✅ Live now
 *   **Bills:** the 119th, 118th and 117th Congresses, with the 120th added automatically when it begins on January 3, 2027, from the official Congress.gov API, refreshed every hour, with a page for each bill and a sources box.
@@ -28,6 +29,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 *   **Educational resources:** how Congress works, how a bill becomes law, media literacy, trusted sources (.gov and the Library of Congress), FAQ and glossary.
 *   **Trust:** About page (an independent, nonpartisan project), Report a problem page, Privacy page, and the official source linked on every bill.
 *   **Question assistant:** a chat button on every page answers questions about bills and how government works in the reader's language, with a numbered official source for every sentence and no opinions or voting advice. Details in [`assistant/README.md`](assistant/README.md).
+*   **News:** a News page in the menu with headlines from six official, public-domain sources (Congress.gov, GovInfo, the Federal Register, the Congressional Budget Office, the Government Accountability Office and the Congressional Research Service), checked about once an hour, plus an "In the news" box on bill pages that have related headlines. Only the headline, date, source and link are saved; each opens on the official site. Headlines stay in English.
 *   **Design rule:** no party-coded colors (no Democrat blue or Republican red) anywhere on the site.
 
 ### 🔜 Planned (each its own change)
@@ -35,8 +37,8 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 2.  **President, Vice President and current Supreme Court:** import who holds each office (the pages now explain the offices and link to the official sites).
 3.  **Interactive map** of districts and their elected officials (the page is a placeholder today).
 4.  **Voting records** on each member's page.
-5.  **News:** federal news cards on the homepage.
-6.  **Trusted news feed for the assistant:** a short, hand-picked list of trustworthy, nonpartisan sources the assistant could quote alongside the bill data, for questions that bill data alone can't answer. Which sources count as trusted is still to be decided.
+5.  **News on the homepage:** a few of the newest official headlines on the home page.
+6.  **News for the assistant:** let the assistant quote the official headlines from the News page, for questions that bill data alone can't answer.
 7.  **Alerts:** email notifications for tracked bills and officials.
 8.  **Accessibility settings:** larger text and high contrast.
 9.  **Speed and scale:** cached list counts and full-text (FTS5) search.
@@ -100,7 +102,7 @@ This section serves as the master blueprint for application logic and feature ex
     *   *THEN* I can see their voting records.
 
 ### 📰 4. Content Delivery & Interface Navigation
-*   **Homepage News Articles:** *(Planned)*
+*   **Homepage News Articles:** *(News page live; homepage cards planned)*
     *   *WHEN* I visit/click on the homepage, 
     *   *THEN* there will be boxes/cards inside each containing a current news article related to news on the federal level.
 *   **Hamburger Menu Navigation:** *(Live)*

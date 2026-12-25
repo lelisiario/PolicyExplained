@@ -40,6 +40,7 @@ const fr: Messages = {
     home: 'Accueil',
     dashboard: 'Tableau de bord',
     legislation: 'Législation',
+    news: "Actualités",
     electedOfficials: 'Élus',
     allOfficials: 'Tous les élus',
     house: 'Chambre des représentants',
@@ -522,6 +523,19 @@ const fr: Messages = {
     title: 'Page introuvable',
     text: "Nous n’avons pas trouvé cette page.",
     home: "Aller à la page d’accueil",
+  },
+
+  news: {
+    title: "Actualités",
+    intro: "Mises à jour officielles du Congrès et des agences fédérales, des plus récentes aux plus anciennes : activité en séance, nouvelles lois, estimations de coûts, rapports de contrôle et recherches. Chaque titre s’ouvre sur le site officiel.",
+    source: "Source",
+    allSources: "Toutes les sources",
+    loading: "Chargement des actualités",
+    error: "Les actualités n’ont pas pu se charger. Veuillez réessayer plus tard.",
+    empty: "Pas encore de titres. Le site vérifie chaque source environ une fois par heure.",
+    more: "Afficher plus",
+    englishNote: "Les titres sont affichés en anglais, tels que les sources officielles les publient.",
+    inTheNews: "Dans l’actualité",
   },
 
   assistant: {

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { Alert, Box, Button, Chip, CircularProgress, Divider, Link, Stack, Typography } from '@mui/material';
 import { congressGovUrl, fetchBill, formatDate } from '../services/bills';
+import { NewsItem, fetchBillNews } from '../services/news';
+import NewsList from '../components/NewsList';
 import { BillTranslation, fetchBillTranslation } from '../services/translations';
 import { useI18n, label } from '../i18n/I18nContext';
 import { DEFAULT_LANGUAGE, colonFor } from '../i18n/languages';
@@ -22,6 +24,19 @@ const BillDetailPage = () => {
   const [translation, setTranslation] = useState<BillTranslation | null>(null);
   const [translating, setTranslating] = useState(false);
   const [showEnglish, setShowEnglish] = useState(false);
+  const [news, setNews] = useState<NewsItem[]>([]);
+
+  useEffect(() => {
+    setNews([]);
+    if (!id) return;
+    let cancelled = false;
+    fetchBillNews(id)
+      .then((data) => !cancelled && setNews(data.items))
+      .catch(() => {}); // The box just stays hidden.
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -231,6 +246,20 @@ const BillDetailPage = () => {
         <Typography color="text.secondary">
           {m.bill.noSummary}
         </Typography>
+      )}
+
+      {news.length > 0 && (
+        <Box component="section" aria-labelledby="bill-news-title" sx={{ mt: 4 }}>
+          <Typography id="bill-news-title" variant="h5" component="h2" gutterBottom>
+            {m.news.inTheNews}
+          </Typography>
+          {lang !== DEFAULT_LANGUAGE && (
+            <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic' }}>
+              {m.news.englishNote}
+            </Typography>
+          )}
+          <NewsList items={news} />
+        </Box>
       )}
 
       {/* Where everything on this page comes from, so readers can check it. */}

@@ -38,6 +38,7 @@ const zhHans: Messages = {
     home: '首页',
     dashboard: '个人主页',
     legislation: '立法',
+    news: "新闻",
     electedOfficials: '民选官员',
     allOfficials: '所有官员',
     house: '众议院',
@@ -547,6 +548,19 @@ const zhHans: Messages = {
     title: '找不到页面',
     text: '找不到这个页面。',
     home: '返回首页',
+  },
+
+  news: {
+    title: "新闻",
+    intro: "来自国会和联邦机构的官方动态，按时间从新到旧排列：议场活动、新法律、成本估算、监督报告和研究报告。点击标题即可在官方网站上阅读。",
+    source: "来源",
+    allSources: "全部来源",
+    loading: "正在加载新闻",
+    error: "新闻暂时无法加载，请稍后再试。",
+    empty: "还没有标题。本站大约每小时检查一次每个来源。",
+    more: "显示更多",
+    englishNote: "标题以英文显示，与官方来源发布的一致。",
+    inTheNews: "相关新闻",
   },
 
   assistant: {
