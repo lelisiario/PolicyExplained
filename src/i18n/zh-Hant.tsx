@@ -39,6 +39,7 @@ const zhHant: Messages = {
     home: '首頁',
     dashboard: '個人頁面',
     legislation: '立法',
+    news: "新聞",
     electedOfficials: '民選官員',
     allOfficials: '所有官員',
     house: '眾議院',
@@ -548,6 +549,19 @@ const zhHant: Messages = {
     title: '找不到頁面',
     text: '找不到這個頁面。',
     home: '返回首頁',
+  },
+
+  news: {
+    title: "新聞",
+    intro: "來自國會和聯邦機構的官方動態，按時間從新到舊排列：議場活動、新法律、成本估算、監督報告和研究報告。點擊標題即可在官方網站上閱讀。",
+    source: "來源",
+    allSources: "全部來源",
+    loading: "正在載入新聞",
+    error: "新聞暫時無法載入，請稍後再試。",
+    empty: "還沒有標題。本站大約每小時檢查一次每個來源。",
+    more: "顯示更多",
+    englishNote: "標題以英文顯示，與官方來源發布的一致。",
+    inTheNews: "相關新聞",
   },
 
   assistant: {

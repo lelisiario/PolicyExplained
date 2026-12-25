@@ -39,6 +39,7 @@ const ht: Messages = {
     home: 'Akèy',
     dashboard: 'Tablo de bò',
     legislation: 'Lejislasyon',
+    news: "Nouvèl",
     electedOfficials: 'Ofisyèl eli yo',
     allOfficials: 'Tout ofisyèl yo',
     house: 'Chanm Reprezantan',
@@ -522,6 +523,19 @@ const ht: Messages = {
     title: 'Nou pa jwenn paj la',
     text: 'Nou pa t ka jwenn paj sa a.',
     home: 'Ale nan paj akèy la',
+  },
+
+  news: {
+    title: "Nouvèl",
+    intro: "Nouvèl ofisyèl Kongrè a ak ajans federal yo, sa ki pi resan an anvan: aktivite nan sal la, nouvo lwa, estimasyon pri, rapò kontwòl ak rechèch. Chak tit ouvri sou sit ofisyèl la.",
+    source: "Sous",
+    allSources: "Tout sous yo",
+    loading: "N ap chaje nouvèl yo",
+    error: "Nouvèl yo pa ka chaje kounye a. Tanpri eseye ankò pita.",
+    empty: "Poko gen tit. Sit la tcheke chak sous apeprè yon fwa chak èdtan.",
+    more: "Montre plis",
+    englishNote: "Tit yo parèt an angle, jan sous ofisyèl yo pibliye yo.",
+    inTheNews: "Nan nouvèl yo",
   },
 
   assistant: {

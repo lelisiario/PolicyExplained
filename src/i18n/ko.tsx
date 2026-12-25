@@ -39,6 +39,7 @@ const ko: Messages = {
     home: '홈',
     dashboard: '대시보드',
     legislation: '법안',
+    news: "뉴스",
     electedOfficials: '선출직 공직자',
     allOfficials: '모든 공직자',
     house: '하원',
@@ -555,6 +556,19 @@ const ko: Messages = {
     title: '페이지를 찾을 수 없습니다',
     text: '해당 페이지를 찾지 못했습니다.',
     home: '홈페이지로 가기',
+  },
+
+  news: {
+    title: "뉴스",
+    intro: "의회와 연방 기관의 공식 소식을 최신순으로 보여 줍니다: 본회의 활동, 새 법률, 비용 추정, 감사 보고서와 연구 보고서. 제목을 누르면 공식 웹사이트에서 열립니다.",
+    source: "출처",
+    allSources: "모든 출처",
+    loading: "뉴스를 불러오는 중",
+    error: "지금은 뉴스를 불러올 수 없습니다. 나중에 다시 시도해 주세요.",
+    empty: "아직 제목이 없습니다. 사이트는 각 출처를 약 한 시간에 한 번 확인합니다.",
+    more: "더 보기",
+    englishNote: "제목은 공식 출처가 발표한 대로 영어로 표시됩니다.",
+    inTheNews: "관련 뉴스",
   },
 
   assistant: {

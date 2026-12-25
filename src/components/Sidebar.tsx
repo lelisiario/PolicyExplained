@@ -95,6 +95,9 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
             </ListItem>
           </List>
         </Collapse>
+        <ListItem component={Link} to="/news">
+          <ListItemText primary={m.nav.news} />
+        </ListItem>
         <ListItem component={Link} to="/educational-resources">
           <ListItemText primary={m.nav.educationalResources} />
         </ListItem>

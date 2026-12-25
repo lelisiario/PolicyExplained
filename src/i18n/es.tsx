@@ -38,6 +38,7 @@ const es: Messages = {
     home: 'Inicio',
     dashboard: 'Panel',
     legislation: 'Legislación',
+    news: "Noticias",
     electedOfficials: 'Funcionarios electos',
     allOfficials: 'Todos los funcionarios',
     house: 'Cámara de Representantes',
@@ -523,6 +524,19 @@ const es: Messages = {
     title: 'Página no encontrada',
     text: 'No encontramos esa página.',
     home: 'Ir a la página de inicio',
+  },
+
+  news: {
+    title: "Noticias",
+    intro: "Actualizaciones oficiales del Congreso y de agencias federales, de la más reciente a la más antigua: actividad en el pleno, nuevas leyes, estimaciones de costos, informes de supervisión e investigaciones. Cada titular se abre en el sitio oficial.",
+    source: "Fuente",
+    allSources: "Todas las fuentes",
+    loading: "Cargando noticias",
+    error: "No se pudieron cargar las noticias. Inténtalo de nuevo más tarde.",
+    empty: "Todavía no hay titulares. El sitio revisa cada fuente aproximadamente una vez por hora.",
+    more: "Mostrar más",
+    englishNote: "Los titulares se muestran en inglés, tal como los publican las fuentes oficiales.",
+    inTheNews: "En las noticias",
   },
 
   assistant: {

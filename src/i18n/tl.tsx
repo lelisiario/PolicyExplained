@@ -40,6 +40,7 @@ const tl: Messages = {
     home: 'Home',
     dashboard: 'Dashboard',
     legislation: 'Mga Panukalang Batas',
+    news: "Balita",
     electedOfficials: 'Mga Halal na Opisyal',
     allOfficials: 'Lahat ng opisyal',
     house: 'Kapulungan ng mga Kinatawan',
@@ -507,6 +508,19 @@ const tl: Messages = {
     title: 'Hindi nahanap ang page',
     text: 'Hindi namin mahanap ang page na iyan.',
     home: 'Pumunta sa home page',
+  },
+
+  news: {
+    title: "Balita",
+    intro: "Mga opisyal na update mula sa Kongreso at mga ahensya ng pederal na pamahalaan, pinakabago muna: mga gawain sa sahig ng Kongreso, mga bagong batas, mga tantiya ng gastos, mga ulat ng tagapagbantay at pananaliksik. Bawat headline ay bumubukas sa opisyal na website.",
+    source: "Pinagmulan",
+    allSources: "Lahat ng pinagmulan",
+    loading: "Nilo-load ang balita",
+    error: "Hindi ma-load ang balita sa ngayon. Pakisubukan ulit mamaya.",
+    empty: "Wala pang headline. Sinusuri ng site ang bawat pinagmulan mga isang beses bawat oras.",
+    more: "Magpakita pa",
+    englishNote: "Nasa Ingles ang mga headline, kung paano ito inilathala ng mga opisyal na pinagmulan.",
+    inTheNews: "Sa balita",
   },
 
   assistant: {

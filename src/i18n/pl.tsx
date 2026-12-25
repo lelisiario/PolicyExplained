@@ -49,6 +49,7 @@ const pl: Messages = {
     home: 'Strona główna',
     dashboard: 'Panel',
     legislation: 'Ustawodawstwo',
+    news: "Wiadomości",
     electedOfficials: 'Wybrani przedstawiciele',
     allOfficials: 'Wszyscy przedstawiciele',
     house: 'Izba Reprezentantów',
@@ -534,6 +535,19 @@ const pl: Messages = {
     title: 'Nie znaleziono strony',
     text: 'Nie znaleźliśmy tej strony.',
     home: 'Przejdź do strony głównej',
+  },
+
+  news: {
+    title: "Wiadomości",
+    intro: "Oficjalne informacje od Kongresu i agencji federalnych, od najnowszych: obrady izb, nowe ustawy, szacunki kosztów, raporty kontrolne i analizy. Każdy nagłówek otwiera się na oficjalnej stronie.",
+    source: "Źródło",
+    allSources: "Wszystkie źródła",
+    loading: "Ładowanie wiadomości",
+    error: "Nie udało się teraz załadować wiadomości. Spróbuj ponownie później.",
+    empty: "Nie ma jeszcze nagłówków. Strona sprawdza każde źródło mniej więcej raz na godzinę.",
+    more: "Pokaż więcej",
+    englishNote: "Nagłówki są po angielsku, tak jak publikują je oficjalne źródła.",
+    inTheNews: "W wiadomościach",
   },
 
   assistant: {

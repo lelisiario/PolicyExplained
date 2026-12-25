@@ -2,6 +2,8 @@
 // Handles /api/* routes and hands every other request to the static React build in ./dist.
 import type { Ai, D1Database, Fetcher, ExecutionContext, RateLimit, ScheduledController } from '@cloudflare/workers-types';
 
+import { getNews, pruneNews, refreshStalestFeed } from './news';
+
 interface Env {
   DB: D1Database;
   AI?: Ai; // Cloudflare Workers AI, used to translate bills (see "Translations" below)
@@ -43,6 +45,7 @@ const json = (body: unknown, status = 200, extraHeaders: Record<string, string> 
 // ---------- Database setup ----------
 
 let schemaReady = false;
+let lastNewsNudge = 0;
 let schemaRetryAt = 0;
 
 // Raise this number whenever setUpSchema changes, so the next run applies the change.
@@ -583,8 +586,9 @@ async function syncBackfill(env: Env): Promise<number> {
 // looked up one bill at a time, newest first. 25 bills every 5 minutes is
 // 300 an hour, well under Congress.gov's limit of 5,000 requests an hour. With
 // the sponsor and committee jobs below, each 5-minute run makes at most 45
-// outside requests, under the free plan's 50. A bill with no policy area yet
-// is saved as '' and looked up again when Congress.gov next changes it.
+// outside requests, plus 1 for a news feed, under the free plan's 50. A bill
+// with no policy area yet is saved as '' and looked up again when Congress.gov
+// next changes it.
 const POLICY_AREAS_PER_RUN = 25;
 
 async function savePolicyArea(env: Env, id: string, policyArea: string | null | undefined) {
@@ -2424,6 +2428,19 @@ export default {
       if (request.method === 'GET' && pathname === '/api/admin/usage') {
         return await getTranslationUsage(request, env);
       }
+      if (request.method === 'GET' && pathname === '/api/news') {
+        // Besides the 5-minute job, a visit also checks one feed that's more
+        // than 70 minutes old, at most once every 5 minutes per instance.
+        if (Date.now() - lastNewsNudge > 60 * 1000) {
+          lastNewsNudge = Date.now();
+          ctx.waitUntil(
+            refreshStalestFeed(env, currentCongress(), 70 * 60 * 1000)
+              .then((rows) => addWrites(env, rows))
+              .catch((err) => console.error('News refresh failed:', err))
+          );
+        }
+        return await getNews(request, env);
+      }
       if (request.method === 'GET' && pathname === '/api/assistant/status') {
         return getAssistantStatus(env);
       }
@@ -2520,6 +2537,12 @@ export default {
           } catch (err) {
             console.error('Committee sync failed:', err);
           }
+          try {
+            // One news feed per run (one outside request), oldest first.
+            await addWrites(env, await refreshStalestFeed(env, currentCongress(), 55 * 60 * 1000));
+          } catch (err) {
+            console.error('News refresh failed:', err);
+          }
         })()
       );
       return;
@@ -2529,6 +2552,11 @@ export default {
     );
     ctx.waitUntil(
       syncMembersIfStale(env).then((n) => n && console.log(`Synced ${n} members of Congress`))
+    );
+    ctx.waitUntil(
+      pruneNews(env)
+        .then((rows) => addWrites(env, rows))
+        .catch((err) => console.error('News cleanup failed:', err))
     );
   },
 };

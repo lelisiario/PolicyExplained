@@ -43,6 +43,7 @@ export const en = {
     home: 'Home',
     dashboard: 'Dashboard',
     legislation: 'Legislation',
+    news: "News",
     electedOfficials: 'Elected Officials',
     allOfficials: 'All officials',
     house: 'House of Representatives',
@@ -456,6 +457,19 @@ export const en = {
     title: 'Page not found',
     text: "We couldn't find that page.",
     home: 'Go to the home page',
+  },
+
+  news: {
+    title: "News",
+    intro: "Official updates from Congress and federal agencies, newest first: floor activity, new laws, cost estimates, watchdog reports and research. Each headline opens on the official website.",
+    source: "Source",
+    allSources: "All sources",
+    loading: "Loading news",
+    error: "News couldn't load right now. Please try again later.",
+    empty: "No headlines yet. The site checks each source about once an hour.",
+    more: "Show more",
+    englishNote: "Headlines are shown in English, as the official sources publish them.",
+    inTheNews: "In the news",
   },
 
   assistant: {
