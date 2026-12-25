@@ -150,7 +150,8 @@ function safeUrl(value: string): string | null {
   }
 }
 
-// RSS 2.0 <item> or Atom <entry>.
+// RSS 2.0 <item> or Atom <entry>. CBO's feed is plain XML with <item key="0">
+// blocks and a <Date> tag, which the same code reads.
 // Congress.gov's items have only a bill number as the title ("H.R.6332"),
 // with the bill's name in the description, and no date of their own: the
 // feed's date applies to every item.
@@ -172,7 +173,7 @@ export function parseFeed(xml: string, now = new Date(), firstCheck = false): Ne
     const href = /<link[^>]*href="([^"]+)"/i.exec(block)?.[1];
     const url = safeUrl(decode(href || tag(block, 'link') || tag(block, 'guid')));
     const date =
-      toIso(decode(tag(block, 'pubDate') || tag(block, 'published') || tag(block, 'updated') || tag(block, 'dc:date'))) ||
+      toIso(decode(tag(block, 'pubDate') || tag(block, 'published') || tag(block, 'updated') || tag(block, 'dc:date') || tag(block, 'date'))) ||
       '';
     if (!date && undated++ >= (firstCheck ? 3 : 10)) continue;
     if (title && url) items.push({ title, url, published: date || feedDate });
