@@ -1,8 +1,9 @@
 // Cloudflare Worker entry point.
-// Handles /api/* routes and hands every other request to the static React build in ./dist.
+// Handles /api/* routes and /sitemap.xml, and hands every other request to the static React build in ./dist.
 import type { Ai, D1Database, Fetcher, ExecutionContext, RateLimit, ScheduledController } from '@cloudflare/workers-types';
 
 import { getNews, pruneNews, refreshStalestFeed } from './news';
+import { getSitemap, isCrawler } from './sitemap';
 import {
   ExplainerDeps,
   PLAIN_NEURONS_ESTIMATE,
@@ -1732,6 +1733,7 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
 
   if (Object.keys(needed).length === 0) return answer('ok', { 'Cache-Control': 'public, max-age=300' });
   if (!env.AI) return answer('unavailable');
+  if (isCrawler(request)) return answer('limit'); // Nothing new is translated for search engines.
   if ((await neuronsToday(env)) >= DAILY_TRANSLATION_NEURONS) return answer('limit');
 
   let translated: Partial<Record<TranslatableField, string>>;
@@ -1865,7 +1867,10 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
   const deps = explainerDeps(env);
   let status = crs ? 'ok' : 'none';
   let plain: string | null = crs && row?.plain_text && row.plain_source === plainSource(crs) ? row.plain_text : null;
-  if (crs && !plain) {
+  // Search engines see what's saved; only readers' visits use the AI allowance.
+  const crawler = isCrawler(request);
+  if (crs && !plain && crawler) status = 'limit';
+  if (crs && !plain && !crawler) {
     try {
       if (await deps.canSpend(PLAIN_NEURONS_ESTIMATE)) plain = await makePlain(deps, id, crs);
       else status = 'limit';
@@ -1885,7 +1890,7 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
   // doesn't wait on a long report.
   const citations: string[] = Array.isArray(bill?.committee_reports) ? bill.committee_reports : [];
   const sidesPending = citations.length > 0 && bill?.live !== false && sidesNeeded(row);
-  if (sidesPending && env.AI) {
+  if (sidesPending && env.AI && !crawler) {
     ctx.waitUntil(
       makeSides(deps, id, citations)
         .then(() => addWrites(env, 2))
@@ -1911,7 +1916,7 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
         translated = null;
       }
     }
-    if (!translated && env.AI && (await neuronsToday(env)) < DAILY_TRANSLATION_NEURONS) {
+    if (!translated && env.AI && !crawler && (await neuronsToday(env)) < DAILY_TRANSLATION_NEURONS) {
       try {
         const result = await translateFields(env, lang, fields as any);
         await addNeurons(env, result.neurons, lang);
@@ -2594,6 +2599,9 @@ export default {
     const { pathname } = new URL(request.url);
 
     try {
+      if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/sitemap.xml') {
+        return await getSitemap(request, env, ctx);
+      }
       if (request.method === 'GET' && pathname === '/api/bills') {
         return await getBills(request, env);
       }

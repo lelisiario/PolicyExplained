@@ -28,6 +28,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 *   **19 languages:** English plus Brazilian Portuguese, Spanish, Simplified and Traditional Chinese, Vietnamese, Tagalog, Arabic, French, Korean, Russian, Haitian Creole, German, Hindi, Japanese, Italian, Polish, Farsi and Punjabi. Bills are translated the first time someone opens them and saved, using Cloudflare Workers AI, with English as the fallback.
 *   **Educational resources:** how Congress works, how a bill becomes law, media literacy, trusted sources (.gov and the Library of Congress), FAQ and glossary.
 *   **Trust:** About page (an independent, nonpartisan project), Report a problem page, Privacy page, and the official source linked on every bill.
+*   **Sitemap:** `/sitemap.xml` lists the public pages, the Issues guides once they're live, current members of Congress, and the bills that have moved furthest or already have a plain-words version; `/robots.txt` points search engines to it. Search engines see only saved plain-words versions and translations, so they never use the daily AI allowance.
 *   **Bills in plain words:** each bill page shows a short plain-words version of the official summary, written once by Workers AI from the Congressional Research Service summary and saved, with the official summary always shown under it. When a committee report has both, a "What each side says" box sums up the committee majority's and the minority's views, each credited, with a link to the report.
 *   **Question assistant:** a chat button on every page answers questions about bills and how government works in the reader's language, with a numbered official source for every sentence and no opinions or voting advice. It explains topics like "Medicare for All" through the bills on them, uses each bill's official summary, gives both sides only as committee reports state them, and lists matching bills when it can't answer. Details in [`assistant/README.md`](assistant/README.md).
 *   **News:** a News page in the menu with headlines from six official, public-domain sources (Congress.gov, GovInfo, the Federal Register, the Congressional Budget Office, the Government Accountability Office and the Congressional Research Service), checked about once an hour, plus an "In the news" box on bill pages that have related headlines. Only the headline, date, source and link are saved; each opens on the official site. Headlines stay in English.
@@ -177,6 +178,9 @@ Tracked bills and officials are saved in the D1 table `tracked_items`, which the
 
 ### Question assistant
 The assistant is its own Worker, `policyexplained-assistant`, in the `assistant/` folder. Setup steps are in [`assistant/README.md`](assistant/README.md). The main site reaches it through the `ASSISTANT` service binding in `wrangler.json`; until that Worker exists, the chat button stays hidden.
+
+### Sitemap
+New public pages go in `PAGES` in `worker/sitemap.ts`; Issues guides, members and bills are added on their own. The bill and member list is worked out once a day and saved as one row in `sync_state`, so search engines asking for the file don't use up the free daily database reads. `public/robots.txt` holds the address of the sitemap, and Cloudflare adds its AI-crawler rules above it.
 
 ### Deploy tip
 If a build of `policyexplained` fails at the last step with Cloudflare error 10013, the new version was still uploaded. Open Workers & Pages > policyexplained > Deployments and deploy that version from there.
