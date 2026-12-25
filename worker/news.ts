@@ -257,11 +257,15 @@ function rowsWritten(results: { meta?: any }[]): number {
   return results.reduce((sum, r) => sum + (Number(r?.meta?.rows_written) || 0), 0);
 }
 
+// A headline already saved keeps its row. Its date only moves earlier, when a
+// later check finds an item's own date and the saved one was the check time,
+// so a recheck writes nothing unless a date was wrong.
 async function saveItems(env: NewsEnv, feed: Feed, items: NewsItem[], congress: number): Promise<number> {
   if (!items.length) return 0;
   const added = new Date().toISOString();
   const itemStmt = env.DB.prepare(
-    `INSERT OR IGNORE INTO news_items (id, source, feed, title, url, published, added) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO news_items (id, source, feed, title, url, published, added) VALUES (?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET published = excluded.published WHERE excluded.published < news_items.published`
   );
   const billStmt = env.DB.prepare('INSERT OR IGNORE INTO news_bills (bill_id, item_id) VALUES (?, ?)');
   const statements: D1PreparedStatement[] = [];
