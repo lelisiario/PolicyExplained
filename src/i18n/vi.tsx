@@ -272,7 +272,7 @@ const vi: Messages = {
     sourcesTitle: 'Thông tin này lấy từ đâu',
     sourceData: 'Thông tin về dự luật lấy từ Congress.gov, trang web chính thức về luật liên bang, do Thư viện Quốc hội quản lý.',
     sourceSummary: 'Bản tóm tắt chính thức do Cơ quan Nghiên cứu Quốc hội (CRS) viết, một cơ quan phi đảng phái làm việc cho Quốc hội.',
-    aiNote: "Policy Explained dùng AI cho hai việc: viết phiên bản dễ hiểu của bản tóm tắt chính thức của dự luật, luôn hiển thị cùng bản tóm tắt chính thức, và dịch các trang sang ngôn ngữ khác. Văn bản chính thức bằng tiếng Anh luôn là bản chính thức.",
+    aiNote: "Trên các trang dự luật, Policy Explained dùng AI cho hai việc: viết phiên bản dễ hiểu của bản tóm tắt chính thức của dự luật, luôn hiển thị cùng bản tóm tắt chính thức, và dịch các trang sang ngôn ngữ khác. Văn bản chính thức bằng tiếng Anh luôn là bản chính thức.",
     lastUpdated: (date: string) => `Congress.gov cập nhật dự luật này lần cuối vào ${date}.`,
   },
 

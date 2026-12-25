@@ -274,7 +274,7 @@ const de: Messages = {
     sourcesTitle: 'Woher diese Informationen stammen',
     sourceData: 'Die Angaben zum Gesetzentwurf stammen von Congress.gov, der offiziellen Website für Bundesgesetzgebung, betrieben von der Library of Congress.',
     sourceSummary: 'Die offizielle Zusammenfassung schreibt der Congressional Research Service (CRS), eine überparteiliche Stelle, die für den Kongress arbeitet.',
-    aiNote: "Policy Explained nutzt KI für zwei Dinge: um eine Fassung der offiziellen Zusammenfassung eines Gesetzentwurfs in einfachen Worten zu schreiben, die immer zusammen mit der offiziellen Zusammenfassung angezeigt wird, und um Seiten in andere Sprachen zu übersetzen. Der englische offizielle Text ist immer die offizielle Fassung.",
+    aiNote: "Auf den Seiten zu Gesetzentwürfen nutzt Policy Explained KI für zwei Dinge: um eine Fassung der offiziellen Zusammenfassung eines Gesetzentwurfs in einfachen Worten zu schreiben, die immer zusammen mit der offiziellen Zusammenfassung angezeigt wird, und um Seiten in andere Sprachen zu übersetzen. Der englische offizielle Text ist immer die offizielle Fassung.",
     lastUpdated: (date: string) => `Congress.gov hat diesen Gesetzentwurf zuletzt am ${date} aktualisiert.`,
   },
 

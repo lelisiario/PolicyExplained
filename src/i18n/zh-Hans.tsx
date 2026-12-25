@@ -314,7 +314,7 @@ const zhHans: Messages = {
     sourcesTitle: '这些信息的来源',
     sourceData: '法案信息来自 Congress.gov，这是由美国国会图书馆运营的联邦立法官方网站。',
     sourceSummary: '官方摘要由国会研究服务处（CRS）撰写，这是一个为国会工作的无党派机构。',
-    aiNote: "Policy Explained 在两方面使用人工智能：根据法案的官方摘要撰写通俗版本（始终与官方摘要一同显示），以及将页面翻译成其他语言。英文官方文本始终是正式版本。",
+    aiNote: "在法案页面上，Policy Explained 在两方面使用人工智能：根据法案的官方摘要撰写通俗版本（始终与官方摘要一同显示），以及将页面翻译成其他语言。英文官方文本始终是正式版本。",
     lastUpdated: (date: string) => `Congress.gov 最近一次更新此法案的日期：${date}。`,
   },
 

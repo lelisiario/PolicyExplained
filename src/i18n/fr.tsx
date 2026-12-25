@@ -288,7 +288,7 @@ const fr: Messages = {
     sourcesTitle: 'D’où viennent ces informations',
     sourceData: 'Les données sur le projet viennent de Congress.gov, le site officiel de la législation fédérale, géré par la Bibliothèque du Congrès.',
     sourceSummary: 'Le résumé officiel est rédigé par le Congressional Research Service (CRS), un service non partisan qui travaille pour le Congrès.',
-    aiNote: "Policy Explained utilise l’intelligence artificielle (IA) pour deux choses : rédiger une version en mots simples du résumé officiel d’un projet de loi, toujours affichée avec le résumé officiel, et traduire les pages dans d’autres langues. Le texte officiel en anglais reste toujours la version officielle.",
+    aiNote: "Sur les pages des projets de loi, Policy Explained utilise l’intelligence artificielle (IA) pour deux choses : rédiger une version en mots simples du résumé officiel d’un projet de loi, toujours affichée avec le résumé officiel, et traduire les pages dans d’autres langues. Le texte officiel en anglais reste toujours la version officielle.",
     lastUpdated: (date: string) => `Congress.gov a mis à jour ce projet pour la dernière fois le ${date}.`,
   },
 

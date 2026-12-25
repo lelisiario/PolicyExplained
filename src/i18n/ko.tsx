@@ -322,7 +322,7 @@ const ko: Messages = {
     sourcesTitle: '이 정보의 출처',
     sourceData: '법안 정보는 미국 의회도서관이 운영하는 연방 입법 공식 웹사이트인 Congress.gov에서 가져옵니다.',
     sourceSummary: '공식 요약은 의회를 위해 일하는 초당파 기관인 의회조사국(CRS)이 작성합니다.',
-    aiNote: "Policy Explained는 AI를 두 가지에 사용합니다. 법안 공식 요약의 쉬운 말 버전을 작성하는 일(항상 공식 요약과 함께 표시됨)과 페이지를 다른 언어로 번역하는 일입니다. 영어 공식 원문이 항상 공식 버전입니다.",
+    aiNote: "법안 페이지에서 Policy Explained는 AI를 두 가지에 사용합니다. 법안 공식 요약의 쉬운 말 버전을 작성하는 일(항상 공식 요약과 함께 표시됨)과 페이지를 다른 언어로 번역하는 일입니다. 영어 공식 원문이 항상 공식 버전입니다.",
     lastUpdated: (date: string) => `Congress.gov 최종 업데이트: ${date}`,
   },
 

@@ -280,7 +280,7 @@ const it: Messages = {
     sourcesTitle: 'Da dove vengono queste informazioni',
     sourceData: 'I dati sul disegno di legge vengono da Congress.gov, il sito ufficiale della legislazione federale, gestito dalla Biblioteca del Congresso.',
     sourceSummary: 'Il riassunto ufficiale è scritto dal Congressional Research Service (CRS), un ufficio apartitico che lavora per il Congresso.',
-    aiNote: "Policy Explained usa l’intelligenza artificiale (IA) per due cose: scrivere una versione in parole semplici del riassunto ufficiale di un disegno di legge, sempre mostrata insieme al riassunto ufficiale, e tradurre le pagine in altre lingue. Il testo ufficiale in inglese è sempre la versione ufficiale.",
+    aiNote: "Nelle pagine dei disegni di legge, Policy Explained usa l’intelligenza artificiale (IA) per due cose: scrivere una versione in parole semplici del riassunto ufficiale di un disegno di legge, sempre mostrata insieme al riassunto ufficiale, e tradurre le pagine in altre lingue. Il testo ufficiale in inglese è sempre la versione ufficiale.",
     lastUpdated: (date: string) => `Congress.gov ha aggiornato questo disegno di legge l’ultima volta il ${date}.`,
   },
 

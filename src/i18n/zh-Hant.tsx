@@ -315,7 +315,7 @@ const zhHant: Messages = {
     sourcesTitle: '這些資訊的來源',
     sourceData: '法案資訊來自 Congress.gov，這是由美國國會圖書館營運的聯邦立法官方網站。',
     sourceSummary: '官方摘要由國會研究服務處（CRS）撰寫，這是一個為國會工作的無黨派機構。',
-    aiNote: "Policy Explained 在兩方面使用人工智慧：根據法案的官方摘要撰寫淺白版本（一律與官方摘要一併顯示），以及將頁面翻譯成其他語言。英文官方文字一律為正式版本。",
+    aiNote: "在法案頁面上，Policy Explained 在兩方面使用人工智慧：根據法案的官方摘要撰寫淺白版本（一律與官方摘要一併顯示），以及將頁面翻譯成其他語言。英文官方文字一律為正式版本。",
     lastUpdated: (date: string) => `Congress.gov 最近一次更新此法案的日期：${date}。`,
   },
 

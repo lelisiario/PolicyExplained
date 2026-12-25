@@ -273,7 +273,7 @@ const tl: Messages = {
     sourcesTitle: 'Saan galing ang impormasyong ito',
     sourceData: 'Ang mga detalye ng panukalang batas ay galing sa Congress.gov, ang opisyal na website para sa pederal na batas, na pinapatakbo ng Library of Congress.',
     sourceSummary: 'Ang opisyal na buod ay isinusulat ng Congressional Research Service (CRS), isang tanggapang walang kinikilingang partido na nagtatrabaho para sa Kongreso.',
-    aiNote: "Gumagamit ang Policy Explained ng AI sa dalawang bagay: pagsulat ng bersyon sa simpleng salita ng opisyal na buod ng isang panukalang batas, na laging ipinapakita kasama ng opisyal na buod, at pagsasalin ng mga pahina sa ibang wika. Ang opisyal na teksto sa Ingles ang laging opisyal na bersyon.",
+    aiNote: "Sa mga pahina ng panukalang batas, gumagamit ang Policy Explained ng AI sa dalawang bagay: pagsulat ng bersyon sa simpleng salita ng opisyal na buod ng isang panukalang batas, na laging ipinapakita kasama ng opisyal na buod, at pagsasalin ng mga pahina sa ibang wika. Ang opisyal na teksto sa Ingles ang laging opisyal na bersyon.",
     lastUpdated: (date: string) => `Huling in-update ng Congress.gov ang panukalang batas na ito noong ${date}.`,
   },
 

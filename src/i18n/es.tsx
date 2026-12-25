@@ -289,7 +289,7 @@ const es: Messages = {
     sourcesTitle: 'De dónde viene esta información',
     sourceData: 'Los datos del proyecto vienen de Congress.gov, el sitio web oficial de la legislación federal, administrado por la Biblioteca del Congreso.',
     sourceSummary: 'El resumen oficial lo escribe el Servicio de Investigación del Congreso (CRS), una oficina apartidista que trabaja para el Congreso.',
-    aiNote: "Policy Explained usa inteligencia artificial (IA) para dos cosas: escribir una versión en palabras sencillas del resumen oficial de un proyecto de ley, que siempre se muestra junto al resumen oficial, y traducir las páginas a otros idiomas. El texto oficial en inglés es siempre la versión oficial.",
+    aiNote: "En las páginas de los proyectos de ley, Policy Explained usa inteligencia artificial (IA) para dos cosas: escribir una versión en palabras sencillas del resumen oficial de un proyecto de ley, que siempre se muestra junto al resumen oficial, y traducir las páginas a otros idiomas. El texto oficial en inglés es siempre la versión oficial.",
     lastUpdated: (date: string) => `Congress.gov actualizó este proyecto por última vez el ${date}.`,
   },
 

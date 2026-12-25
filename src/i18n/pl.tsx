@@ -300,7 +300,7 @@ const pl: Messages = {
     sourcesTitle: 'Skąd pochodzą te informacje',
     sourceData: 'Dane o projekcie pochodzą z Congress.gov, oficjalnej strony z prawodawstwem federalnym, prowadzonej przez Bibliotekę Kongresu.',
     sourceSummary: 'Oficjalne streszczenie pisze Congressional Research Service (CRS), bezpartyjne biuro pracujące dla Kongresu.',
-    aiNote: "Policy Explained używa sztucznej inteligencji (AI) do dwóch rzeczy: do pisania wersji oficjalnego streszczenia projektu ustawy prostymi słowami, zawsze pokazywanej razem z oficjalnym streszczeniem, oraz do tłumaczenia stron na inne języki. Oficjalny tekst w języku angielskim jest zawsze wersją oficjalną.",
+    aiNote: "Na stronach projektów ustaw Policy Explained używa sztucznej inteligencji (AI) do dwóch rzeczy: do pisania wersji oficjalnego streszczenia projektu ustawy prostymi słowami, zawsze pokazywanej razem z oficjalnym streszczeniem, oraz do tłumaczenia stron na inne języki. Oficjalny tekst w języku angielskim jest zawsze wersją oficjalną.",
     lastUpdated: (date: string) => `Congress.gov ostatnio zaktualizował ten projekt ${date}.`,
   },
 

@@ -289,7 +289,7 @@ const ht: Messages = {
     sourcesTitle: 'Ki kote enfòmasyon sa yo soti',
     sourceData: 'Enfòmasyon sou pwojè lwa a soti nan Congress.gov, sit ofisyèl lejislasyon federal la, ke Bibliyotèk Kongrè a jere.',
     sourceSummary: 'Se Congressional Research Service (CRS) ki ekri rezime ofisyèl la, yon biwo ki pa pran pati pou okenn pati politik e ki travay pou Kongrè a.',
-    aiNote: "Policy Explained sèvi ak entèlijans atifisyèl pou de bagay: pou ekri yon vèsyon ak mo senp rezime ofisyèl yon pwojè lwa, ki toujou parèt ansanm ak rezime ofisyèl la, epi pou tradui paj yo nan lòt lang. Tèks ofisyèl an angle a toujou vèsyon ofisyèl la.",
+    aiNote: "Sou paj pwojè lwa yo, Policy Explained sèvi ak entèlijans atifisyèl pou de bagay: pou ekri yon vèsyon ak mo senp rezime ofisyèl yon pwojè lwa, ki toujou parèt ansanm ak rezime ofisyèl la, epi pou tradui paj yo nan lòt lang. Tèks ofisyèl an angle a toujou vèsyon ofisyèl la.",
     lastUpdated: (date: string) => `Dènye fwa Congress.gov mete pwojè sa a ajou se ${date}.`,
   },
 
