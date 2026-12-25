@@ -3,6 +3,21 @@
 import type { Ai, D1Database, Fetcher, ExecutionContext, RateLimit, ScheduledController } from '@cloudflare/workers-types';
 
 import { getNews, pruneNews, refreshStalestFeed } from './news';
+import {
+  ExplainerDeps,
+  PLAIN_NEURONS_ESTIMATE,
+  ensureExplainerSchema,
+  fingerprint,
+  flatten,
+  plainSource,
+  makePlain,
+  makeSides,
+  readSides,
+  reportUrl,
+  saveOfficialSummary,
+  sidesNeeded,
+  unflatten,
+} from './explainers';
 
 interface Env {
   DB: D1Database;
@@ -1129,12 +1144,25 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
     cosponsor_count: details?.cosponsors?.count ?? null,
     official_summary: summary,
     plain_english_summary: row?.plain_english_summary ?? null,
+    committee_reports: ((details?.committeeReports ?? []) as any[])
+      .map((r) => String(r?.citation || ''))
+      .filter(Boolean)
+      .slice(0, 5),
+    live: !!details,
   };
 
   const response = json({ bill }, 200, { 'Cache-Control': 'public, max-age=3600' });
   if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
   // Opening a bill fetches its details anyway, so save its policy area for search.
   if (details && row) ctx.waitUntil(savePolicyArea(env, id, details.policyArea?.name).catch(() => undefined));
+  // Keep the official summary, so the question assistant can explain the bill.
+  if (details && row) {
+    ctx.waitUntil(
+      saveOfficialSummary(env.DB, id, summary)
+        .then((n) => addWrites(env, n))
+        .catch((err) => console.error('Could not save summary:', err))
+    );
+  }
   return response;
 }
 
@@ -1334,6 +1362,9 @@ const NEURONS_PER_M_OUTPUT = 27273;
 // question assistant's (assistant/src/policy_assistant/budget.py).
 const DAILY_TRANSLATION_NEURONS = 6000;
 const DAILY_ASSISTANT_NEURONS = 4000;
+// Plain-language explainers come out of the translation share, up to this
+// much a day, so translations always keep at least 4,500.
+const DAILY_EXPLAINER_NEURONS = 1500;
 // The longest official summaries (huge spending bills) could use most of a
 // day's allowance on their own, so those stay in English.
 const MAX_SUMMARY_CHARS = 12000;
@@ -1568,6 +1599,7 @@ async function translateFields(
     'Translate accurately and neutrally, in clear everyday language, without adding, removing or explaining anything. ' +
     'Keep bill numbers (like H.R. 1234 or S. 56), public law numbers, dates, dollar amounts, U.S. Code citations and people\'s names exactly as written. ' +
     'Translate the names of committees and agencies. ' +
+    '"Ranking Member" is the most senior member of the minority party on a committee; translate it with that meaning. ' +
     'Always translate a bill\'s title, including the name of an Act, and then add the original English name of the Act in parentheses so readers can find it, ' +
     'for example "Lei do Ar Limpo (Clean Air Act)". If the name is an acronym (like the READ Act), keep the acronym. ' +
     (TRANSLATION_TERMS[lang] ? TRANSLATION_TERMS[lang] + ' ' : '') +
@@ -1748,6 +1780,167 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
   }
   const complete = Object.keys(needed).every((key) => translated[key as TranslatableField]);
   return answer(complete ? 'ok' : 'error');
+}
+
+// ---------- Plain-language explainers ----------
+
+function explainerDeps(env: Env): ExplainerDeps {
+  return {
+    db: env.DB,
+    runModel: async (system, user, maxTokens) => {
+      let result: any;
+      try {
+        result = await (env.AI as any).run(TRANSLATION_MODEL, {
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+          temperature: 0.1,
+          max_completion_tokens: maxTokens,
+          chat_template_kwargs: { enable_thinking: false },
+        });
+      } catch (err: any) {
+        const message = String(err?.message || err);
+        if (/3036|daily free allocation|neurons/i.test(message)) throw new TranslationLimitError(message);
+        throw err;
+      }
+      const text: string = result?.choices?.[0]?.message?.content ?? result?.response ?? '';
+      const inputTokens = Number(result?.usage?.prompt_tokens) || Math.ceil((system.length + user.length) / 3.5);
+      const outputTokens = Number(result?.usage?.completion_tokens) || Math.ceil(text.length / 3);
+      return { text, neurons: (inputTokens * NEURONS_PER_M_INPUT + outputTokens * NEURONS_PER_M_OUTPUT) / 1_000_000 };
+    },
+    canSpend: async (estimate) => {
+      if (!env.AI) return false;
+      if ((await neuronsToday(env)) + estimate > DAILY_TRANSLATION_NEURONS) return false;
+      const share = Number(await getState(env, `${neuronsKey()}:explain`).catch(() => null)) || 0;
+      return share + estimate <= DAILY_EXPLAINER_NEURONS;
+    },
+    spend: async (n) => {
+      await addNeurons(env, n, 'explain');
+      await addWrites(env, 2);
+    },
+    congressGet: (path) => congressGet(env, path),
+    fetchText: async (url) => {
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'PolicyExplained/1.0 (+https://policyexplained.org)' },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+      return res.text();
+    },
+  };
+}
+
+// GET /api/bills/:id/explainer?lang=pt-BR
+// The bill in plain words, written by AI once from the official summary and
+// saved, and, when a committee report has both, what the majority and the
+// minority say about it. In another language, both come translated.
+// status: "ok"; "limit" when today's AI share is used up; "none" when there
+// is no official summary yet; "error".
+async function getBillExplainer(id: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const lang = new URL(request.url).searchParams.get('lang') || 'en';
+  if (lang !== 'en' && !TRANSLATION_LANGUAGES[lang]) return json({ error: 'Unknown language' }, 400);
+  if (!/^\d+-[a-z]+-\d+$/.test(id)) return json({ error: 'Not found' }, 404);
+  const noStore = { 'Cache-Control': 'no-store' };
+
+  const englishUrl = new URL(`/api/bills/${encodeURIComponent(id)}`, request.url).toString();
+  const billResponse = await getBill(id, env, ctx, new Request(englishUrl));
+  if (!billResponse.ok) return json({ error: 'Not found' }, 404);
+  const bill: any = ((await billResponse.json()) as any).bill;
+
+  await ensureSchema(env);
+  await ensureExplainerSchema(env.DB);
+  let row: any = await env.DB.prepare('SELECT * FROM bill_explainers WHERE bill_id = ?').bind(id).first<any>();
+
+  // The official summary as Congress.gov has it now, or the saved one if
+  // Congress.gov couldn't be reached.
+  let crs: string = bill?.official_summary?.text || '';
+  if (bill?.live !== false && (!row || (row.crs_text || '') !== crs)) {
+    await addWrites(env, await saveOfficialSummary(env.DB, id, bill.official_summary));
+    row = { ...(row || {}), crs_text: crs || null };
+  } else if (bill?.live === false) {
+    crs = row?.crs_text || '';
+  }
+
+  const deps = explainerDeps(env);
+  let status = crs ? 'ok' : 'none';
+  let plain: string | null = crs && row?.plain_text && row.plain_source === plainSource(crs) ? row.plain_text : null;
+  if (crs && !plain) {
+    try {
+      if (await deps.canSpend(PLAIN_NEURONS_ESTIMATE)) plain = await makePlain(deps, id, crs);
+      else status = 'limit';
+      if (plain) await addWrites(env, 1);
+    } catch (err) {
+      if (err instanceof TranslationLimitError) {
+        await addNeurons(env, DAILY_TRANSLATION_NEURONS);
+        status = 'limit';
+      } else {
+        console.error('Plain version failed:', err);
+        status = 'error';
+      }
+    }
+  }
+
+  // Both sides: worked out after the answer, the first time, so the page
+  // doesn't wait on a long report.
+  const citations: string[] = Array.isArray(bill?.committee_reports) ? bill.committee_reports : [];
+  const sidesPending = citations.length > 0 && bill?.live !== false && sidesNeeded(row);
+  if (sidesPending && env.AI) {
+    ctx.waitUntil(
+      makeSides(deps, id, citations)
+        .then(() => addWrites(env, 2))
+        .catch((err) => console.error('Both sides failed:', err))
+    );
+  }
+  const sides = readSides(row);
+  const report = sides && row?.sides_source ? { citation: row.sides_source, url: reportUrl(row.sides_source) } : null;
+
+  const body: Record<string, unknown> = { status, lang: 'en', plain, sides, report, sides_pending: sidesPending };
+
+  if (lang !== 'en' && (plain || sides)) {
+    const fields = flatten(plain, sides);
+    const source = `t2|${fingerprint(JSON.stringify(fields))}`;
+    const saved: any = await env.DB.prepare('SELECT * FROM explainer_translations WHERE bill_id = ? AND lang = ?')
+      .bind(id, lang)
+      .first<any>();
+    let translated: Record<string, string> | null = null;
+    if (saved?.source === source) {
+      try {
+        translated = { ...(JSON.parse(saved.sides_json || '{}') as Record<string, string>), ...(saved.plain ? { plain: saved.plain } : {}) };
+      } catch {
+        translated = null;
+      }
+    }
+    if (!translated && env.AI && (await neuronsToday(env)) < DAILY_TRANSLATION_NEURONS) {
+      try {
+        const result = await translateFields(env, lang, fields as any);
+        await addNeurons(env, result.neurons, lang);
+        const out = tidyTranslation(lang, result.out as any) as Record<string, string>;
+        if (Object.keys(out).length) {
+          translated = out;
+          const { plain: tPlain, ...rest } = out;
+          await env.DB.prepare(
+            `INSERT INTO explainer_translations (bill_id, lang, source, plain, sides_json, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+             ON CONFLICT(bill_id, lang) DO UPDATE SET source = excluded.source, plain = excluded.plain,
+               sides_json = excluded.sides_json, updated_at = excluded.updated_at`
+          )
+            .bind(id, lang, source, tPlain || null, JSON.stringify(rest), new Date().toISOString())
+            .run();
+          await addWrites(env, 1);
+        }
+      } catch (err) {
+        if (err instanceof TranslationLimitError) await addNeurons(env, DAILY_TRANSLATION_NEURONS);
+        else console.error('Explainer translation failed:', err);
+      }
+    }
+    if (translated) {
+      const t = unflatten(translated, sides);
+      Object.assign(body, { lang, plain: t.plain || plain, sides: t.sides, english: { plain, sides } });
+    }
+  }
+
+  const done = status !== 'limit' && status !== 'error' && !sidesPending && (lang === 'en' || body.lang === lang || !(plain || sides));
+  return json(body, 200, done ? { 'Cache-Control': 'public, max-age=3600' } : noStore);
 }
 
 // GET /api/bill-translations?lang=pt-BR&ids=119-hr-1,119-s-2
@@ -2409,6 +2602,10 @@ export default {
       }
       if (request.method === 'GET' && pathname === '/api/bill-translations') {
         return await getSavedTranslations(request, env);
+      }
+      const explainerMatch = /^\/api\/bills\/([^/]+)\/explainer$/.exec(pathname);
+      if (explainerMatch && request.method === 'GET') {
+        return await getBillExplainer(decodeURIComponent(explainerMatch[1]).toLowerCase(), request, env, ctx);
       }
       const translationMatch = /^\/api\/bills\/([^/]+)\/translation$/.exec(pathname);
       if (request.method === 'GET' && translationMatch) {

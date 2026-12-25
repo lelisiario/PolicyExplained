@@ -24,7 +24,7 @@ DAILY_ASSISTANT_READS = 1_000_000
 
 # What one question usually costs, checked before starting so a question
 # isn't cut off halfway. Measured from the prompt sizes in prompts.py.
-NEURONS_PER_QUESTION_ESTIMATE = 45
+NEURONS_PER_QUESTION_ESTIMATE = 55  # longer now that official summaries are included
 READS_PER_QUESTION_ESTIMATE = 20_000
 USD_PER_QUESTION_ESTIMATE = 0.05
 

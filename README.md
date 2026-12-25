@@ -28,7 +28,8 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 *   **19 languages:** English plus Brazilian Portuguese, Spanish, Simplified and Traditional Chinese, Vietnamese, Tagalog, Arabic, French, Korean, Russian, Haitian Creole, German, Hindi, Japanese, Italian, Polish, Farsi and Punjabi. Bills are translated the first time someone opens them and saved, using Cloudflare Workers AI, with English as the fallback.
 *   **Educational resources:** how Congress works, how a bill becomes law, media literacy, trusted sources (.gov and the Library of Congress), FAQ and glossary.
 *   **Trust:** About page (an independent, nonpartisan project), Report a problem page, Privacy page, and the official source linked on every bill.
-*   **Question assistant:** a chat button on every page answers questions about bills and how government works in the reader's language, with a numbered official source for every sentence and no opinions or voting advice. Details in [`assistant/README.md`](assistant/README.md).
+*   **Bills in plain words:** each bill page shows a short plain-words version of the official summary, written once by Workers AI from the Congressional Research Service summary and saved, with the official summary always shown under it. When a committee report has both, a "What each side says" box sums up the committee majority's and the minority's views, each credited, with a link to the report.
+*   **Question assistant:** a chat button on every page answers questions about bills and how government works in the reader's language, with a numbered official source for every sentence and no opinions or voting advice. It explains topics like "Medicare for All" through the bills on them, uses each bill's official summary, gives both sides only as committee reports state them, and lists matching bills when it can't answer. Details in [`assistant/README.md`](assistant/README.md).
 *   **News:** a News page in the menu with headlines from six official, public-domain sources (Congress.gov, GovInfo, the Federal Register, the Congressional Budget Office, the Government Accountability Office and the Congressional Research Service), checked about once an hour, plus an "In the news" box on bill pages that have related headlines. Only the headline, date, source and link are saved; each opens on the official site. Headlines stay in English.
 *   **Design rule:** no party-coded colors (no Democrat blue or Republican red) anywhere on the site.
 
@@ -46,7 +47,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 ### 💰 Free-plan limits we design around
 *   Cloudflare Workers Free; the $5/month Workers Paid plan only if the site outgrows the free limits.
 *   D1: 5 million rows read a day, plus a daily write limit.
-*   Workers AI: 10,000 free units a day (resets at midnight UTC), split 6,000 for translations and 4,000 for the assistant.
+*   Workers AI: 10,000 free units a day (resets at midnight UTC), split 6,000 for translations and 4,000 for the assistant. Plain-words versions come out of the translation share, up to 1,500 a day.
 *   Today's usage is on the owner-only page at `/usage`.
 
 ---
