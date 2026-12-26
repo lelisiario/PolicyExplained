@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material';
 import { useI18n } from '../i18n/I18nContext';
 import { colors } from '../theme';
 
-// The four checks every study in the Issues section has to pass.
+// How the Issues section chooses studies and treats them all alike.
 const StudyChecks = () => {
   const t = useI18n().m.issues;
   return (
