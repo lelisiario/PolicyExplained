@@ -1,0 +1,4 @@
+# Policy Explained: every public page is open to search engines.
+# Cloudflare adds its own rules for AI crawlers above this when the file is served.
+
+Sitemap: https://policyexplained.org/sitemap.xml
