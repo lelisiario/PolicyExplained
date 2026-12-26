@@ -590,10 +590,10 @@ const pl: Messages = {
     checks: [
       { term: "Pieniądze", text: "nie zapłaciła za nie żadna branża, duży prywatny darczyńca ani grupa nacisku." },
       { term: "Metoda", text: "pokazuje dane i sposób, w jaki uzyskano wynik." },
-      { term: "Recenzja", text: "sprawdzili je eksperci, którzy go nie pisali." },
+      { term: "Recenzja", text: "szukamy badań sprawdzonych przez ekspertów, którzy ich nie pisali. Trzy raporty rządowe w przewodniku o płacy minimalnej nie mówią, czy sprawdzili je eksperci z zewnątrz." },
       { term: "Rozbieżności", text: "jeśli inne dobre badania dały inny wynik, przewodnik o tym mówi." },
     ],
-    studiesNote: "Przy każdym badaniu podajemy, kto za nie zapłacił i kto je sprawdził. Liczby, które widzisz gdzie indziej, mogą pochodzić z badań, które nie przeszły naszej kontroli.",
+    studiesNote: "Przy każdym badaniu podajemy, kto za nie zapłacił i co wiemy o tym, kto je sprawdził. Liczby, które widzisz gdzie indziej, mogą pochodzić z badań, które pominęliśmy.",
     paidBy: "Kto zapłacił:",
     checkedBy: "Kto sprawdził:",
     goodToKnow: "Warto wiedzieć:",

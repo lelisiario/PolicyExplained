@@ -4,10 +4,10 @@ The site keeps them in one plain file, public/data/issues.json, which its
 Issues pages also show. The assistant reads that same file, so an answer and
 the page never disagree. Reading it uses no database and no AI.
 
-Every study in the file passed the same four checks, whatever its politics: no
-industry, big personal donor or advocacy group paid for it, it shows its data
-and method, experts who didn't write it checked it, and the guide says when
-good studies disagree. Each says who paid for it and who checked it.
+Every study in the file is treated the same way, whatever its politics: no
+industry, big personal donor or advocacy group paid for it, and it shows its
+data and method. Each says who paid for it and what is known about who checked
+it, and the guide says when other good studies reached a different result.
 """
 
 import re

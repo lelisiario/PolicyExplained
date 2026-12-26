@@ -578,10 +578,10 @@ const ht: Messages = {
     checks: [
       { term: "Lajan", text: "okenn endistri, gwo donatè prive oswa gwoup k ap defann yon kòz pa t peye pou li." },
       { term: "Metòd", text: "li montre done li yo ak kijan li jwenn repons lan." },
-      { term: "Revizyon", text: "ekspè ki pa t ekri li te verifye li." },
+      { term: "Revizyon", text: "nou chèche etid ekspè ki pa t ekri yo te verifye. Twa rapò gouvènman nan gid sou salè minimòm lan pa di si ekspè deyò te verifye yo." },
       { term: "Dezakò", text: "si lòt bon etid te jwenn yon rezilta diferan, gid la di ou sa." },
     ],
-    studiesNote: "Chak etid isit la montre kiyès ki te peye pou li ak kiyès ki te verifye li. Chif ou wè lòt kote ka soti nan etid ki pa t pase verifikasyon nou yo.",
+    studiesNote: "Pou chak etid isit la, nou montre kiyès ki te peye pou li ak sa nou konnen sou kiyès ki te verifye li. Chif ou wè lòt kote ka soti nan etid nou pa t mete.",
     paidBy: "Kiyès ki te peye:",
     checkedBy: "Kiyès ki te verifye:",
     goodToKnow: "Bon pou konnen:",

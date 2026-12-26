@@ -570,10 +570,10 @@ const it: Messages = {
     checks: [
       { term: "Denaro", text: "nessuna industria, grande donatore privato o gruppo di pressione lo ha pagato." },
       { term: "Metodo", text: "mostra i suoi dati e come è arrivato alla risposta." },
-      { term: "Revisione", text: "lo hanno controllato esperti che non lo hanno scritto." },
+      { term: "Revisione", text: "cerchiamo studi controllati da esperti che non li hanno scritti. Tre rapporti governativi nella guida sul salario minimo non dicono se esperti esterni li hanno controllati." },
       { term: "Disaccordo", text: "se altri buoni studi sono arrivati a un risultato diverso, la guida lo dice." },
     ],
-    studiesNote: "Per ogni studio indichiamo chi lo ha pagato e chi lo ha controllato. I numeri che vedi altrove possono venire da studi che non hanno superato i nostri controlli.",
+    studiesNote: "Per ogni studio indichiamo chi lo ha pagato e che cosa sappiamo su chi lo ha controllato. I numeri che vedi altrove possono venire da studi che abbiamo escluso.",
     paidBy: "Pagato da:",
     checkedBy: "Controllato da:",
     goodToKnow: "Da sapere:",

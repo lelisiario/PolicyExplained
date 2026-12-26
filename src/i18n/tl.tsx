@@ -563,10 +563,10 @@ const tl: Messages = {
     checks: [
       { term: "Pera", text: "walang industriya, malaking pribadong donor o grupong may isinusulong na adhikain ang nagbayad dito." },
       { term: "Paraan", text: "ipinapakita nito ang datos at kung paano nakuha ang sagot." },
-      { term: "Pagsusuri", text: "sinuri ito ng mga ekspertong hindi sumulat nito." },
+      { term: "Pagsusuri", text: "naghahanap kami ng mga pag-aaral na sinuri ng mga ekspertong hindi sumulat ng mga ito. Tatlong ulat ng gobyerno sa gabay tungkol sa minimum na sahod ang hindi nagsasabi kung sinuri ang mga ito ng mga eksperto mula sa labas." },
       { term: "Pagkakaiba", text: "kung iba ang naging resulta ng ibang mahusay na pag-aaral, sasabihin ito sa iyo ng gabay." },
     ],
-    studiesNote: "Ipinapakita ng bawat pag-aaral dito kung sino ang nagbayad at sino ang sumuri. Ang mga numerong nakikita mo sa iba ay maaaring galing sa mga pag-aaral na hindi pumasa sa aming mga pagsusuri.",
+    studiesNote: "Para sa bawat pag-aaral dito, ipinapakita namin kung sino ang nagbayad at kung ano ang alam namin tungkol sa sumuri nito. Ang mga numerong nakikita mo sa iba ay maaaring galing sa mga pag-aaral na hindi namin isinama.",
     paidBy: "Binayaran ng:",
     checkedBy: "Sinuri ng:",
     goodToKnow: "Magandang malaman:",

@@ -257,7 +257,7 @@
       "authors": "Congressional Budget Office",
       "url": "https://www.cbo.gov/system/files/2023-12/The_Budgetary_and_Economic_Effects_of_S.%202488_the_Raise_the_Wage_Act_of_2023_1.pdf",
       "funding": "Taxpayers. This nonpartisan office works for Congress.",
-      "review": "Senior staff at the office reviewed it. The report names no outside reviewers, but it builds on the 2019 report below, which outside economists reviewed.",
+      "review": "Senior staff at the office reviewed it. The report doesn’t say whether outside experts did too. It builds on the 2019 report below, which outside economists reviewed.",
       "finding": "The office studied an earlier bill that would have raised the minimum to $17 an hour by July 2029. About 8.9 million workers would be directly affected. About 0.7 million fewer people would be working (0.4 percent), and 0.4 million fewer people would be in poverty. Prices would rise most for things that rely on low-wage work, such as restaurant meals."
     },
     "cbo2019w": {
@@ -285,7 +285,7 @@
       "authors": "U.S. Government Accountability Office",
       "url": "https://www.gao.gov/products/gao-26-108703",
       "funding": "Taxpayers. This nonpartisan watchdog works for Congress.",
-      "review": "The office has people outside the team check each report, and audit offices from other countries review its work.",
+      "review": "The report doesn’t say whether outside experts reviewed it. The office has people outside the team check each report, and audit offices from other countries review how it works.",
       "finding": "About 13.8 million adults on Medicaid and 10.6 million adults in homes that get food assistance (SNAP) worked at some point in 2024. About two thirds worked full time, and most worked for private employers. The report does not estimate what a higher minimum wage would change."
     },
     "bls2024": {
@@ -294,7 +294,7 @@
       "authors": "U.S. Bureau of Labor Statistics",
       "url": "https://www.bls.gov/opub/reports/minimum-wage/2024/home.htm",
       "funding": "Taxpayers. This is the federal agency that publishes job and wage statistics.",
-      "review": "The report names no reviewers. It is an official count from a monthly government survey of about 60,000 homes.",
+      "review": "The report doesn’t say whether outside experts reviewed it. It is an official count from a monthly government survey of about 60,000 homes.",
       "finding": "In 2024, 82,000 hourly workers earned exactly $7.25 and 760,000 earned less. Together they were 1.0 percent of hourly workers, down from 13.4 percent in 1979. Workers under 25 were about a fifth of hourly workers but 43 percent of this group."
     },
     "hr3069": { "short": "H.R. 3069", "kind": "bill", "title": "H.R. 3069, Medicare for All Act: full text", "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr3069ih/html/BILLS-119hr3069ih.htm" },

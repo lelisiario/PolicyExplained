@@ -580,10 +580,10 @@ const ptBR: Messages = {
     checks: [
       { term: "Dinheiro", text: "nenhuma indústria, grande doador individual ou grupo de defesa de causas pagou por ele." },
       { term: "Método", text: "mostra seus dados e como chegou à resposta." },
-      { term: "Revisão", text: "especialistas que não o escreveram o revisaram." },
+      { term: "Revisão", text: "buscamos estudos revisados por especialistas que não os escreveram. Três relatórios do governo no guia sobre o salário mínimo não dizem se especialistas externos os revisaram." },
       { term: "Divergência", text: "se outros bons estudos chegaram a um resultado diferente, o guia avisa você." },
     ],
-    studiesNote: "Cada estudo aqui mostra quem pagou por ele e quem o revisou. Números que você vê em outros lugares podem vir de estudos que não passaram nas nossas verificações.",
+    studiesNote: "Para cada estudo aqui, mostramos quem pagou por ele e o que sabemos sobre quem o revisou. Números que você vê em outros lugares podem vir de estudos que deixamos de fora.",
     paidBy: "Pago por:",
     checkedBy: "Revisado por:",
     goodToKnow: "Bom saber:",

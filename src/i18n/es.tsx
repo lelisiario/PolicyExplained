@@ -579,10 +579,10 @@ const es: Messages = {
     checks: [
       { term: "Dinero", text: "no lo pagó ninguna industria, gran donante particular ni grupo de presión." },
       { term: "Método", text: "muestra sus datos y cómo llegó a su respuesta." },
-      { term: "Revisión", text: "lo revisaron expertos que no lo escribieron." },
+      { term: "Revisión", text: "buscamos estudios revisados por expertos que no los escribieron. Tres informes del gobierno en la guía sobre el salario mínimo no dicen si los revisaron expertos externos." },
       { term: "Desacuerdo", text: "si otros buenos estudios llegaron a un resultado distinto, la guía te lo dice." },
     ],
-    studiesNote: "Cada estudio muestra quién lo pagó y quién lo revisó. Las cifras que veas en otros lugares pueden venir de estudios que no pasaron nuestras comprobaciones.",
+    studiesNote: "De cada estudio mostramos quién lo pagó y lo que sabemos sobre quién lo revisó. Las cifras que veas en otros lugares pueden venir de estudios que dejamos fuera.",
     paidBy: "Pagado por:",
     checkedBy: "Revisado por:",
     goodToKnow: "Conviene saber:",

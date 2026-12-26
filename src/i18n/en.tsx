@@ -512,10 +512,10 @@ export const en = {
     checks: [
       { term: "Money", text: "no industry, big personal donor or advocacy group paid for it." },
       { term: "Method", text: "it shows its data and how it got its answer." },
-      { term: "Review", text: "experts who didn’t write it checked it." },
+      { term: "Review", text: "we look for studies that were checked by experts who didn’t write them. Three government reports in the minimum wage guide don’t say whether outside experts reviewed them." },
       { term: "Disagreement", text: "if other good studies reached a different result, the guide tells you." },
     ],
-    studiesNote: "For every study here, we show who paid for it and who checked it. Numbers you see elsewhere may come from studies that didn’t pass our checks.",
+    studiesNote: "For every study here, we show who paid for it and what we know about who checked it. Numbers you see elsewhere may come from studies we left out.",
     paidBy: "Paid for by:",
     checkedBy: "Checked by:",
     goodToKnow: "Good to know:",

@@ -562,10 +562,10 @@ const vi: Messages = {
     checks: [
       { term: "Tiền", text: "không ngành nghề, nhà tài trợ cá nhân lớn hay nhóm vận động nào trả tiền cho nghiên cứu." },
       { term: "Phương pháp", text: "nghiên cứu cho thấy dữ liệu và cách đi đến kết quả." },
-      { term: "Thẩm định", text: "các chuyên gia không tham gia viết đã kiểm tra." },
+      { term: "Thẩm định", text: "chúng tôi tìm các nghiên cứu đã được những chuyên gia không tham gia viết kiểm tra. Ba báo cáo của chính phủ trong bài hướng dẫn về lương tối thiểu không cho biết có chuyên gia bên ngoài nào thẩm định hay không." },
       { term: "Khác biệt", text: "nếu các nghiên cứu tốt khác có kết quả khác, bài hướng dẫn sẽ cho bạn biết." },
     ],
-    studiesNote: "Mỗi nghiên cứu ở đây đều ghi rõ ai trả tiền và ai đã kiểm tra. Những con số bạn thấy ở nơi khác có thể đến từ nghiên cứu không vượt qua các bước kiểm tra của chúng tôi.",
+    studiesNote: "Với mỗi nghiên cứu ở đây, chúng tôi ghi rõ ai trả tiền và những gì chúng tôi biết về người đã kiểm tra. Những con số bạn thấy ở nơi khác có thể đến từ nghiên cứu mà chúng tôi không đưa vào.",
     paidBy: "Bên trả tiền:",
     checkedBy: "Người kiểm tra:",
     goodToKnow: "Nên biết:",

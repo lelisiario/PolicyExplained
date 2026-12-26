@@ -578,10 +578,10 @@ const fr: Messages = {
     checks: [
       { term: "Argent", text: "aucune industrie, aucun gros donateur privé ni groupe militant ne l’a payée." },
       { term: "Méthode", text: "elle montre ses données et comment elle est arrivée à sa réponse." },
-      { term: "Relecture", text: "des experts qui ne l’ont pas écrite l’ont vérifiée." },
+      { term: "Relecture", text: "nous cherchons des études vérifiées par des experts qui ne les ont pas écrites. Trois rapports publics du guide sur le salaire minimum ne disent pas si des experts extérieurs les ont relus." },
       { term: "Désaccord", text: "si d’autres bonnes études sont arrivées à un résultat différent, le guide vous le dit." },
     ],
-    studiesNote: "Chaque étude indique ici qui l’a payée et qui l’a vérifiée. Les chiffres que vous voyez ailleurs peuvent venir d’études qui n’ont pas passé nos vérifications.",
+    studiesNote: "Pour chaque étude, nous indiquons qui l’a payée et ce que nous savons de qui l’a vérifiée. Les chiffres que vous voyez ailleurs peuvent venir d’études que nous n’avons pas retenues.",
     paidBy: "Financée par :",
     checkedBy: "Vérifiée par :",
     goodToKnow: "Bon à savoir :",

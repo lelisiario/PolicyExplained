@@ -563,10 +563,10 @@ const de: Messages = {
     checks: [
       { term: "Geld", text: "keine Branche, kein privater Großspender und keine Interessengruppe hat sie bezahlt." },
       { term: "Methode", text: "sie zeigt ihre Daten und wie sie zu ihrem Ergebnis kam." },
-      { term: "Überprüfung", text: "Fachleute, die sie nicht geschrieben haben, haben sie geprüft." },
+      { term: "Überprüfung", text: "wir suchen Studien, die von Fachleuten geprüft wurden, die sie nicht geschrieben haben. Drei Regierungsberichte im Leitfaden zum Mindestlohn sagen nicht, ob externe Fachleute sie geprüft haben." },
       { term: "Abweichung", text: "wenn andere gute Studien zu einem anderen Ergebnis kamen, sagt der Leitfaden es Ihnen." },
     ],
-    studiesNote: "Bei jeder Studie steht hier, wer sie bezahlt und wer sie geprüft hat. Zahlen, die Sie anderswo sehen, können aus Studien stammen, die unsere Prüfung nicht bestanden haben.",
+    studiesNote: "Bei jeder Studie steht hier, wer sie bezahlt hat und was wir darüber wissen, wer sie geprüft hat. Zahlen, die Sie anderswo sehen, können aus Studien stammen, die wir weggelassen haben.",
     paidBy: "Bezahlt von:",
     checkedBy: "Geprüft von:",
     goodToKnow: "Gut zu wissen:",
