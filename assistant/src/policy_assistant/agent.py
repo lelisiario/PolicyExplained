@@ -5,6 +5,8 @@ Returns a plain dict the website shows:
   answer   the answer text with [1], [2] ... markers (only for "answer")
   sources  [{title, url, path}] in marker order (only for "answer")
   bills    [{title, url, path}] of matching bills (only for "bills_only")
+  guide    {title, path, study?}: the Issues page on this topic, when there is
+           one, plus a study when the answer didn't cite one
   engine   "workers-ai" or "claude"
 For every other kind the website shows its own translated message,
 so nothing unsourced is ever shown.
@@ -13,7 +15,7 @@ so nothing unsourced is ever shown.
 import logging
 from typing import Any
 
-from . import budget, guard, prompts, retrieval
+from . import budget, guard, issues, prompts, retrieval
 from .answer import check
 from .languages import LANGUAGES, language_name
 from .models import ClaudeModel, ModelUnavailable, WorkersAIModel
@@ -74,8 +76,12 @@ async def ask(env: Any, payload: dict, day: str | None = None, claude_factory=Cl
     page_bill = payload.get("bill_id")
     page_bill = page_bill if isinstance(page_bill, str) and retrieval.BILL_ID_RE.match(page_bill) else None
 
+    page_issue = payload.get("issue_id")
+    page_issue = page_issue if isinstance(page_issue, str) and issues.ISSUE_ID_RE.match(page_issue) else None
+
     if guard.asks_for_opinion(question):
-        return {"kind": "decline"}
+        data = await issues.load(getattr(env, "SITE", None))
+        return _with_guide({"kind": "decline"}, issues.guide(data, issues.find(data, [question], [], page_issue)))
 
     db = env.DB
     day = day or budget.day_key()
@@ -86,14 +92,14 @@ async def ask(env: Any, payload: dict, day: str | None = None, claude_factory=Cl
 
     used = budget.Usage(questions=1)
     try:
-        result = await _answer(env, db, model, question, history, page_bill, lang, usage, used)
+        result = await _answer(env, db, model, question, history, page_bill, page_issue, lang, usage, used)
     except ModelUnavailable as error:
         log.warning("model unavailable: %s", error)
         # If Claude failed, try once more on Workers AI before giving up.
         result = None
         if model.name == "claude" and getattr(env, "AI", None) is not None and budget.workers_ai_has_room(usage):
             try:
-                result = await _answer(env, db, WorkersAIModel(env.AI), question, history, page_bill, lang, usage, used)
+                result = await _answer(env, db, WorkersAIModel(env.AI), question, history, page_bill, page_issue, lang, usage, used)
             except ModelUnavailable as second:
                 log.warning("workers ai unavailable: %s", second)
         if result is None:
@@ -102,11 +108,17 @@ async def ask(env: Any, payload: dict, day: str | None = None, claude_factory=Cl
     return result
 
 
-async def _answer(env, db, model, question, history, page_bill, lang, usage, used) -> dict:
+def _with_guide(result: dict, guide: dict | None) -> dict:
+    return {**result, "guide": guide} if guide else result
+
+
+async def _answer(env, db, model, question, history, page_bill, page_issue, lang, usage, used) -> dict:
+    issue_data = await issues.load(getattr(env, "SITE", None))
+    on_page = issues.find(issue_data, [], [], page_issue)
     # 1. Plan: English search words, bill numbers, and whether to answer at all.
     plan_reply = await model.complete(
         prompts.PLANNER_SYSTEM,
-        prompts.planner_user(question, history, page_bill),
+        prompts.planner_user(question, history, page_bill, on_page["title"] if on_page else None),
         CLAUDE_PLAN_MAX_TOKENS if model.name == "claude" else PLAN_MAX_TOKENS,
         prompts.PLAN_SCHEMA,
     )
@@ -114,13 +126,17 @@ async def _answer(env, db, model, question, history, page_bill, lang, usage, use
     used.micro_usd += plan_reply.micro_usd
     plan = prompts.parse_json(plan_reply.text) or {}
     topic = plan.get("topic")
-    if plan_reply.refused or topic == "opinion":
-        return {"kind": "decline", "engine": model.name}
-    if topic == "other" and not page_bill:
-        return {"kind": "off_topic", "engine": model.name}
-
     terms = [t for t in (plan.get("search_terms") or []) if isinstance(t, str) and t.strip()][:2]
     numbers = retrieval.find_bill_numbers(question) or _plan_numbers(plan)
+    named = [f"{c}-{kind}-{n}" for kind, n in numbers for c in retrieval.kept_congresses()]
+    issue = issues.find(issue_data, [question, *terms], named)
+    if issue is None and not terms and topic != "civics":
+        # "How much would it cost?" on an issue's page, or on the page of one of its bills.
+        issue = issues.find(issue_data, [], [page_bill or ""], page_issue)
+    if plan_reply.refused or topic == "opinion":
+        return _with_guide({"kind": "decline", "engine": model.name}, issues.guide(issue_data, issue))
+    if topic == "other" and not page_bill and not issue:
+        return {"kind": "off_topic", "engine": model.name}
     congress = retrieval.find_congress(question)
     if congress is None and isinstance(plan.get("congress"), int) and plan["congress"] in retrieval.kept_congresses():
         congress = plan["congress"]
@@ -135,6 +151,8 @@ async def _answer(env, db, model, question, history, page_bill, lang, usage, use
         page_bill,
         allow_keyword_search=budget.reads_have_room(usage),
         site=getattr(env, "SITE", None),
+        issue=issue,
+        issue_data=issue_data,
     )
     used.reads += found.rows_read
     if not found.sources:
@@ -150,25 +168,25 @@ async def _answer(env, db, model, question, history, page_bill, lang, usage, use
     used.neurons += answer_reply.neurons
     used.micro_usd += answer_reply.micro_usd
     if answer_reply.refused:
-        return {"kind": "decline", "engine": model.name}
+        return _with_guide({"kind": "decline", "engine": model.name}, issues.guide(issue_data, issue))
 
     # 4. Check every citation before showing anything.
     checked = check(prompts.parse_json(answer_reply.text), found.sources)
     if checked.kind == "not_found":
         # Matching bills were found but don't answer the question: list them,
         # so the reader can open them, instead of a bare "not found".
-        bills = [s for s in found.sources if s.path]
+        bills = [s for s in found.sources if s.kind == "bill"]
         if bills:
-            return {
+            return _with_guide({
                 "kind": "bills_only",
                 "bills": [{"title": s.title, "url": s.url, "path": s.path} for s in bills],
                 "engine": model.name,
-            }
+            }, issues.guide(issue_data, issue))
     if checked.kind != "answer":
-        return {"kind": checked.kind, "engine": model.name}
-    return {
+        return _with_guide({"kind": checked.kind, "engine": model.name}, issues.guide(issue_data, issue))
+    return _with_guide({
         "kind": "answer",
         "answer": checked.answer,
         "sources": [{"title": s.title, "url": s.url, "path": s.path} for s in checked.sources],
         "engine": model.name,
-    }
+    }, issues.guide(issue_data, issue, [s.kind for s in checked.sources]))
