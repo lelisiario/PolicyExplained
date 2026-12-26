@@ -515,7 +515,7 @@ export const en = {
       { term: "Review", text: "experts who didn’t write it checked it." },
       { term: "Agreement", text: "the guide says when good studies found something different." },
     ],
-    studiesNote: "Every study here shows who paid for it and who checked it. Numbers you see elsewhere may come from studies that didn’t pass our checks.",
+    studiesNote: "For every study here, we show who paid for it and who checked it. Numbers you see elsewhere may come from studies that didn’t pass our checks.",
     paidBy: "Paid for by:",
     checkedBy: "Checked by:",
     goodToKnow: "Good to know:",
