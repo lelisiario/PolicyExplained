@@ -21,11 +21,19 @@ interface Source {
   path?: string | null;
 }
 
+// The Issues page on the same topic, plus a study when the answer cites none.
+interface Guide {
+  title: string;
+  path: string;
+  study?: { title: string; url: string };
+}
+
 interface Message {
   role: 'user' | 'assistant';
   text: string;
   kind?: Kind;
   sources?: Source[];
+  guide?: Guide;
 }
 
 const MAX_CHARS = 500;
@@ -86,6 +94,9 @@ function AssistantChat() {
   const billMatch = /^\/legislation\/([^/]+)$/.exec(location.pathname);
   const billId = billMatch ? decodeURIComponent(billMatch[1]) : null;
 
+  const issueMatch = /^\/issues\/([a-z0-9-]+)$/.exec(location.pathname);
+  const issueId = issueMatch ? issueMatch[1] : null;
+
   async function send(event: FormEvent) {
     event.preventDefault();
     const text = question.trim();
@@ -106,7 +117,7 @@ function AssistantChat() {
       const res = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: text, lang, bill_id: billId, history }),
+        body: JSON.stringify({ question: text, lang, bill_id: billId, issue_id: issueId, history }),
       });
       const data: any = await res.json().catch(() => null);
       if (data?.kind === 'answer' && typeof data.answer === 'string') {
@@ -116,6 +127,9 @@ function AssistantChat() {
         reply = { role: 'assistant', text: '', kind: 'bills_only', sources: data.bills };
       } else if (data?.kind) {
         reply = { role: 'assistant', text: '', kind: data.kind as Kind };
+      }
+      if (typeof data?.guide?.title === 'string' && /^\/issues\/[a-z0-9-]+$/.test(data.guide.path)) {
+        reply.guide = data.guide;
       }
     } catch {
       // Leave the "something went wrong" message.
@@ -260,6 +274,22 @@ function AssistantChat() {
                           </Box>
                         ))}
                       </Box>
+                    </Box>
+                  )}
+                  {msg.guide && (
+                    <Box sx={{ mt: 1, pt: 1, borderTop: `1px solid ${colors.border}`, fontSize: '0.8125rem' }}>
+                      {msg.guide.study && (
+                        <Box sx={{ mb: 0.5 }}>
+                          <strong>{t.study}</strong>{' '}
+                          <Link href={msg.guide.study.url} target="_blank" rel="noopener noreferrer" lang="en" sx={{ color: colors.goldDark }}>
+                            {msg.guide.study.title}
+                          </Link>
+                        </Box>
+                      )}
+                      <strong>{t.guide}</strong>{' '}
+                      <Link component={RouterLink} to={msg.guide.path} lang="en" sx={{ color: colors.goldDark }}>
+                        {msg.guide.title}
+                      </Link>
                     </Box>
                   )}
                 </Box>

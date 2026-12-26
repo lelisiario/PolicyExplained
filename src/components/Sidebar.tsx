@@ -67,6 +67,10 @@ const Sidebar = ({ isOpen, handleDrawerToggle }: SidebarProps) => {
           <ListItemText primary={m.nav.legislation} />
         </ListItem>
 
+        <ListItem component={Link} to="/issues">
+          <ListItemText primary={m.nav.issues} />
+        </ListItem>
+
         {/* 2. FIX: Added component="li" to satisfy MUI/TypeScript requirements for the clickable List Item */}
         <ListItem component="li" onClick={handleOfficialsClick} sx={{ cursor: 'pointer' }}>
           <ListItemText primary={m.nav.electedOfficials} />
