@@ -23,6 +23,10 @@ advice.
    reader's language, using only those sources, with [1], [2] markers.
 5. **Check** (`answer.py`): citations that don't match a source are removed,
    and an answer with no valid citation is never shown.
+   A new cost or wait is never shown alone: the model is asked to give today's
+   figure beside it, and when it doesn't, `missing_today` in `issues.py` adds
+   the figure under the answer, word for word from the guide ("beside" in
+   `issues.json` says which figure goes with which claims).
 6. **Link the guide**: an answer on an Issues topic links its page, plus one
    study when the answer didn't cite any. A declined opinion question gets the
    link too.

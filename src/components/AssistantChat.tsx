@@ -28,12 +28,19 @@ interface Guide {
   study?: { title: string; url: string };
 }
 
+// Today's costs or waits, shown when an answer gives new ones without them.
+interface Today {
+  text: string;
+  sources: { title: string; url: string }[];
+}
+
 interface Message {
   role: 'user' | 'assistant';
   text: string;
   kind?: Kind;
   sources?: Source[];
   guide?: Guide;
+  today?: Today[];
 }
 
 const MAX_CHARS = 500;
@@ -122,6 +129,7 @@ function AssistantChat() {
       const data: any = await res.json().catch(() => null);
       if (data?.kind === 'answer' && typeof data.answer === 'string') {
         reply = { role: 'assistant', text: data.answer, kind: 'answer', sources: data.sources || [] };
+        if (Array.isArray(data.today)) reply.today = data.today;
       } else if (data?.kind === 'bills_only' && Array.isArray(data.bills) && data.bills.length) {
         // The assistant found matching bills but couldn't answer from them.
         reply = { role: 'assistant', text: '', kind: 'bills_only', sources: data.bills };
@@ -240,6 +248,16 @@ function AssistantChat() {
                   <Typography dir="auto" variant="body2" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                     {msg.kind === 'answer' ? msg.text : fixedMessage(msg.kind)}
                   </Typography>
+                  {msg.today?.map((item, j) => (
+                    <Typography key={j} dir="auto" variant="body2" sx={{ mt: 1, wordBreak: 'break-word' }}>
+                      <strong style={{ display: 'block' }}>{m.issues.today}</strong> <span lang="en">{item.text}</span>{' '}
+                      {item.sources.map((s) => (
+                        <Link key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" lang="en" sx={{ color: colors.goldDark, fontSize: '0.8125rem', me: 0.5 }}>
+                          [{s.title}]
+                        </Link>
+                      ))}
+                    </Typography>
+                  ))}
                   {msg.kind === 'not_found' && (
                     <Typography dir="auto" variant="body2" sx={{ mt: 0.5 }}>
                       <OlderBillsNote />

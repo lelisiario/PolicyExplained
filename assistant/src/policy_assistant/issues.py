@@ -12,6 +12,7 @@ it, and the guide says when other good studies reached a different result.
 
 import re
 import time
+import unicodedata
 from typing import Any
 
 from . import cf
@@ -20,6 +21,15 @@ ISSUES_URL = "https://site/data/issues.json"
 SITE_URL = "https://policyexplained.org"  # where each argument links to who made it
 KEEP_SECONDS = 600
 ISSUE_ID_RE = re.compile(r"^[a-z0-9-]{1,60}$")
+
+# Put right after the question, with the source's number, because the model
+# skips the same request when it is only one of many rules.
+REMINDERS = {
+    "cost": "If your answer says what a plan would cost, add or save, it must also have a sentence with what the country "
+            "spends today and the year, from source [{n}].",
+    "waits": "If your answer mentions waits or delays, it must also have a sentence with how many people could not get "
+             "an appointment and the doctor shortage expected today, with the years, from source [{n}].",
+}
 
 _kept: dict[str, Any] = {"data": None, "at": 0.0}
 
@@ -91,9 +101,41 @@ def today_parts(data: dict, issue: dict) -> list[dict]:
     for item in issue.get("today") or []:
         cited = [data["sources"][i] for i in item["cites"] if i in data["sources"]]
         if cited:
-            parts.append({"title": f"Today: {item['title']} ({'; '.join(s['short'] for s in cited)})", "url": cited[0]["url"],
-                          "text": item["text"], "path": f"{path(issue)}#today"})
+            part = {"title": f"Today: {item['title']} ({'; '.join(s['short'] for s in cited)})", "url": cited[0]["url"],
+                    "text": item["text"], "path": f"{path(issue)}#today"}
+            about = (item.get("beside") or {}).get("about")
+            if about in REMINDERS:
+                part["reminder"] = REMINDERS[about]
+            parts.append(part)
     return parts
+
+
+def _plain(text: str) -> str:
+    """Lowercase, with every script's digits as 0-9 and decimal commas as
+    points, so "1,5" and "۱٫۵" both read as "1.5"."""
+    text = "".join(str(unicodedata.digit(c)) if c.isdigit() and unicodedata.digit(c, None) is not None else c for c in text.lower())
+    return re.sub(r"(?<=\d)[,٫](?=\d)", ".", text)
+
+
+def missing_today(data: dict, issue: dict | None, asked_about: list[str], answer: str, cited_texts: list[str]) -> list[dict]:
+    """Today's figures that belong beside this answer but that it left out.
+
+    The model is asked to include them, but it sometimes doesn't, so the
+    website shows them under the answer. A figure belongs when the reader asked
+    about that subject, or the answer uses one of the words or numbers listed
+    in the file ("says").
+    """
+    result = []
+    plain = _plain(answer)
+    for item in (issue or {}).get("today") or []:
+        beside = item.get("beside")
+        if not beside or item["text"] in cited_texts:
+            continue
+        said = any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", plain) for word in beside["says"])
+        if said or beside["about"] in asked_about:
+            cited = [data["sources"][i] for i in item["cites"] if i in data["sources"]]
+            result.append({"text": item["text"], "sources": [{"title": s["short"], "url": s["url"]} for s in cited]})
+    return result
 
 
 def side_parts(data: dict, issue: dict) -> list[dict]:
@@ -105,7 +147,7 @@ def side_parts(data: dict, issue: dict) -> list[dict]:
             continue
         lines = [f"- {c['who']}: {c['title']}. {c['text']}" for c in claims]
         parts.append({"title": f"{name}’ arguments on {issue['title']}", "url": f"{SITE_URL}{path(issue)}#sides",
-                      "text": f"{name}’ own arguments (claims, not findings):\n" + "\n".join(lines)})
+                      "text": f"{name}’ own arguments (claims, not findings). Each line belongs only to the person or group it names:\n" + "\n".join(lines)})
     return parts
 
 
