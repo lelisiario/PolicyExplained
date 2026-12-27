@@ -7,6 +7,8 @@ Returns a plain dict the website shows:
   bills    [{title, url, path}] of matching bills (only for "bills_only")
   guide    {title, path, study?}: the Issues page on this topic, when there is
            one, plus a study when the answer didn't cite one
+  today    [{text, sources}]: today's costs or waits, when the answer needed
+           them beside it and left them out (only for "answer")
   engine   "workers-ai" or "claude"
 For every other kind the website shows its own translated message,
 so nothing unsourced is ever shown.
@@ -184,9 +186,15 @@ async def _answer(env, db, model, question, history, page_bill, page_issue, lang
             }, issues.guide(issue_data, issue))
     if checked.kind != "answer":
         return _with_guide({"kind": checked.kind, "engine": model.name}, issues.guide(issue_data, issue))
-    return _with_guide({
+    result = {
         "kind": "answer",
         "answer": checked.answer,
         "sources": [{"title": s.title, "url": s.url, "path": s.path} for s in checked.sources],
         "engine": model.name,
-    }, issues.guide(issue_data, issue, [s.kind for s in checked.sources]))
+    }
+    # 5. A new cost or wait is never shown without today's.
+    about = [a for a in (plan.get("about") or []) if isinstance(a, str)] if isinstance(plan.get("about"), list) else []
+    today = issues.missing_today(issue_data, issue, about, checked.answer, [s.text for s in checked.sources])
+    if today:
+        result["today"] = today
+    return _with_guide(result, issues.guide(issue_data, issue, [s.kind for s in checked.sources]))

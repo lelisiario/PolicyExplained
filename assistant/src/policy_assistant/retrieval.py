@@ -84,7 +84,8 @@ class Source:
     url: str
     text: str
     path: str | None = None  # page on this site, for bills and studies
-    kind: str = "other"  # "bill", "study", "sides" or "other"
+    kind: str = "other"  # "bill", "study", "today", "sides" or "other"
+    reminder: str = ""  # when the answer must use this source; {n} is its number
 
 
 def ordinal(n: int) -> str:

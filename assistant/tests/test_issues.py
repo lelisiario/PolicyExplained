@@ -186,3 +186,77 @@ def test_new_costs_come_with_todays_costs():
     today = issues.today_parts(DATA, issue)
     assert "$5.7 trillion" in today[0]["text"] and today[0]["path"] == "/issues/medicare-for-all#today"
     assert not issues.today_parts(DATA, issues.find(DATA, ["minimum wage"]))
+
+
+# ---------- today's figures beside new ones ----------
+
+COST = "Federal spending would be $1.5 trillion to $3.0 trillion higher in 2030 [3]."
+
+
+def ask_mfa(monkeypatch, bills, text, question="Would Medicare for All save money?", lang="en", about=()):
+    result, model = ask_with(monkeypatch, bills, [{**plan(terms=["medicare for all"]), "about": list(about)}, answered(text)],
+                             {"question": question, "lang": lang}, SITE=IssueSite())
+    return result, model
+
+
+def number_of(model, title):
+    prompt = model.calls[1][1]
+    return next(line.split("]")[0][1:] for line in prompt.splitlines() if line.startswith("[") and title in line)
+
+
+def test_model_is_reminded_with_the_right_source_number(monkeypatch, bills):
+    _, model = ask_mfa(monkeypatch, bills, COST)
+    end = model.calls[1][1].split("Question: ")[1]
+    assert f"from source [{number_of(model, 'What we pay now')}]" in end
+    assert f"from source [{number_of(model, 'Waits and a doctor shortage')}]" in end
+    assert "{n}" not in end
+
+
+def test_a_new_cost_without_todays_gets_it(monkeypatch, bills):
+    result, _ = ask_mfa(monkeypatch, bills, COST)
+    assert [t["text"][:35] for t in result["today"]] == ["The country spent $5.7 trillion on "]
+    assert result["today"][0]["sources"][0]["url"].startswith("https://www.cms.gov/")
+
+
+@pytest.mark.parametrize("text", ["Costaría entre 1,5 y 3 billones de dólares más [3].", "هزینه ۱٫۵ تا ۳ تریلیون دلار بیشتر می‌شود [3]."])
+def test_new_costs_are_noticed_in_other_languages(monkeypatch, bills, text):
+    result, _ = ask_mfa(monkeypatch, bills, text, lang="es")
+    assert "$5.7 trillion" in result["today"][0]["text"]
+
+
+def test_nothing_is_added_when_the_answer_has_todays_cost(monkeypatch, bills):
+    _, model = ask_mfa(monkeypatch, bills, COST)
+    n = number_of(model, "What we pay now")
+    result, _ = ask_mfa(monkeypatch, bills, COST + f" The country spent $5.7 trillion in 2025 [{n}].", about=["cost"])
+    assert "today" not in result
+
+
+def test_waits_get_todays_waits(monkeypatch, bills):
+    result, _ = ask_mfa(monkeypatch, bills, "Patients might face longer waits [3].", "Would I wait longer?")
+    assert len(result["today"]) == 1 and "10.6 percent" in result["today"][0]["text"]
+    result, _ = ask_mfa(monkeypatch, bills, "Los pacientes podrían esperar más [3].", "¿Esperaría más?", "es", about=["waits"])
+    assert len(result["today"]) == 1 and "10.6 percent" in result["today"][0]["text"]
+
+
+def test_other_answers_get_nothing_extra(monkeypatch, bills):
+    result, _ = ask_mfa(monkeypatch, bills, "H.R. 3069 would cover every resident [1].", "Who would be covered?")
+    assert "today" not in result
+    result, _ = ask_with(monkeypatch, bills, [{**plan(terms=["minimum wage"]), "about": ["cost"]}, answered("About 0.7 million fewer jobs [3].")],
+                         {"question": "Would raising the minimum wage cost jobs?"}, SITE=IssueSite())
+    assert "today" not in result
+
+
+def test_a_broken_plan_field_is_ignored(monkeypatch, bills):
+    result, _ = ask_with(monkeypatch, bills, [{**plan(terms=["medicare for all"]), "about": "cost"}, answered("It covers everyone [1].")],
+                         {"question": "What is Medicare for All?"}, SITE=IssueSite())
+    assert result["kind"] == "answer" and "today" not in result
+
+
+def test_each_argument_has_one_speaker():
+    issue = issues.find(DATA, ["medicare for all"])
+    opponents = issues.side_parts(DATA, issue)[1]["text"].splitlines()
+    waiting = [line for line in opponents if "waiting lines" in line]
+    assert len(waiting) == 1 and "Turner" in waiting[0] and "Republican" not in waiting[0]
+    for i in DATA["issues"]:
+        for claim in [*i["sides"]["supporters"], *i["sides"]["opponents"]]:
+            assert len(claim["cites"]) == 1, claim["title"]
