@@ -205,22 +205,49 @@ async function setUpSchema(env: Env) {
   ]);
 }
 
-// Indexes for the Topic and Sponsor filters. Building one on a table of about
-// 50,000 bills writes a row per bill, so the background job builds them once,
-// in the first hour after the daily write limit resets at midnight UTC, and
-// only after the older Congresses have finished loading.
+// Indexes for the Topic and Sponsor filters. Building one writes a row for
+// every bill in it (more than 57,000 for topics), so each is built only on a
+// day with room for all of it below the daily stopping point, which can put
+// them on different days. Checked in the first hour after the count restarts
+// at midnight UTC, and only after the older Congresses have finished loading.
+const FILTER_INDEXES = [
+  {
+    name: 'idx_bills_policy_area',
+    create: 'CREATE INDEX IF NOT EXISTS idx_bills_policy_area ON bills(policy_area)',
+    count: 'SELECT COUNT(*) AS n FROM bills',
+  },
+  {
+    name: 'idx_bills_sponsor',
+    create: 'CREATE INDEX IF NOT EXISTS idx_bills_sponsor ON bills(sponsor_id) WHERE sponsor_id IS NOT NULL',
+    count: 'SELECT COUNT(sponsor_id) AS n FROM bills',
+  },
+];
+
 async function ensureFilterIndexes(env: Env) {
-  const done = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'filter_indexes'").first<{ value: string }>();
-  if (done?.value === '2') return;
+  if ((await getState(env, 'filter_indexes')) === '2') return;
   if (new Date().getUTCHours() !== 0 || !(await olderCongressesLoaded(env))) return;
-  const results = await env.DB.batch([
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_policy_area ON bills(policy_area)'),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_bills_sponsor ON bills(sponsor_id) WHERE sponsor_id IS NOT NULL'),
-    env.DB.prepare(
-      "INSERT INTO sync_state (key, value) VALUES ('filter_indexes', '2') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-    ),
-  ]);
-  await addWrites(env, rowsWritten(results));
+  for (const index of FILTER_INDEXES) {
+    if (!(await buildIndexIfRoom(env, index))) return;
+  }
+  await setState(env, 'filter_indexes', '2');
+}
+
+// Builds an index unless that would take the day past the stopping point.
+// Returns whether the index is there now.
+async function buildIndexIfRoom(env: Env, index: { name: string; create: string; count: string }): Promise<boolean> {
+  const exists = await env.DB.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'index' AND name = ?")
+    .bind(index.name)
+    .first();
+  if (exists) return true;
+  const written = await writesToday(env);
+  if (written >= DAILY_WRITE_STOP) return false;
+  const rows = (await env.DB.prepare(index.count).first<{ n: number }>())?.n ?? 0;
+  if (written + rows > DAILY_WRITE_STOP) {
+    console.log(`Not enough room today to build ${index.name} (${rows} rows)`);
+    return false;
+  }
+  await addWrites(env, rowsWritten([await env.DB.prepare(index.create).run()]));
+  return true;
 }
 
 // The policy-area job looks for the newest bills that have no policy area yet.
@@ -228,20 +255,63 @@ async function ensureFilterIndexes(env: Env) {
 // already has one to find them, tens of thousands of rows every 5 minutes.
 // This index holds only the bills still waiting, so each run reads about 25
 // rows. Building it writes one row per waiting bill, so it waits for a day
-// with room under the free plan's 100,000 daily writes.
+// with room.
 async function ensurePolicyTodoIndex(env: Env) {
   if ((await getState(env, 'policy_todo_index')) === '1') return;
-  if ((await writesToday(env)) > 50000) return;
-  const results = await env.DB.batch([
-    env.DB.prepare(
-      `CREATE INDEX IF NOT EXISTS idx_bills_policy_todo
-         ON bills(COALESCE(latest_action_date, introduced_date)) WHERE policy_area IS NULL`
-    ),
-    env.DB.prepare(
-      "INSERT INTO sync_state (key, value) VALUES ('policy_todo_index', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-    ),
-  ]);
-  await addWrites(env, rowsWritten(results));
+  const built = await buildIndexIfRoom(env, {
+    name: 'idx_bills_policy_todo',
+    create: `CREATE INDEX IF NOT EXISTS idx_bills_policy_todo
+         ON bills(COALESCE(latest_action_date, introduced_date)) WHERE policy_area IS NULL`,
+    count: 'SELECT COUNT(*) AS n FROM bills WHERE policy_area IS NULL',
+  });
+  if (built) await setState(env, 'policy_todo_index', '1');
+}
+
+// ---------- Daily write limit ----------
+//
+// D1's free plan allows 100,000 rows written a day for the whole account, and
+// refuses every write after that until midnight UTC: people couldn't track a
+// bill, save their district or report a mistake. So the site keeps its own
+// count for the day and pauses all background work at DAILY_WRITE_STOP. The
+// rest is kept for what visitors save, and for work already under way when the
+// count gets there. The count starts again at midnight UTC, with Cloudflare's.
+//
+// Not counted, because they're small and visitors shouldn't wait on the
+// count: tracked items, saved districts, the site's own notes in sync_state,
+// and the assistant's usage notes.
+const DAILY_WRITE_STOP = 80000;
+
+// Catching up on older bills, sponsors and committees stops sooner, leaving
+// room for the hourly refresh of new and changed bills.
+const DAILY_BACKFILL_WRITES = 30000;
+
+function rowsWritten(results: { meta?: any }[]): number {
+  return results.reduce((sum, r) => sum + (Number(r?.meta?.rows_written) || 0), 0);
+}
+
+function writesKey() {
+  return `writes_${new Date().toISOString().slice(0, 10)}`;
+}
+
+async function writesToday(env: Env): Promise<number> {
+  return Number(await getState(env, writesKey())) || 0;
+}
+
+// Adds to the day's count, with one more for saving the count itself.
+async function addWrites(env: Env, n: number) {
+  if (!n) return;
+  const rows = n + 1;
+  await env.DB.prepare(
+    `INSERT INTO sync_state (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(CAST(value AS INTEGER) + ? AS INTEGER) AS TEXT)`
+  )
+    .bind(writesKey(), String(rows), rows)
+    .run();
+}
+
+// True once the day's background writing is used up. One row read.
+async function backgroundPaused(env: Env): Promise<boolean> {
+  return (await writesToday(env)) >= DAILY_WRITE_STOP;
 }
 
 // ---------- Helpers ----------
@@ -287,6 +357,12 @@ function htmlToText(html: string): string {
     .trim();
 }
 
+class CongressApiError extends Error {
+  constructor(readonly status: number) {
+    super(`Congress.gov API returned status ${status}`);
+  }
+}
+
 async function congressGet(env: Env, path: string, params: Record<string, string> = {}) {
   const apiKey = env.CONGRESS_API_KEY;
   if (!apiKey) throw new Error('Missing CONGRESS_API_KEY secret');
@@ -297,7 +373,7 @@ async function congressGet(env: Env, path: string, params: Record<string, string
   const res = await fetch(url.toString(), {
     headers: { 'X-Api-Key': apiKey, Accept: 'application/json' },
   });
-  if (!res.ok) throw new Error(`Congress.gov API returned status ${res.status}`);
+  if (!res.ok) throw new CongressApiError(res.status);
   return res.json() as Promise<any>;
 }
 
@@ -400,13 +476,13 @@ function buildTitleSearch(query: string): { sql: string; params: string[] } {
 }
 
 // Fills in search_text for bills saved before it existed, a batch at a time.
-async function fillSearchText(env: Env, limit = 1000): Promise<number> {
+async function fillSearchText(env: Env, limit: number): Promise<number> {
   const { results } = await env.DB.prepare('SELECT id, title FROM bills WHERE search_text IS NULL LIMIT ?')
     .bind(limit)
     .all<{ id: string; title: string }>();
   if (!results.length) return 0;
   const stmt = env.DB.prepare('UPDATE bills SET search_text = ? WHERE id = ?');
-  await env.DB.batch(results.map((r) => stmt.bind(searchText(r.title), r.id)));
+  await addWrites(env, rowsWritten(await env.DB.batch(results.map((r) => stmt.bind(searchText(r.title), r.id)))));
   return results.length;
 }
 
@@ -415,6 +491,7 @@ async function fillSearchText(env: Env, limit = 1000): Promise<number> {
 // so once a check finds none left it stops for good.
 async function fillOldSearchText(env: Env) {
   if ((await getState(env, 'search_text_filled')) === '1') return;
+  if (await backgroundPaused(env)) return;
   if ((await fillSearchText(env, 5000)) === 0) await setState(env, 'search_text_filled', '1');
 }
 
@@ -476,12 +553,18 @@ async function saveBills(env: Env, rawBills: any[], onWrites?: (rows: number) =>
   return statements.length;
 }
 
-// Newest-updated bills across all of Congress. Each run asks only for bills
-// Congress.gov changed since the last run (with two hours to spare), and pages
-// through them, so a busy hour like the first days of a new Congress, when
-// hundreds of bills are introduced at once, isn't cut off at 250. Bills that
-// haven't changed cost no writes (see saveBills). If a busy hour has more than
-// LATEST_PAGES_PER_RUN pages, the next run carries on where this one stopped.
+// Newest-updated bills across all of Congress. Each pass asks only for bills
+// Congress.gov changed since the last pass began (with two hours to spare),
+// and pages through them, so a busy hour like the first days of a new
+// Congress, when hundreds of bills are introduced at once, isn't cut off at
+// 250. Bills that haven't changed cost no writes (see saveBills).
+//
+// A pass can take several runs: when there are more than LATEST_PAGES_PER_RUN
+// pages, or when the day's writes run out and it has to wait for midnight UTC.
+// Where it got to is kept in latest_offset, and when it began in
+// latest_started. The list is newest first, so bills changed meanwhile only
+// push the rest further down: nothing is skipped, and since the next pass
+// starts from when this one began, it picks those up.
 const LATEST_PAGES_PER_RUN = 6;
 
 async function syncLatest(env: Env): Promise<number> {
@@ -489,12 +572,15 @@ async function syncLatest(env: Env): Promise<number> {
   // Skip bills from Congresses the site doesn't keep. Congress.gov sometimes
   // touches the record of an old bill, which would otherwise pull it in.
   const oldest = Math.min(...keptCongresses());
-  const startedAt = Date.now();
   const from = await getState(env, 'latest_from');
-  let offset = Number(await getState(env, 'latest_offset')) || 0;
+  const savedOffset = Number(await getState(env, 'latest_offset')) || 0;
+  let offset = savedOffset;
+  let startedAt = new Date().toISOString();
+  if (from && offset > 0) startedAt = (await getState(env, 'latest_started')) || startedAt;
   let saved = 0;
 
   for (let page = 0; page < LATEST_PAGES_PER_RUN; page++) {
+    if (await backgroundPaused(env)) break;
     const params: Record<string, string> = { limit: '250', sort: 'updateDate desc' };
     if (from) {
       params.fromDateTime = from;
@@ -504,9 +590,13 @@ async function syncLatest(env: Env): Promise<number> {
     try {
       data = await congressGet(env, '/bill', params);
     } catch (err) {
-      if (!from) throw err;
       // If Congress.gov won't take the date filter, fall back to the newest
-      // 250 and start the window again next hour.
+      // 250 and start the window again next hour. For any other trouble, keep
+      // the place and try again next hour.
+      if (!from || !(err instanceof CongressApiError && err.status === 400)) {
+        await saveLatestPlace(env, savedOffset, offset, startedAt);
+        throw err;
+      }
       console.error('Bill update window failed, using the newest 250:', err);
       await setState(env, 'latest_from', '');
       await setState(env, 'latest_offset', '0');
@@ -522,21 +612,32 @@ async function syncLatest(env: Env): Promise<number> {
     await addWrites(env, written);
     offset += raw.length;
     if (!from || raw.length < 250) {
-      // Caught up: the next run starts two hours before this one began.
-      const nextFrom = new Date(startedAt - 2 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+      // Caught up: the next pass starts two hours before this one began.
+      const nextFrom = new Date(Date.parse(startedAt) - 2 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
       await setState(env, 'latest_from', nextFrom);
       await setState(env, 'latest_offset', '0');
       return saved;
     }
   }
-  await setState(env, 'latest_offset', String(offset));
+  await saveLatestPlace(env, savedOffset, offset, startedAt);
   return saved;
+}
+
+// Keeps the place in an unfinished pass, if it moved. latest_started goes
+// first, so there is never an offset without the time its pass began.
+async function saveLatestPlace(env: Env, savedOffset: number, offset: number, startedAt: string) {
+  if (offset === savedOffset) return;
+  await setState(env, 'latest_started', startedAt);
+  await setState(env, 'latest_offset', String(offset));
 }
 
 async function syncLatestPage(env: Env, oldest: number): Promise<number> {
   const data = await congressGet(env, '/bill', { limit: '250', sort: 'updateDate desc' });
   const bills = (data.bills ?? []).filter((b: any) => Number(b?.congress) >= oldest);
-  return saveBills(env, bills);
+  let written = 0;
+  const saved = await saveBills(env, bills, (rows) => (written = rows));
+  await addWrites(env, written);
+  return saved;
 }
 
 // How many Congresses the site keeps: the current one and the three before
@@ -607,15 +708,18 @@ async function syncBackfill(env: Env): Promise<number> {
 // next changes it.
 const POLICY_AREAS_PER_RUN = 25;
 
+// Writes nothing when the bill already has this policy area.
 async function savePolicyArea(env: Env, id: string, policyArea: string | null | undefined) {
   const area = policyArea || '';
-  await env.DB.prepare('UPDATE bills SET policy_area = ?, policy_search = ? WHERE id = ?')
+  const result = await env.DB.prepare('UPDATE bills SET policy_area = ?1, policy_search = ?2 WHERE id = ?3 AND policy_area IS NOT ?1')
     .bind(area, area ? searchText(area) : '', id)
     .run();
+  await addWrites(env, rowsWritten([result]));
 }
 
 async function syncPolicyAreas(env: Env): Promise<number> {
   await ensureSchema(env);
+  if (await backgroundPaused(env)) return 0;
   // Name the index outright: without table statistics SQLite may otherwise
   // pick the policy_area index and sort every waiting bill.
   const indexed = (await getState(env, 'policy_todo_index')) === '1' ? ' INDEXED BY idx_bills_policy_todo' : '';
@@ -644,20 +748,11 @@ async function syncPolicyAreas(env: Env): Promise<number> {
       break;
     }
   }
-  if (updates.length) await env.DB.batch(updates);
+  if (updates.length) await addWrites(env, rowsWritten(await env.DB.batch(updates)));
   return updates.length;
 }
 
 // ---------- Sponsors and committees (for the Legislation filters) ----------
-
-// D1's free plan allows 100,000 rows written a day. The background jobs that
-// fill in sponsors and committees stop for the day once they've written this
-// many, leaving room for new bills, policy areas and people's tracked items.
-// The free plan allows 100,000 rows written a day across the whole account.
-// Background loading (older Congresses first, then sponsors and committees,
-// which wait until the older Congresses have loaded) shares this daily budget,
-// leaving the rest for the hourly refresh, policy areas and people's saves.
-const DAILY_BACKFILL_WRITES = 30000;
 
 async function olderCongressesLoaded(env: Env): Promise<boolean> {
   const [, ...older] = keptCongresses();
@@ -668,29 +763,6 @@ async function olderCongressesLoaded(env: Env): Promise<boolean> {
 }
 const SPONSOR_REQUESTS_PER_RUN = 10;
 const COMMITTEE_REQUESTS_PER_RUN = 10;
-
-function rowsWritten(results: { meta?: any }[]): number {
-  return results.reduce((sum, r) => sum + (Number(r?.meta?.rows_written) || 0), 0);
-}
-
-function writesKey() {
-  return `writes_${new Date().toISOString().slice(0, 10)}`;
-}
-
-async function writesToday(env: Env): Promise<number> {
-  const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(writesKey()).first<{ value: string }>();
-  return Number(row?.value) || 0;
-}
-
-async function addWrites(env: Env, n: number) {
-  if (!n) return;
-  await env.DB.prepare(
-    `INSERT INTO sync_state (key, value) VALUES (?, ?)
-     ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(CAST(value AS INTEGER) + ? AS INTEGER) AS TEXT)`
-  )
-    .bind(writesKey(), String(n), n)
-    .run();
-}
 
 async function getState(env: Env, key: string): Promise<string | null> {
   const row = await env.DB.prepare('SELECT value FROM sync_state WHERE key = ?').bind(key).first<{ value: string }>();
@@ -912,6 +984,14 @@ async function pruneOldCongresses(env: Env) {
   await addWrites(env, rowsWritten([result]));
 }
 
+// Checks one news feed, unless background work is paused for the day.
+async function refreshNews(env: Env, minAgeMs: number) {
+  if (await backgroundPaused(env)) return;
+  await addWrites(env, await refreshStalestFeed(env, currentCongress(), minAgeMs));
+}
+
+// Each step checks the day's writes itself, so any of them can stop part way
+// and carry on after midnight UTC.
 async function syncAll(env: Env) {
   await ensureSchema(env);
   await pruneOldCongresses(env);
@@ -1155,13 +1235,15 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
   const response = json({ bill }, 200, { 'Cache-Control': 'public, max-age=3600' });
   if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
   // Opening a bill fetches its details anyway, so save its policy area for search.
-  if (details && row) ctx.waitUntil(savePolicyArea(env, id, details.policyArea?.name).catch(() => undefined));
   // Keep the official summary, so the question assistant can explain the bill.
+  // The page doesn't need either, so both wait while background work is paused.
   if (details && row) {
     ctx.waitUntil(
-      saveOfficialSummary(env.DB, id, summary)
-        .then((n) => addWrites(env, n))
-        .catch((err) => console.error('Could not save summary:', err))
+      (async () => {
+        if (await backgroundPaused(env)) return;
+        await savePolicyArea(env, id, details.policyArea?.name);
+        await addWrites(env, await saveOfficialSummary(env.DB, id, summary));
+      })().catch((err) => console.error('Could not save bill details:', err))
     );
   }
   return response;
@@ -2044,10 +2126,11 @@ async function syncMembers(env: Env): Promise<number> {
       )
     );
   // Anyone not in today's list is no longer serving.
-  await env.DB.batch([
+  const results = await env.DB.batch([
     env.DB.prepare('UPDATE legislators SET is_current = 0'),
     ...statements,
   ]);
+  await addWrites(env, rowsWritten(results));
   await env.DB.prepare(
     'INSERT INTO sync_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
   )
@@ -2059,7 +2142,7 @@ async function syncMembers(env: Env): Promise<number> {
 // Members change rarely, so refresh them at most once a day.
 // Members are refreshed once a day. In the first two weeks of a new Congress,
 // while members are sworn in and Congress.gov updates its list, they're
-// refreshed every 6 hours instead (about 1,100 rows written each time).
+// refreshed every 6 hours instead (about 2,200 rows written each time).
 async function syncMembersIfStale(env: Env): Promise<number> {
   await ensureSchema(env);
   const row = await env.DB.prepare("SELECT value FROM sync_state WHERE key = 'members_synced'").first<{ value: string }>();
@@ -2068,6 +2151,7 @@ async function syncMembersIfStale(env: Env): Promise<number> {
   const newCongress = Date.now() - start < 14 * 24 * 60 * 60 * 1000;
   const wait = (newCongress ? 6 : 24) * 60 * 60 * 1000;
   if (row?.value && Date.now() - Date.parse(row.value) < wait) return 0;
+  if (await backgroundPaused(env)) return 0; // still due, so the first run after midnight UTC does it
   return syncMembers(env);
 }
 
@@ -2641,8 +2725,7 @@ export default {
         if (Date.now() - lastNewsNudge > 60 * 1000) {
           lastNewsNudge = Date.now();
           ctx.waitUntil(
-            refreshStalestFeed(env, currentCongress(), 70 * 60 * 1000)
-              .then((rows) => addWrites(env, rows))
+            refreshNews(env, 70 * 60 * 1000)
               .catch((err) => console.error('News refresh failed:', err))
           );
         }
@@ -2746,7 +2829,7 @@ export default {
           }
           try {
             // One news feed per run (one outside request), oldest first.
-            await addWrites(env, await refreshStalestFeed(env, currentCongress(), 55 * 60 * 1000));
+            await refreshNews(env, 55 * 60 * 1000);
           } catch (err) {
             console.error('News refresh failed:', err);
           }
@@ -2761,8 +2844,8 @@ export default {
       syncMembersIfStale(env).then((n) => n && console.log(`Synced ${n} members of Congress`))
     );
     ctx.waitUntil(
-      pruneNews(env)
-        .then((rows) => addWrites(env, rows))
+      backgroundPaused(env)
+        .then(async (paused) => paused || (await addWrites(env, await pruneNews(env))))
         .catch((err) => console.error('News cleanup failed:', err))
     );
   },

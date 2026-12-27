@@ -48,7 +48,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 
 ### 💰 Free-plan limits we design around
 *   Cloudflare Workers Free; the $5/month Workers Paid plan only if the site outgrows the free limits.
-*   D1: 5 million rows read a day, plus a daily write limit.
+*   D1: 5 million rows read and 100,000 rows written a day. The site counts its own writes and pauses background work at 80,000 (`DAILY_WRITE_STOP` in `worker/index.ts`), so tracking bills, saving a district and reporting mistakes keep working. Paused work carries on where it stopped after midnight UTC (4 PM Pacific in winter, 5 PM in summer).
 *   Workers AI: 10,000 free units a day (resets at midnight UTC), split 6,000 for translations and 4,000 for the assistant. Plain-words versions come out of the translation share, up to 1,500 a day.
 *   Today's usage is on the owner-only page at `/usage`.
 
@@ -165,7 +165,7 @@ The site is a React + TypeScript app built with Vite, served by a Cloudflare Wor
 ### Cloudflare settings
 Add these in Workers & Pages > policyexplained > Settings > Variables and Secrets, as type **Secret**:
 * `CONGRESS_API_KEY`: your Congress.gov API key (required for bills to load)
-* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills refresh on their own every hour, and the list of members of Congress once a day. The site keeps bills from the current Congress and the three before it, but none older than the 117th (`CONGRESSES_TO_KEEP` and `FIRST_KEPT_CONGRESS` in `worker/index.ts`, matched in `assistant/src/policy_assistant/retrieval.py`). A new Congress is picked up on its own at noon Eastern on January 3 of odd years. Older bills load 250 an hour until every kept Congress is in, and a Congress that ages out is removed 1,000 bills an hour, so neither goes past the free plan's daily write limit. Every 5 minutes it also looks up the policy area of 40 bills (newest first), so search can match topics like "Environmental Protection" that aren't in a bill's title.
+* `SYNC_TOKEN`: optional; lets you refresh bills by hand with `POST /api/sync` and the header `Authorization: Bearer <token>`. Bills refresh on their own every hour, and the list of members of Congress once a day. The site keeps bills from the current Congress and the three before it, but none older than the 117th (`CONGRESSES_TO_KEEP` and `FIRST_KEPT_CONGRESS` in `worker/index.ts`, matched in `assistant/src/policy_assistant/retrieval.py`). A new Congress is picked up on its own at noon Eastern on January 3 of odd years. Older bills load 250 an hour until every kept Congress is in, and a Congress that ages out is removed 1,000 bills an hour, and both stop for the day once 30,000 rows have been written, leaving room for new and changed bills. Every 5 minutes it also looks up the policy area of 25 bills (newest first), so search can match topics like "Environmental Protection" that aren't in a bill's title.
 
 ### Accounts (Firebase)
 Sign-in uses Firebase Authentication (project `policy-explained`). The Worker checks each signed-in request itself, so no extra secret is needed. Two things to check in the Firebase console:
