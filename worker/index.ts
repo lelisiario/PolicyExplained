@@ -2,6 +2,7 @@
 // Handles /api/* routes and /sitemap.xml, and hands every other request to the static React build in ./dist.
 import type { Ai, D1Database, Fetcher, ExecutionContext, RateLimit, ScheduledController } from '@cloudflare/workers-types';
 
+import { cleanBillId, mayDo, openByNow, withinLimit } from './limits';
 import { getNews, pruneNews, refreshStalestFeed } from './news';
 import { getSitemap, isCrawler } from './sitemap';
 import {
@@ -37,6 +38,9 @@ interface Env {
   // Free Cloudflare rate limit: a short pause for anyone sending many
   // questions in a minute.
   ASSISTANT_LIMITER?: RateLimit;
+  // The same kind of limit for the rest of the site (see limits.ts).
+  API_LIMITER?: RateLimit;
+  COSTLY_LIMITER?: RateLimit;
 }
 
 const CONGRESS_API = 'https://api.congress.gov/v3';
@@ -1005,76 +1009,304 @@ async function syncAll(env: Env) {
 
 // "updated" sorts by the date of each bill's latest action, newest first.
 // Congress.gov's own update date changes for clerical edits, so it isn't a
-// good stand-in for "latest activity".
+// good stand-in for "latest activity". The id settles ties, so a bill never
+// shows on two pages.
 const SORTS: Record<string, string> = {
-  updated: 'COALESCE(latest_action_date, introduced_date) DESC, update_date DESC',
-  introduced: 'introduced_date DESC',
+  updated: 'COALESCE(latest_action_date, introduced_date) DESC, update_date DESC, id',
+  introduced: 'introduced_date DESC, id',
 };
 
-async function getBills(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url);
-  const search = (url.searchParams.get('search') || '').trim();
-  const chamber = url.searchParams.get('chamber') || '';
-  const status = url.searchParams.get('status') || '';
-  const congress = url.searchParams.get('congress') || '';
-  const topic = (url.searchParams.get('topic') || '').trim();
-  const sponsor = (url.searchParams.get('sponsor') || '').trim().toUpperCase();
-  const committee = (url.searchParams.get('committee') || '').trim().toLowerCase();
-  const sort = SORTS[url.searchParams.get('sort') || ''] || SORTS.updated;
-  const page = Math.max(1, Math.floor(Number(url.searchParams.get('page')) || 1));
+// D1's free plan allows 5 million rows read a day for the whole account, and
+// refuses every read after that until midnight UTC, which takes the whole site
+// down. Counting or searching the bills reads all of them (more than 57,000),
+// so the totals are saved, lists are kept at Cloudflare's edge, and searches
+// stop for the day at this many rows. Everything else keeps working then.
+const DAILY_LIST_READS = 3_000_000;
+// A list that reads more rows than this stops at DAILY_LIST_READS too.
+const CHEAP_LIST_READS = 5000;
+// A search with no more matches than this needs only one pass over the bills.
+const FEW_MATCHES = 1000;
+// How long a list is kept at the edge. New bills come in once an hour.
+const LIST_CACHE_SECONDS = 600;
 
-  let where = ' WHERE 1=1';
-  const params: (string | number)[] = [];
-  if (search) {
-    // Match whole words in the title, or a bill number typed any way
-    // ("H.R. 1234", "hr1234", "HR 1234").
-    const compact = search.replace(/[\s.]/g, '').toLowerCase();
-    const title = buildTitleSearch(search);
-    where += ` AND ((${title.sql}) OR LOWER(REPLACE(REPLACE(bill_number, ' ', ''), '.', '')) = ?)`;
-    params.push(...title.params, compact);
+function edgeCache(): Cache | undefined {
+  return (globalThis as any).caches?.default as Cache | undefined;
+}
+
+function listReadsKey() {
+  return `list_reads_${new Date().toISOString().slice(0, 10)}`;
+}
+
+function rowsRead(results: { meta?: any }[]): number {
+  return results.reduce((sum, r) => sum + (Number(r?.meta?.rows_read) || 0), 0);
+}
+
+// Small reads aren't worth a database write to count.
+async function addListReads(env: Env, n: number) {
+  if (n < 1000) return;
+  await env.DB.prepare(
+    `INSERT INTO sync_state (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(CAST(value AS INTEGER) + ? AS INTEGER) AS TEXT)`
+  )
+    .bind(listReadsKey(), String(n), n)
+    .run();
+}
+
+// How many bills there are of each Congress, chamber and status, from one
+// pass over the table, saved for a few hours. Any mix of those three filters
+// gets its total from here instead of counting the bills again.
+interface BillCounts {
+  at: string;
+  all: number;
+  // [Congress, chamber ('' if it's neither), status, how many]
+  parts: [number, string, string, number][];
+}
+const COUNTS_KEY = 'bill_counts';
+const COUNTS_TRIED_KEY = 'bill_counts_tried';
+const HOUR_MS = 60 * 60 * 1000;
+const COUNTS_KEEP_MS = 6 * HOUR_MS;
+
+async function countBills(env: Env): Promise<BillCounts | null> {
+  // Only the request that claims the turn counts, at most once an hour, so a
+  // burst of visits can't repeat it.
+  const now = Date.now();
+  const claim = await env.DB.prepare(
+    `INSERT INTO sync_state (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value WHERE sync_state.value < ?`
+  )
+    .bind(COUNTS_TRIED_KEY, new Date(now).toISOString(), new Date(now - HOUR_MS).toISOString())
+    .run();
+  if (!claim.meta?.changes) return null;
+  // Adding up each part in one row reads every bill once. GROUP BY would also
+  // sort them, which counts as reading them twice.
+  const parts = keptCongresses().flatMap((congress) =>
+    ['House', 'Senate', ''].flatMap((chamber) => STATUSES.map((status) => ({ congress, chamber, status })))
+  );
+  const sums = parts.map(({ congress, chamber, status }, i) => {
+    const inChamber = chamber ? `chamber = '${chamber}'` : "chamber NOT IN ('House', 'Senate')";
+    return `SUM(congress = ${congress} AND status = '${status}' AND ${inChamber}) AS p${i}`;
+  });
+  const row = await env.DB.prepare(`SELECT COUNT(*) AS total, ${sums.join(', ')} FROM bills`).first<Record<string, number | null>>();
+  if (!row?.total) return null;
+  const counts: BillCounts = {
+    at: new Date(now).toISOString(),
+    all: row.total,
+    parts: parts.map((p, i) => [p.congress, p.chamber, p.status, row[`p${i}`] ?? 0] as BillCounts['parts'][number]).filter((p) => p[3] > 0),
+  };
+  await setState(env, COUNTS_KEY, JSON.stringify(counts));
+  return counts;
+}
+
+function recountBills(env: Env, ctx: ExecutionContext) {
+  ctx.waitUntil(countBills(env).catch((err) => console.error('Could not count bills:', err)));
+}
+
+async function billCounts(env: Env, ctx: ExecutionContext): Promise<BillCounts | null> {
+  let saved: BillCounts | null = null;
+  try {
+    saved = JSON.parse((await getState(env, COUNTS_KEY)) || 'null');
+  } catch {
+    /* Unreadable, so they're counted again. */
   }
-  if (chamber) {
-    where += ' AND chamber = ?';
-    params.push(chamber);
+  if (!saved?.all) return countBills(env);
+  if (Date.now() - Date.parse(saved.at) > COUNTS_KEEP_MS) recountBills(env, ctx);
+  return saved;
+}
+
+async function getBills(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  const get = (name: string) => (url.searchParams.get(name) || '').trim();
+  const search = get('search').toLowerCase().replace(/\s+/g, ' ').slice(0, 200);
+  const chamber = get('chamber');
+  const status = get('status');
+  const congress = get('congress');
+  const topic = get('topic');
+  const sponsor = get('sponsor').toUpperCase();
+  const committee = get('committee').toLowerCase();
+  const sortName = SORTS[get('sort')] ? get('sort') : 'updated';
+  const page = Math.min(100_000, Math.max(1, Math.floor(Number(get('page')) || 1)));
+  const offset = (page - 1) * PAGE_SIZE;
+  const browserCache = { 'Cache-Control': 'public, max-age=60' };
+
+  // Filters that can't match anything are answered without the database.
+  if (
+    (search && !searchText(search).trim()) ||
+    (chamber && !['House', 'Senate'].includes(chamber)) ||
+    (status && !STATUSES.includes(status)) ||
+    (congress && !/^\d{1,3}$/.test(congress)) ||
+    (topic && !POLICY_AREAS.includes(topic)) ||
+    (sponsor && !/^[A-Z]\d{6}$/.test(sponsor)) ||
+    (committee && !/^[a-z0-9]{1,12}$/.test(committee))
+  ) {
+    return json({ bills: [], total: 0, page, pageSize: PAGE_SIZE }, 200, browserCache);
   }
-  if (status) {
-    where += ' AND status = ?';
-    params.push(status);
-  }
-  if (congress) {
-    where += ' AND congress = ?';
-    params.push(Number(congress));
-  }
-  if (topic) {
-    where += ' AND policy_area = ?';
-    params.push(topic);
-  }
-  if (sponsor) {
-    where += ' AND sponsor_id = ?';
-    params.push(sponsor);
-  }
-  if (committee) {
-    where += ' AND id IN (SELECT bill_id FROM bill_committees WHERE committee_code = ?)';
-    params.push(committee);
-  }
+
+  // One saved copy per list, however the address is written, so adding to it
+  // can't skip the copy.
+  const listAddress = new URL('/api/bills', url);
+  const parts = { v: '1', search, chamber, status, congress: congress && String(Number(congress)), topic, sponsor, committee, sort: sortName, page: String(page) };
+  for (const [name, value] of Object.entries(parts)) if (value) listAddress.searchParams.set(name, value);
+  const cache = edgeCache();
+  const cached = await cache?.match(listAddress.toString());
+  if (cached) return cached;
+
+  if (!(await mayDo(env, request, 'list'))) return tooMany();
 
   await ensureSchema(env);
-  const countRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM bills${where}`)
-    .bind(...params)
-    .first<{ total: number }>();
-  let total = countRow?.total ?? 0;
-
   // First visit with an empty database: fill it once so the page isn't blank.
-  if (total === 0 && !search && !chamber && !status && !congress && !topic && !sponsor && !committee && env.CONGRESS_API_KEY) {
-    await syncLatest(env);
-    total = (await env.DB.prepare('SELECT COUNT(*) AS total FROM bills').first<{ total: number }>())?.total ?? 0;
+  if (env.CONGRESS_API_KEY && !(await env.DB.prepare('SELECT 1 AS ok FROM bills LIMIT 1').first())) await syncLatest(env);
+  const list = await listBills(env, ctx, { search, chamber, status, congress, topic, sponsor, committee, sortName, offset });
+  if (!list) return json({ error: 'Something went wrong on our end.' }, 503, { 'Cache-Control': 'no-store' });
+
+  const body = { ...list, page, pageSize: PAGE_SIZE };
+  if (cache && (list.total > 0 || search || topic || sponsor || committee)) {
+    const copy = json(body, 200, { 'Cache-Control': `public, max-age=60, s-maxage=${LIST_CACHE_SECONDS}` });
+    ctx.waitUntil(cache.put(listAddress.toString(), copy as any));
+  }
+  return json(body, 200, browserCache);
+}
+
+interface ListQuery {
+  search: string;
+  chamber: string;
+  status: string;
+  congress: string;
+  topic: string;
+  sponsor: string;
+  committee: string;
+  sortName: string;
+  offset: number;
+}
+
+// One page of bills and how many match in all, or null when the day's share
+// of database reads for searches is used up.
+async function listBills(env: Env, ctx: ExecutionContext, q: ListQuery): Promise<{ bills: any[]; total: number } | null> {
+  const { search, chamber, status, congress, topic, sponsor, committee, offset } = q;
+  const sort = SORTS[q.sortName];
+
+  // A bill number typed any way ("H.R. 1234", "hr1234", "HR 1234") is looked
+  // up by its id, one row per Congress, instead of searching every bill.
+  const compact = search.replace(/[\s.]/g, '');
+  const numbered = /^([a-z]+)(\d+)$/.exec(compact);
+  if (numbered && offset === 0) {
+    const ids = keptCongresses().flatMap((c) => cleanBillId(`${c}-${numbered[1]}-${numbered[2]}`) ?? []);
+    const { results } = ids.length
+      ? await env.DB.prepare(`SELECT * FROM bills WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY ${sort}`).bind(...ids).all<any>()
+      : { results: [] as any[] };
+    const bills = results.filter(
+      (b) =>
+        (!chamber || b.chamber === chamber) &&
+        (!status || b.status === status) &&
+        (!congress || b.congress === Number(congress)) &&
+        (!topic || b.policy_area === topic) &&
+        (!sponsor || b.sponsor_id === sponsor)
+    );
+    // With a committee filter too, the search below works it out.
+    if (results.length && !committee) return { bills, total: bills.length };
   }
 
-  const { results } = await env.DB.prepare(`SELECT * FROM bills${where} ORDER BY ${sort} LIMIT ? OFFSET ?`)
-    .bind(...params, PAGE_SIZE, (page - 1) * PAGE_SIZE)
-    .all();
+  // What to look for, as conditions that can be written so the database
+  // doesn't use that column's index (a "+" in front).
+  interface Condition {
+    sql: (plus: string) => string;
+    params: (string | number)[];
+  }
+  const equals = (column: string, value: string | number): Condition => ({ sql: (plus) => `${plus}${column} = ?`, params: [value] });
+  const places: { column: 0 | 1 | 2; value: string | number; condition: Condition }[] = [];
+  if (congress) places.push({ column: 0, value: Number(congress), condition: equals('congress', Number(congress)) });
+  if (chamber) places.push({ column: 1, value: chamber, condition: equals('chamber', chamber) });
+  if (status) places.push({ column: 2, value: status, condition: equals('status', status) });
 
-  return json({ bills: results, total, page, pageSize: PAGE_SIZE }, 200, { 'Cache-Control': 'public, max-age=60' });
+  // Walks the bills in order until the page is full. Cheap when many match.
+  const walkTo = async (conditions: string[], params: (string | number)[]) => {
+    const page = await env.DB.prepare(
+      `SELECT * FROM bills${conditions.length ? ` WHERE ${conditions.join(' AND ')}` : ''} ORDER BY ${sort} LIMIT ? OFFSET ?`
+    )
+      .bind(...params, PAGE_SIZE, offset)
+      .all<any>();
+    await addListReads(env, rowsRead([page]));
+    return page.results;
+  };
+
+  // The plain list, or any mix of Congress, chamber and status.
+  const counts = !search && !topic && !sponsor && !committee ? await billCounts(env, ctx) : null;
+  if (counts) {
+    const count = (wanted: typeof places) =>
+      wanted.length ? counts.parts.reduce((sum, p) => (wanted.every((w) => p[w.column] === w.value) ? sum + p[3] : sum), 0) : counts.all;
+    const total = count(places);
+
+    // Two ways to read a page: walk the bills newest first until enough
+    // match, or read every bill that matches one filter and sort those. Take
+    // the shorter.
+    const walk = q.sortName === 'updated' ? Math.min(counts.all, ((offset + PAGE_SIZE) * counts.all) / Math.max(1, total)) : counts.all;
+    const byFilter = places.map((p) => ({ ...p, n: count([p]) })).sort((a, b) => a.n - b.n);
+    const useFilter = byFilter.length > 0 && byFilter[0].n < walk;
+    if ((useFilter ? byFilter[0].n : walk) > CHEAP_LIST_READS && (await listReadsUsedUp(env))) return null;
+    const bills = await walkTo(
+      byFilter.map((f, i) => f.condition.sql(useFilter && i === 0 ? '' : '+')),
+      byFilter.flatMap((f) => f.condition.params)
+    );
+    // The saved totals can be a few hours old, so go by the page when it
+    // shows more, and count again soon (a new Congress starts from nothing).
+    const seen = bills.length ? offset + bills.length : 0;
+    if (seen > total && Date.now() - Date.parse(counts.at) > HOUR_MS) recountBills(env, ctx);
+    return { bills, total: Math.max(total, seen) };
+  }
+
+  if (await listReadsUsedUp(env)) return null;
+  const conditions = places.map((p) => p.condition);
+  if (search) {
+    // Match whole words in the title, or the bill number.
+    const title = buildTitleSearch(search);
+    conditions.push({
+      sql: () => `((${title.sql}) OR LOWER(REPLACE(REPLACE(bill_number, ' ', ''), '.', '')) = ?)`,
+      params: [...title.params, compact],
+    });
+  }
+  if (topic) conditions.push(equals('policy_area', topic));
+  if (sponsor) conditions.push(equals('sponsor_id', sponsor));
+  if (committee) {
+    conditions.push({ sql: (plus) => `${plus}id IN (SELECT bill_id FROM bill_committees WHERE committee_code = ?)`, params: [committee] });
+  }
+  const params = conditions.flatMap((c) => c.params);
+  const where = conditions.length ? ` WHERE ${conditions.map((c) => c.sql('')).join(' AND ')}` : '';
+
+  // Up to FEW_MATCHES, one pass finds them all, and they're sorted here.
+  // Sorting in the database would count as reading them again.
+  const found = await env.DB.prepare(
+    `SELECT id, COALESCE(latest_action_date, introduced_date) AS latest, introduced_date AS introduced, update_date AS updated
+     FROM bills${where} LIMIT ?`
+  )
+    .bind(...params, FEW_MATCHES + 1)
+    .all<{ id: string; latest: string | null; introduced: string | null; updated: string | null }>();
+  await addListReads(env, rowsRead([found]));
+  if (found.results.length <= FEW_MATCHES) {
+    const later = (a: string | null, b: string | null) => (a === b ? 0 : (a ?? '') < (b ?? '') ? 1 : -1);
+    const ids = found.results
+      .sort(
+        (a, b) =>
+          (q.sortName === 'introduced' ? later(a.introduced, b.introduced) : later(a.latest, b.latest) || later(a.updated, b.updated)) ||
+          (a.id < b.id ? -1 : 1)
+      )
+      .slice(offset, offset + PAGE_SIZE)
+      .map((r) => r.id);
+    if (!ids.length) return { bills: [], total: found.results.length };
+    const rows = await env.DB.prepare(`SELECT * FROM bills WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all<any>();
+    const byId = new Map(rows.results.map((r) => [r.id, r]));
+    return { bills: ids.map((id) => byId.get(id)).filter(Boolean), total: found.results.length };
+  }
+  // Many match, so count them, then walk to the page.
+  const counted = await env.DB.prepare(`SELECT COUNT(*) AS total FROM bills${where}`).bind(...params).all<{ total: number }>();
+  await addListReads(env, rowsRead([counted]));
+  return { bills: await walkTo(conditions.map((c) => c.sql('+')), params), total: counted.results[0]?.total ?? 0 };
+}
+
+async function listReadsUsedUp(env: Env): Promise<boolean> {
+  return (Number(await getState(env, listReadsKey())) || 0) >= DAILY_LIST_READS;
+}
+
+function tooMany(message = 'Too many requests. Please wait a minute and try again.'): Response {
+  return json({ error: message }, 429, { 'Cache-Control': 'no-store', 'Retry-After': '60' });
 }
 
 // Congress.gov's fixed list of policy areas (each bill gets one).
@@ -1166,14 +1398,15 @@ async function getFilters(request: Request, env: Env, ctx: ExecutionContext): Pr
 }
 
 // One bill, with details fetched live from Congress.gov (sponsor, summary, etc.).
+// The id must be one from cleanBillId.
 async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Request): Promise<Response> {
-  const match = /^(\d+)-([a-z]+)-(\d+)$/.exec(id);
-  if (!match) return json({ error: 'Not found' }, 404);
-  const [, congress, type, number] = match;
+  const [congress, type, number] = id.split('-');
 
-  // Reuse a recent answer so we don't call Congress.gov on every visit.
-  const cache = (globalThis as any).caches?.default as Cache | undefined;
-  const cached = cache ? await cache.match(request) : undefined;
+  // Reuse a recent answer so we don't call Congress.gov on every visit. One
+  // copy per bill, whatever comes after "?" in the address.
+  const cache = edgeCache();
+  const cacheKey = new URL(`/api/bills/${id}`, request.url).toString();
+  const cached = await cache?.match(cacheKey);
   if (cached) return cached;
 
   await ensureSchema(env);
@@ -1181,7 +1414,9 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
 
   let details: any = null;
   let summary: { text: string; date: string; label: string } | null = null;
-  if (env.CONGRESS_API_KEY) {
+  // Someone opening very many bills at once gets the saved details instead.
+  const mayLookUp = await mayDo(env, request, 'lookup');
+  if (env.CONGRESS_API_KEY && mayLookUp) {
     try {
       const [billData, summaryData] = await Promise.all([
         congressGet(env, `/bill/${congress}/${type}/${number}`),
@@ -1202,7 +1437,7 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
     }
   }
 
-  if (!row && !details) return json({ error: 'Not found' }, 404);
+  if (!row && !details) return mayLookUp ? json({ error: 'Not found' }, 404) : tooMany();
 
   const action = details?.latestAction?.text ?? row?.latest_action ?? row?.summary ?? '';
   const sponsor = details?.sponsors?.[0];
@@ -1232,8 +1467,8 @@ async function getBill(id: string, env: Env, ctx: ExecutionContext, request: Req
     live: !!details,
   };
 
-  const response = json({ bill }, 200, { 'Cache-Control': 'public, max-age=3600' });
-  if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
+  const response = json({ bill }, 200, { 'Cache-Control': `public, max-age=${details ? 3600 : 60}` });
+  if (details && cache) ctx.waitUntil(cache.put(cacheKey, response.clone()));
   // Opening a bill fetches its details anyway, so save its policy area for search.
   // Keep the official summary, so the question assistant can explain the bill.
   // The page doesn't need either, so both wait while background work is paused.
@@ -1614,16 +1849,16 @@ async function askAssistant(request: Request, env: Env): Promise<Response> {
   const question = typeof body.question === 'string' ? body.question.trim() : '';
   if (!question || question.length > 500) return json({ kind: 'error' }, 400, noStore);
 
-  if (env.ASSISTANT_LIMITER) {
-    const visitor = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const { success } = await env.ASSISTANT_LIMITER.limit({ key: `assistant:${visitor}` });
-    if (!success) return json({ kind: 'slow_down' }, 429, noStore);
-  }
+  if (!(await withinLimit(env.ASSISTANT_LIMITER, request, 'assistant'))) return json({ kind: 'slow_down' }, 429, noStore);
+  // The day's questions open up over the day, so one person can't use them
+  // all at once. Once the whole share is gone, the assistant says it's resting.
+  const used = Number(await getState(env, `assistant_neurons_${new Date().toISOString().slice(0, 10)}`).catch(() => null)) || 0;
+  if (used < DAILY_ASSISTANT_NEURONS && used >= openByNow(DAILY_ASSISTANT_NEURONS)) return json({ kind: 'slow_down' }, 429, noStore);
 
   const payload = {
     question,
     lang: typeof body.lang === 'string' && ASSISTANT_LANGS.has(body.lang) ? body.lang : 'en',
-    bill_id: typeof body.bill_id === 'string' && BILL_ID_PATTERN.test(body.bill_id) ? body.bill_id : null,
+    bill_id: typeof body.bill_id === 'string' ? cleanBillId(body.bill_id) : null,
     // The Issues page the reader is on, like "medicare-for-all".
     issue_id: typeof body.issue_id === 'string' && /^[a-z0-9-]{1,60}$/.test(body.issue_id) ? body.issue_id : null,
     history: Array.isArray(body.history) ? body.history.slice(-6) : [],
@@ -1772,13 +2007,11 @@ function tidyTranslation(lang: string, fields: Partial<Record<TranslatableField,
 async function getBillTranslation(id: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const lang = new URL(request.url).searchParams.get('lang') || '';
   if (!TRANSLATION_LANGUAGES[lang]) return json({ error: 'Unknown language' }, 400);
-  if (!/^\d+-[a-z]+-\d+$/.test(id)) return json({ error: 'Not found' }, 404);
   const noStore = { 'Cache-Control': 'no-store' };
 
   // The English version, from the same cache the bill page uses.
-  const englishUrl = new URL(`/api/bills/${encodeURIComponent(id)}`, request.url).toString();
-  const englishResponse = await getBill(id, env, ctx, new Request(englishUrl));
-  if (!englishResponse.ok) return json({ error: 'Not found' }, 404);
+  const englishResponse = await getBill(id, env, ctx, request);
+  if (!englishResponse.ok) return englishResponse;
   const bill: any = ((await englishResponse.json()) as any).bill;
 
   const source: Record<TranslatableField, string> = {
@@ -1818,7 +2051,10 @@ async function getBillTranslation(id: string, request: Request, env: Env, ctx: E
   if (Object.keys(needed).length === 0) return answer('ok', { 'Cache-Control': 'public, max-age=300' });
   if (!env.AI) return answer('unavailable');
   if (isCrawler(request)) return answer('limit'); // Nothing new is translated for search engines.
-  if ((await neuronsToday(env)) >= DAILY_TRANSLATION_NEURONS) return answer('limit');
+  const used = await neuronsToday(env);
+  if (used >= DAILY_TRANSLATION_NEURONS) return answer('limit');
+  // "error" shows as "couldn't be translated right now, please try again later".
+  if (used >= openByNow(DAILY_TRANSLATION_NEURONS) || !(await mayDo(env, request, 'ai'))) return answer('error');
 
   let translated: Partial<Record<TranslatableField, string>>;
   try {
@@ -1897,7 +2133,7 @@ function explainerDeps(env: Env): ExplainerDeps {
     },
     canSpend: async (estimate) => {
       if (!env.AI) return false;
-      if ((await neuronsToday(env)) + estimate > DAILY_TRANSLATION_NEURONS) return false;
+      if ((await neuronsToday(env)) + estimate > openByNow(DAILY_TRANSLATION_NEURONS)) return false;
       const share = Number(await getState(env, `${neuronsKey()}:explain`).catch(() => null)) || 0;
       return share + estimate <= DAILY_EXPLAINER_NEURONS;
     },
@@ -1926,12 +2162,10 @@ function explainerDeps(env: Env): ExplainerDeps {
 async function getBillExplainer(id: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const lang = new URL(request.url).searchParams.get('lang') || 'en';
   if (lang !== 'en' && !TRANSLATION_LANGUAGES[lang]) return json({ error: 'Unknown language' }, 400);
-  if (!/^\d+-[a-z]+-\d+$/.test(id)) return json({ error: 'Not found' }, 404);
   const noStore = { 'Cache-Control': 'no-store' };
 
-  const englishUrl = new URL(`/api/bills/${encodeURIComponent(id)}`, request.url).toString();
-  const billResponse = await getBill(id, env, ctx, new Request(englishUrl));
-  if (!billResponse.ok) return json({ error: 'Not found' }, 404);
+  const billResponse = await getBill(id, env, ctx, request);
+  if (!billResponse.ok) return billResponse;
   const bill: any = ((await billResponse.json()) as any).bill;
 
   await ensureSchema(env);
@@ -1953,10 +2187,13 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
   let plain: string | null = crs && row?.plain_text && row.plain_source === plainSource(crs) ? row.plain_text : null;
   // Search engines see what's saved; only readers' visits use the AI allowance.
   const crawler = isCrawler(request);
+  // Asked at most once a visit, and only when something new has to be written.
+  let aiAllowed: Promise<boolean> | null = null;
+  const mayUseAi = () => (aiAllowed ??= mayDo(env, request, 'ai'));
   if (crs && !plain && crawler) status = 'limit';
   if (crs && !plain && !crawler) {
     try {
-      if (await deps.canSpend(PLAIN_NEURONS_ESTIMATE)) plain = await makePlain(deps, id, crs);
+      if ((await deps.canSpend(PLAIN_NEURONS_ESTIMATE)) && (await mayUseAi())) plain = await makePlain(deps, id, crs);
       else status = 'limit';
       if (plain) await addWrites(env, 1);
     } catch (err) {
@@ -1974,7 +2211,7 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
   // doesn't wait on a long report.
   const citations: string[] = Array.isArray(bill?.committee_reports) ? bill.committee_reports : [];
   const sidesPending = citations.length > 0 && bill?.live !== false && sidesNeeded(row);
-  if (sidesPending && env.AI && !crawler) {
+  if (sidesPending && env.AI && !crawler && (await mayUseAi())) {
     ctx.waitUntil(
       makeSides(deps, id, citations)
         .then(() => addWrites(env, 2))
@@ -2000,7 +2237,7 @@ async function getBillExplainer(id: string, request: Request, env: Env, ctx: Exe
         translated = null;
       }
     }
-    if (!translated && env.AI && !crawler && (await neuronsToday(env)) < DAILY_TRANSLATION_NEURONS) {
+    if (!translated && env.AI && !crawler && (await neuronsToday(env)) < openByNow(DAILY_TRANSLATION_NEURONS) && (await mayUseAi())) {
       try {
         const result = await translateFields(env, lang, fields as any);
         await addNeurons(env, result.neurons, lang);
@@ -2155,49 +2392,63 @@ async function syncMembersIfStale(env: Env): Promise<number> {
   return syncMembers(env);
 }
 
-async function getMembers(request: Request, env: Env): Promise<Response> {
+interface CurrentMember {
+  id: string;
+  name: string;
+  state: string;
+  party: string;
+  chamber: string;
+  image_url: string | null;
+  district: number | null;
+}
+
+// Everyone now in Congress, by state. The list changes at most a few times a
+// day, so it's kept at the edge and filtered here, instead of reading about
+// 2,000 rows on every visit.
+async function currentMembers(request: Request, env: Env, ctx: ExecutionContext): Promise<CurrentMember[]> {
+  const cache = edgeCache();
+  const key = new URL('/api/members?list=v1', request.url).toString();
+  const cached = await cache?.match(key);
+  if (cached) return cached.json();
+
+  await ensureSchema(env);
+  const read = async () =>
+    (
+      await env.DB.prepare(
+        `SELECT id, name, state, party, chamber, image_url, district FROM legislators WHERE is_current = 1
+         ORDER BY state, chamber DESC, district, name`
+      ).all<CurrentMember>()
+    ).results;
+  let members = await read();
+  if (!members.length && env.CONGRESS_API_KEY) {
+    await syncMembers(env);
+    members = await read();
+  }
+  if (cache && members.length) {
+    ctx.waitUntil(cache.put(key, json(members, 200, { 'Cache-Control': `public, max-age=${LIST_CACHE_SECONDS}` }) as any));
+  }
+  return members;
+}
+
+async function getMembers(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const chamber = url.searchParams.get('chamber') || '';
   const state = url.searchParams.get('state') || '';
   const party = url.searchParams.get('party') || '';
-  const search = (url.searchParams.get('search') || '').trim();
+  const search = (url.searchParams.get('search') || '').trim().toLowerCase();
 
-  await ensureSchema(env);
-  let where = ' WHERE is_current = 1';
-  const params: string[] = [];
-  if (chamber) {
-    where += ' AND chamber = ?';
-    params.push(chamber);
-  }
-  if (state) {
-    where += ' AND state = ?';
-    params.push(state);
-  }
-  if (party) {
-    where += ' AND party = ?';
-    params.push(party);
-  }
-  if (search) {
-    where += ' AND name LIKE ?';
-    params.push(`%${search}%`);
-  }
-
-  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM legislators WHERE is_current = 1').first<{ n: number }>();
-  if ((count?.n ?? 0) === 0 && env.CONGRESS_API_KEY) await syncMembers(env);
-
-  const { results } = await env.DB.prepare(
-    `SELECT id, name, state, party, chamber, image_url, district FROM legislators${where} ORDER BY state, chamber DESC, district, name`
-  )
-    .bind(...params)
-    .all();
-  const states = await env.DB.prepare('SELECT DISTINCT state FROM legislators WHERE is_current = 1 ORDER BY state').all<{ state: string }>();
-  const parties = await env.DB.prepare('SELECT DISTINCT party FROM legislators WHERE is_current = 1 ORDER BY party').all<{ party: string }>();
-
+  const all = await currentMembers(request, env, ctx);
   return json(
     {
-      members: results,
-      states: states.results.map((r) => r.state),
-      parties: parties.results.map((r) => r.party),
+      members: all.filter(
+        (m) =>
+          (!chamber || m.chamber === chamber) &&
+          (!state || m.state === state) &&
+          (!party || m.party === party) &&
+          (!search || m.name.toLowerCase().includes(search))
+      ),
+      states: [...new Set(all.map((m) => m.state))].sort(),
+      parties: [...new Set(all.map((m) => m.party))].sort(),
     },
     200,
     { 'Cache-Control': 'public, max-age=300' }
@@ -2208,8 +2459,9 @@ async function getMembers(request: Request, env: Env): Promise<Response> {
 async function getMember(id: string, env: Env, ctx: ExecutionContext, request: Request): Promise<Response> {
   if (!/^[A-Z]\d{6}$/.test(id)) return json({ error: 'Not found' }, 404);
 
-  const cache = (globalThis as any).caches?.default as Cache | undefined;
-  const cached = cache ? await cache.match(request) : undefined;
+  const cache = edgeCache();
+  const cacheKey = new URL(`/api/members/${id}`, request.url).toString();
+  const cached = await cache?.match(cacheKey);
   if (cached) return cached;
 
   await ensureSchema(env);
@@ -2217,7 +2469,8 @@ async function getMember(id: string, env: Env, ctx: ExecutionContext, request: R
 
   let details: any = null;
   let sponsored: any[] = [];
-  if (env.CONGRESS_API_KEY) {
+  const mayLookUp = await mayDo(env, request, 'lookup');
+  if (env.CONGRESS_API_KEY && mayLookUp) {
     try {
       const [memberData, sponsoredData] = await Promise.all([
         congressGet(env, `/member/${id}`),
@@ -2243,7 +2496,7 @@ async function getMember(id: string, env: Env, ctx: ExecutionContext, request: R
     }
   }
 
-  if (!row && !details) return json({ error: 'Not found' }, 404);
+  if (!row && !details) return mayLookUp ? json({ error: 'Not found' }, 404) : tooMany();
 
   const terms: any[] = Array.isArray(details?.terms) ? details.terms : details?.terms?.item ?? [];
   const firstYear = terms.length ? Math.min(...terms.map((t: any) => t.startYear || 9999)) : null;
@@ -2267,8 +2520,8 @@ async function getMember(id: string, env: Env, ctx: ExecutionContext, request: R
     recent_bills: sponsored,
   };
 
-  const response = json({ member }, 200, { 'Cache-Control': 'public, max-age=3600' });
-  if (details && cache) ctx.waitUntil(cache.put(request, response.clone()));
+  const response = json({ member }, 200, { 'Cache-Control': `public, max-age=${details ? 3600 : 60}` });
+  if (details && cache) ctx.waitUntil(cache.put(cacheKey, response.clone()));
   return response;
 }
 
@@ -2593,22 +2846,13 @@ async function geocodeDistrict(address: string): Promise<District | null> {
 }
 
 // The House member and two senators for a state and district.
-async function membersForDistrict(env: Env, state: string, district: number | null) {
-  const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM legislators WHERE is_current = 1').first<{ n: number }>();
-  if ((count?.n ?? 0) === 0 && env.CONGRESS_API_KEY) await syncMembers(env);
-  const { results } = await env.DB.prepare(
-    `SELECT id, name, state, party, chamber, image_url, district FROM legislators
-     WHERE is_current = 1 AND state = ?
-       AND (chamber = 'Senate'
-         OR (chamber = 'House' AND (district = ? OR (? IS NULL AND (district IS NULL OR district = 0)))))
-     ORDER BY chamber, name`
-  )
-    .bind(state, district, district)
-    .all();
-  return results;
+async function membersForDistrict(request: Request, env: Env, ctx: ExecutionContext, state: string, district: number | null) {
+  return (await currentMembers(request, env, ctx))
+    .filter((m) => m.state === state && (m.chamber === 'Senate' || (district === null ? !m.district : m.district === district)))
+    .sort((a, b) => a.chamber.localeCompare(b.chamber) || a.name.localeCompare(b.name));
 }
 
-async function findRepresentatives(request: Request, env: Env): Promise<Response> {
+async function findRepresentatives(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const noStore = { 'Cache-Control': 'private, no-store' };
   const address = (new URL(request.url).searchParams.get('address') || '').trim();
   if (address.length < 5 || address.length > 200) {
@@ -2624,13 +2868,15 @@ async function findRepresentatives(request: Request, env: Env): Promise<Response
       noStore
     );
   }
+  const busy = "We couldn't reach the Census Bureau's address lookup. Please try again in a minute.";
+  if (!(await mayDo(env, request, 'address'))) return tooMany(busy);
   await ensureSchema(env);
   // The address goes to the Census Bureau and nowhere else. It is never logged or saved.
   let found: District | null;
   try {
     found = await geocodeDistrict(address);
   } catch {
-    return json({ error: "We couldn't reach the Census Bureau's address lookup. Please try again in a minute." }, 502, noStore);
+    return json({ error: busy }, 502, noStore);
   }
   if (!found) {
     return json(
@@ -2639,23 +2885,23 @@ async function findRepresentatives(request: Request, env: Env): Promise<Response
       noStore
     );
   }
-  const members = await membersForDistrict(env, found.state, found.district);
+  const members = await membersForDistrict(request, env, ctx, found.state, found.district);
   return json({ ...found, members }, 200, noStore);
 }
 
-async function getMyDistrict(uid: string, env: Env): Promise<Response> {
+async function getMyDistrict(uid: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   await ensureSchema(env);
   const row = await env.DB.prepare('SELECT state, district FROM user_districts WHERE user_id = ?')
     .bind(uid)
     .first<{ state: string; district: number | null }>();
   if (!row) return json({ saved: false, members: [] }, 200, { 'Cache-Control': 'private, no-store' });
-  const members = await membersForDistrict(env, row.state, row.district);
+  const members = await membersForDistrict(request, env, ctx, row.state, row.district);
   return json({ saved: true, state: row.state, district: row.district, members }, 200, {
     'Cache-Control': 'private, no-store',
   });
 }
 
-async function saveMyDistrict(uid: string, request: Request, env: Env): Promise<Response> {
+async function saveMyDistrict(uid: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const body: any = await request.json().catch(() => ({}));
   const state = String(body?.state || '');
   const district = body?.district === null || body?.district === undefined ? null : Number(body.district);
@@ -2671,7 +2917,7 @@ async function saveMyDistrict(uid: string, request: Request, env: Env): Promise<
   )
     .bind(uid, state, district, new Date().toISOString())
     .run();
-  return getMyDistrict(uid, env);
+  return getMyDistrict(uid, request, env, ctx);
 }
 
 async function removeMyDistrict(uid: string, env: Env): Promise<Response> {
@@ -2688,8 +2934,13 @@ export default {
       if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/sitemap.xml') {
         return await getSitemap(request, env, ctx);
       }
+      if (pathname.startsWith('/api/')) {
+        if (!(await withinLimit(env.API_LIMITER, request, 'api'))) return tooMany();
+        const saves = request.method !== 'GET' && pathname.startsWith('/api/me/');
+        if (saves && !(await mayDo(env, request, 'save'))) return tooMany();
+      }
       if (request.method === 'GET' && pathname === '/api/bills') {
-        return await getBills(request, env);
+        return await getBills(request, env, ctx);
       }
       if (request.method === 'GET' && pathname === '/api/bill-filters') {
         return await getFilters(request, env, ctx);
@@ -2697,20 +2948,17 @@ export default {
       if (request.method === 'GET' && pathname === '/api/bill-translations') {
         return await getSavedTranslations(request, env);
       }
-      const explainerMatch = /^\/api\/bills\/([^/]+)\/explainer$/.exec(pathname);
-      if (explainerMatch && request.method === 'GET') {
-        return await getBillExplainer(decodeURIComponent(explainerMatch[1]).toLowerCase(), request, env, ctx);
-      }
-      const translationMatch = /^\/api\/bills\/([^/]+)\/translation$/.exec(pathname);
-      if (request.method === 'GET' && translationMatch) {
-        return await getBillTranslation(decodeURIComponent(translationMatch[1]).toLowerCase(), request, env, ctx);
-      }
-      const billMatch = /^\/api\/bills\/([^/]+)$/.exec(pathname);
+      // /api/bills/:id, /api/bills/:id/translation and /api/bills/:id/explainer
+      const billMatch = /^\/api\/bills\/([^/]+)(\/translation|\/explainer)?$/.exec(pathname);
       if (request.method === 'GET' && billMatch) {
-        return await getBill(decodeURIComponent(billMatch[1]).toLowerCase(), env, ctx, request);
+        const id = cleanBillId(decodeURIComponent(billMatch[1]));
+        if (!id) return json({ error: 'Not found' }, 404);
+        if (billMatch[2] === '/translation') return await getBillTranslation(id, request, env, ctx);
+        if (billMatch[2] === '/explainer') return await getBillExplainer(id, request, env, ctx);
+        return await getBill(id, env, ctx, request);
       }
       if (request.method === 'GET' && pathname === '/api/members') {
-        return await getMembers(request, env);
+        return await getMembers(request, env, ctx);
       }
       const memberMatch = /^\/api\/members\/([^/]+)$/.exec(pathname);
       if (request.method === 'GET' && memberMatch) {
@@ -2748,13 +2996,13 @@ export default {
         return await ownerReports(request, env, Number(reportMatch[1]));
       }
       if (request.method === 'GET' && pathname === '/api/representatives') {
-        return await findRepresentatives(request, env);
+        return await findRepresentatives(request, env, ctx);
       }
       if (pathname === '/api/me/district') {
         const user = await getUser(request, env);
         if (!user) return json({ error: 'Please sign in.' }, 401);
-        if (request.method === 'GET') return await getMyDistrict(user.uid, env);
-        if (request.method === 'PUT') return await saveMyDistrict(user.uid, request, env);
+        if (request.method === 'GET') return await getMyDistrict(user.uid, request, env, ctx);
+        if (request.method === 'PUT') return await saveMyDistrict(user.uid, request, env, ctx);
         if (request.method === 'DELETE') return await removeMyDistrict(user.uid, env);
         return json({ error: 'Not found' }, 404);
       }
