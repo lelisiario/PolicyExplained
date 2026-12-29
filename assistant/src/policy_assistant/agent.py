@@ -26,7 +26,9 @@ log = logging.getLogger("policy_assistant")
 
 PLAN_MAX_TOKENS = 200
 CLAUDE_PLAN_MAX_TOKENS = 2000
-ANSWER_MAX_TOKENS = 700
+# A ceiling, not a target. Punjabi, Hindi and other scripts need far more tokens
+# than English for the same answer, and a reply cut off here can't be shown.
+ANSWER_MAX_TOKENS = 1400
 CLAUDE_ANSWER_MAX_TOKENS = 4000  # Claude always thinks first, which uses tokens too
 
 
@@ -173,7 +175,11 @@ async def _answer(env, db, model, question, history, page_bill, page_issue, lang
         return _with_guide({"kind": "decline", "engine": model.name}, issues.guide(issue_data, issue))
 
     # 4. Check every citation before showing anything.
-    checked = check(prompts.parse_json(answer_reply.text), found.sources)
+    parsed = prompts.parse_answer(answer_reply.text)
+    if parsed is None:
+        # Never the question or the text, only why there was no answer.
+        log.warning("answer could not be read: lang=%s cut_off=%s", lang, answer_reply.cut_off)
+    checked = check(parsed, found.sources)
     if checked.kind == "not_found":
         # Matching bills were found but don't answer the question: list them,
         # so the reader can open them, instead of a bare "not found".
