@@ -60,7 +60,7 @@ Policy Explained is live at [policyexplained.org](https://policyexplained.org). 
 *   **Backend:** Cloudflare Worker in TypeScript (`worker/index.ts`) for the site and `/api/*` routes; a second Cloudflare Worker in Python (`assistant/`) for the question assistant, connected by a service binding
 *   **Database:** Cloudflare D1 (SQLite)
 *   **AI:** Cloudflare Workers AI (translation and the assistant); the assistant can switch to the Claude API with a key and a daily spending cap
-*   **Security & Identity:** Firebase Authentication, HTTPS, Cloudflare Rate Limiting on the assistant
+*   **Security & Identity:** Firebase Authentication, HTTPS, Cloudflare Rate Limiting on everything under `/api/*`
 *   **Data sources:** Congress.gov API, U.S. Census geocoder
 *   **Analytics:** Google Analytics (described on the Privacy page)
 
@@ -179,6 +179,13 @@ Tracked bills and officials are saved in the D1 table `tracked_items`, which the
 
 ### Question assistant
 The assistant is its own Worker, `policyexplained-assistant`, in the `assistant/` folder. Setup steps are in [`assistant/README.md`](assistant/README.md). The main site reaches it through the `ASSISTANT` service binding in `wrangler.json`; until that Worker exists, the chat button stays hidden.
+
+### Daily limits
+The free plan allows 5 million database rows read a day for the whole account, and stops every read after that until midnight UTC. Reading or searching every bill costs more than 57,000 of them, so:
+* The number of bills of each Congress, chamber and status is counted once every 6 hours and saved in `sync_state` (`bill_counts`). Bill lists and the list of members are kept at Cloudflare's edge for 10 minutes.
+* Searches and other lists that read many bills stop for the day at 3 million rows (`DAILY_LIST_READS` in `worker/index.ts`), about 50 new word searches. Bill pages, the plain list, tracking and searches by bill number keep working.
+* Each visitor can make 300 requests a minute, of which 20 of each kind of work that uses a daily allowance: new AI texts, Congress.gov lookups, lists that aren't saved yet, address lookups and saves (`worker/limits.ts` and `ratelimits` in `wrangler.json`). A bill page over the limit shows the saved details. Visitors are told apart only inside Cloudflare's rate limiter; nothing about them is saved.
+* Half of each day's AI allowance is open at midnight UTC, and the rest opens little by little over the day.
 
 ### Sitemap
 New public pages go in `PAGES` in `worker/sitemap.ts`; Issues guides, members and bills are added on their own. The bill and member list is worked out once a day and saved as one row in `sync_state`, so search engines asking for the file don't use up the free daily database reads. `public/robots.txt` holds the address of the sitemap, and Cloudflare adds its AI-crawler rules above it.
