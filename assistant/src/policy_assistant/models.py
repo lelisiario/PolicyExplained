@@ -50,6 +50,7 @@ class Reply:
     neurons: int = 0
     micro_usd: int = 0
     refused: bool = False
+    cut_off: bool = False  # stopped at the length limit
 
 
 class WorkersAIModel:
@@ -78,16 +79,19 @@ class WorkersAIModel:
             raise ModelUnavailable(str(error)) from error
         result = result or {}
         text = ""
+        cut_off = False
         choices = result.get("choices") or []
         if choices:
-            text = ((choices[0] or {}).get("message") or {}).get("content") or ""
+            choice = choices[0] or {}
+            text = (choice.get("message") or {}).get("content") or ""
+            cut_off = choice.get("finish_reason") == "length"
         text = text or result.get("response") or ""
         if not isinstance(text, str):
             text = str(text)
         usage = result.get("usage") or {}
         input_tokens = int(usage.get("prompt_tokens") or 0) or math.ceil(len(system + user) / 3)
         output_tokens = int(usage.get("completion_tokens") or 0) or math.ceil(len(text) / 3)
-        return Reply(text=text, neurons=neurons_for(input_tokens, output_tokens))
+        return Reply(text=text, neurons=neurons_for(input_tokens, output_tokens), cut_off=cut_off)
 
 
 class ClaudeModel:

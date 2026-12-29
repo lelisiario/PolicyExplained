@@ -117,6 +117,17 @@ def test_answer_gets_studies_bills_and_guide(monkeypatch, bills):
     assert "Paid for by: Taxpayers" in prompt and "Senator Bernie Sanders" in prompt and "Tom Cole" in prompt
 
 
+def test_spanish_answer_with_a_quoted_name_is_shown(monkeypatch, bills):
+    raw = ('{"status": "answered", "answer": "El costo de "Medicare para todos" depende del plan [3]. '
+           'En 2025, el país gastó $5.7 billones [6].", "used_sources": [3, 6]}')
+    for lang, question in (("es", "¿Cuánto costaría Medicare para todos?"), ("pt-BR", "Quanto custaria o Medicare para todos?")):
+        result, _ = ask_with(monkeypatch, bills, [plan(terms=["medicare for all"]), raw],
+                             {"question": question, "lang": lang}, SITE=IssueSite())
+        assert result["kind"] == "answer"
+        assert '"Medicare para todos"' in result["answer"] and len(result["sources"]) == 2
+        assert result["guide"]["path"] == "/issues/medicare-for-all"
+
+
 def test_answer_without_a_study_still_links_one(monkeypatch, bills):
     result, _ = ask_with(monkeypatch, bills, [plan(terms=["medicare for all"]), answered("H.R. 3069 would cover everyone [1].")],
                          {"question": "What is Medicare for All?"}, SITE=IssueSite())

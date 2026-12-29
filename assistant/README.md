@@ -23,6 +23,9 @@ advice.
    reader's language, using only those sources, with [1], [2] markers.
 5. **Check** (`answer.py`): citations that don't match a source are removed,
    and an answer with no valid citation is never shown.
+   `parse_answer` in `prompts.py` also reads a reply whose answer has bare
+   quotation marks in it, which the Workers AI model writes around translated
+   names in some languages. A reply that was cut off is never shown.
    A new cost or wait is never shown alone: the model is asked to give today's
    figure beside it, and when it doesn't, `missing_today` in `issues.py` adds
    the figure under the answer, word for word from the guide ("beside" in
@@ -37,10 +40,11 @@ sourced answer (declined, not found, resting, slow down).
 ## Models and limits
 
 - **Workers AI** (default, free): the assistant may use 4,000 of the
-  account's 10,000 free daily units; translations use up to 6,000. At about
-  20 to 30 units a question, that's roughly 130 to 200 questions a day. When
-  the share is used up, the box says it's resting until the reset at
-  midnight UTC (4 PM Pacific in winter).
+  account's 10,000 free daily units; translations use up to 6,000. A question
+  on an Issues topic uses about 40 to 50 units, so that's roughly 80 to 100 of
+  them a day, and a very long answer can use up to about 80. When the share is
+  used up, the box says it's resting until the reset at midnight UTC (4 PM
+  Pacific in winter).
 - **Claude** (optional): add two secrets to this Worker in Cloudflare and it
   switches over with no code change:
   - `ANTHROPIC_API_KEY`: a Claude API key

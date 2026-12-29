@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from policy_assistant import agent, answer, budget, guard, retrieval
+from policy_assistant import agent, answer, budget, guard, prompts, retrieval
 from policy_assistant.models import ModelUnavailable, Reply
 
 
@@ -143,7 +143,7 @@ class FakeModel:
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
-        return Reply(text=json.dumps(reply), neurons=10)
+        return Reply(text=reply if isinstance(reply, str) else json.dumps(reply), neurons=10)
 
 
 class Env:
@@ -325,3 +325,69 @@ def test_topic_answer_names_the_bills(monkeypatch, db):
     assert result["kind"] == "answer"
     assert "national health insurance program" in model.calls[1][1]
     assert "naming each bill" in model.calls[1][0]
+
+
+# ---------- replies the Workers AI model writes by hand ----------
+
+SPANISH = (
+    '{"status": "answered", "answer": "El costo de "Medicare para todos" varía [1]. '
+    'Un estudio de 2020 llama a esto "un plan público único" [2].", "used_sources": [1, 2]}'
+)
+
+
+def test_bare_quotes_inside_an_answer_are_read():
+    assert prompts.parse_json(SPANISH) is None  # why Spanish questions got no answer
+    reply = prompts.parse_answer(SPANISH)
+    assert reply["status"] == "answered"
+    assert reply["answer"] == (
+        'El costo de "Medicare para todos" varía [1]. Un estudio de 2020 llama a esto "un plan público único" [2].'
+    )
+    checked = answer.check(reply, SOURCES)
+    assert checked.kind == "answer" and len(checked.sources) == 2
+
+
+def test_other_shapes_of_a_reply_are_read():
+    want = 'El "plan" cuesta $5 [1].'
+    for text in (
+        '{"status": "answered", "answer": "El \\"plan\\" cuesta $5 [1].", "used_sources": [1]}',  # correct already
+        '{"status": "answered", "answer": "El "plan" cuesta \\$5 [1].", "used_sources": [1]}',  # an escape JSON lacks
+        '{"status": "answered", "answer": "El \\"plan" cuesta $5 [1].", "used_sources": [1]}',  # half escaped
+        '```json\n{"status": "answered", "used_sources": [1], "answer": "El "plan" cuesta $5 [1]."}\n```',
+        '{"answer": "El "plan" cuesta $5 [1].", "status": "answered", "used_sources": [1]}',
+    ):
+        assert prompts.parse_answer(text)["answer"] == want, text
+    two_lines = prompts.parse_answer('{"status": "answered", "answer": "Uno [1].\nDos [2].", "used_sources": [1, 2]}')
+    assert answer.check(two_lines, SOURCES).answer == "Uno [1]. Dos [2]."
+
+
+def test_a_reply_that_was_cut_off_is_never_shown():
+    for text in (
+        "",
+        "I can't help with that.",
+        '{"status": "answered", "answer": "El costo de "Medicare para todos" varía [1]. Un estudio',
+        '{"status": "answered", "answer": "Los partidarios dicen que ahorra [1]. Los críticos',
+        '{"answer": "Sin estado "aquí" [1].", "used_sources": [1]}',
+    ):
+        assert prompts.parse_answer(text) is None, text
+
+
+def test_not_in_sources_still_means_no_answer():
+    reply = prompts.parse_answer('{"status": "not_in_sources", "answer": "No dice "eso" [1].", "used_sources": []}')
+    assert answer.check(reply, SOURCES).kind == "not_found"
+
+
+def test_workers_ai_says_when_a_reply_was_cut_off():
+    from policy_assistant.models import WorkersAIModel
+
+    class FakeAI:
+        def __init__(self, reason):
+            self.reason = reason
+
+        async def run(self, model, options):
+            self.options = options
+            return {"choices": [{"message": {"content": SPANISH}, "finish_reason": self.reason}],
+                    "usage": {"prompt_tokens": 1000, "completion_tokens": 100}}
+
+    for reason, cut_off in (("stop", False), ("length", True)):
+        reply = run(WorkersAIModel(FakeAI(reason)).complete("system", "user", agent.ANSWER_MAX_TOKENS))
+        assert reply.text == SPANISH and reply.cut_off is cut_off
