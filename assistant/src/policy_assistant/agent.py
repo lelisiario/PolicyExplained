@@ -114,6 +114,18 @@ def _with_guide(result: dict, guide: dict | None) -> dict:
     return {**result, "guide": guide} if guide else result
 
 
+def _uncited_bills(issue: dict | None, cited: list) -> list[dict]:
+    """The issue's bills that the answer didn't cite, so every answer on an
+    issue links them, even one that only needed the studies."""
+    paths = {s.path for s in cited}
+    result = []
+    for bill in (issue or {}).get("bills") or []:
+        source = retrieval.bill_source(bill)
+        if source and source.path not in paths:
+            result.append({"title": f"{bill['label']}, {bill['title']}", "url": source.url, "path": source.path})
+    return result
+
+
 async def _answer(env, db, model, question, history, page_bill, page_issue, lang, usage, used) -> dict:
     issue_data = await issues.load(getattr(env, "SITE", None))
     on_page = issues.find(issue_data, [], [], page_issue)
@@ -197,4 +209,8 @@ async def _answer(env, db, model, question, history, page_bill, page_issue, lang
     today = issues.missing_today(issue_data, issue, about, checked.answer, [s.text for s in checked.sources])
     if today:
         result["today"] = today
-    return _with_guide(result, issues.guide(issue_data, issue, [s.kind for s in checked.sources]))
+    guide = issues.guide(issue_data, issue, [s.kind for s in checked.sources])
+    bills = _uncited_bills(issue, checked.sources)
+    if guide and bills:
+        guide["bills"] = bills
+    return _with_guide(result, guide)

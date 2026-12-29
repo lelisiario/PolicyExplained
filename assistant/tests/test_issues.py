@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -112,7 +113,9 @@ def test_answer_gets_studies_bills_and_guide(monkeypatch, bills):
     assert [s["title"] for s in result["sources"]][0] == "H.R. 3069 (119th Congress)"
     assert "Congressional Budget Office" in result["sources"][1]["title"]
     assert result["sources"][1]["path"] == "/issues/medicare-for-all#cbo2020"
-    assert result["guide"] == {"title": "Medicare for All", "path": "/issues/medicare-for-all"}
+    assert result["guide"] == {"title": "Medicare for All", "path": "/issues/medicare-for-all", "bills": [
+        {"title": "S. 1506, Medicare for All Act (Senate)", "path": "/legislation/119-s-1506",
+         "url": "https://www.congress.gov/bill/119th-congress/senate-bill/1506"}]}
     prompt = model.calls[1][1]
     assert "Paid for by: Taxpayers" in prompt and "Senator Bernie Sanders" in prompt and "Tom Cole" in prompt
 
@@ -233,9 +236,9 @@ def test_nothing_is_added_when_the_answer_has_todays_cost(monkeypatch, bills):
 
 def test_waits_get_todays_waits(monkeypatch, bills):
     result, _ = ask_mfa(monkeypatch, bills, "Patients might face longer waits [3].", "Would I wait longer?")
-    assert len(result["today"]) == 1 and "10.6 percent" in result["today"][0]["text"]
+    assert len(result["today"]) == 2 and "10.6 percent" in result["today"][0]["text"]
     result, _ = ask_mfa(monkeypatch, bills, "Los pacientes podrían esperar más [3].", "¿Esperaría más?", "es", about=["waits"])
-    assert len(result["today"]) == 1 and "10.6 percent" in result["today"][0]["text"]
+    assert len(result["today"]) == 2 and "10.6 percent" in result["today"][0]["text"]
 
 
 def test_other_answers_get_nothing_extra(monkeypatch, bills):
@@ -254,9 +257,71 @@ def test_a_broken_plan_field_is_ignored(monkeypatch, bills):
 
 def test_each_argument_has_one_speaker():
     issue = issues.find(DATA, ["medicare for all"])
-    opponents = issues.side_parts(DATA, issue)[1]["text"].splitlines()
-    waiting = [line for line in opponents if "waiting lines" in line]
+    lines = issues.side_parts(DATA, issue)[0]["text"].splitlines()
+    waiting = [line for line in lines if "waiting lines" in line]
     assert len(waiting) == 1 and "Turner" in waiting[0] and "Republican" not in waiting[0]
     for i in DATA["issues"]:
         for claim in [*i["sides"]["supporters"], *i["sides"]["opponents"]]:
             assert len(claim["cites"]) == 1, claim["title"]
+
+
+# ---------- who pays to train doctors, beside waits ----------
+
+def test_waits_come_with_who_pays_to_train_doctors(monkeypatch, bills):
+    waits = "Patients might face longer waits [3]."
+    result, model = ask_mfa(monkeypatch, bills, waits, "Would I wait longer?")
+    training = result["today"][1]
+    assert "government already helps pay" in training["text"] and "$22 billion in 2023" in training["text"]
+    assert training["sources"][0]["url"] == "https://www.gao.gov/products/gao-26-107686"
+    n = number_of(model, "Who pays to train doctors")
+    assert f"what Medicare paid and the year, from source [{n}]" in model.calls[1][1]
+    result, _ = ask_mfa(monkeypatch, bills, waits + f" Medicare paid $22 billion in 2023 to train doctors [{n}].", "Would I wait longer?")
+    assert len(result["today"]) == 1 and "10.6 percent" in result["today"][0]["text"]
+
+
+def test_the_shorter_wording_says_nothing_the_guide_does_not():
+    for issue in DATA["issues"]:
+        for item in issue.get("today", []):
+            short = (item.get("beside") or {}).get("text")
+            if short:
+                assert len(short) < len(item["text"])
+                for number in re.findall(r"\d[\d,.]*\d", short):
+                    assert number in item["text"], number
+
+
+# ---------- each argument links the right side ----------
+
+def test_no_argument_can_link_the_wrong_side(monkeypatch, bills):
+    for issue in DATA["issues"]:
+        parts = issues.side_parts(DATA, issue)
+        assert len(parts) == 1 and parts[0]["url"].endswith(f"/issues/{issue['id']}#sides")
+        assert parts[0]["title"] == f"What each side says: {issue['title']}"
+        lines = parts[0]["text"].splitlines()[1:]
+        for key, side in (("supporters", "For it"), ("opponents", "Against it")):
+            for claim in issue["sides"][key]:
+                assert [line for line in lines if line.startswith(f"- {side}: {claim['who']}: {claim['title']}")], claim["who"]
+        assert len(lines) == len(issue["sides"]["supporters"]) + len(issue["sides"]["opponents"])
+
+
+def test_an_opponent_in_a_spanish_answer_links_both_sides_list(monkeypatch, bills):
+    _, model = ask_mfa(monkeypatch, bills, COST, lang="es")
+    n = number_of(model, "What each side says")
+    result, _ = ask_mfa(monkeypatch, bills, f"Bernie Sanders dice que las familias ahorrarían [{n}]. Tom Cole dice que los impuestos se duplicarían [{n}].", lang="es")
+    assert [s["title"] for s in result["sources"]] == ["What each side says: Medicare for All"]
+
+
+# ---------- the bills, under every answer on an issue ----------
+
+def test_cost_and_waits_answers_link_both_bills(monkeypatch, bills):
+    for text, question in ((COST, "How much would Medicare for All cost?"), ("Waits could grow [3].", "Would I wait longer?")):
+        result, _ = ask_mfa(monkeypatch, bills, text, question)
+        assert [b["path"] for b in result["guide"]["bills"]] == ["/legislation/119-hr-3069", "/legislation/119-s-1506"]
+        assert all(b["url"].startswith("https://www.congress.gov/bill/119th-congress/") for b in result["guide"]["bills"])
+
+
+def test_cited_bills_are_not_listed_twice(monkeypatch, bills):
+    result, _ = ask_mfa(monkeypatch, bills, "H.R. 3069 [1] and S. 1506 [2] would cover everyone.")
+    assert len(result["sources"]) == 2 and "bills" not in result["guide"]
+    result, _ = ask_with(monkeypatch, bills, [plan(terms=["medicare for all"]), {"status": "not_in_sources", "answer": "", "used_sources": []}],
+                         {"question": "What color is Medicare for All?"}, SITE=IssueSite())
+    assert result["kind"] == "bills_only" and "bills" not in result["guide"]

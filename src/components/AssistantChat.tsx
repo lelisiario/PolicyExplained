@@ -21,11 +21,13 @@ interface Source {
   path?: string | null;
 }
 
-// The Issues page on the same topic, plus a study when the answer cites none.
+// The Issues page on the same topic, plus a study when the answer cites none
+// and the issue's bills that it didn't cite.
 interface Guide {
   title: string;
   path: string;
   study?: { title: string; url: string };
+  bills?: Source[];
 }
 
 // Today's costs or waits, shown when an answer gives new ones without them.
@@ -250,7 +252,7 @@ function AssistantChat() {
                   </Typography>
                   {msg.today?.map((item, j) => (
                     <Typography key={j} dir="auto" variant="body2" sx={{ mt: 1, wordBreak: 'break-word' }}>
-                      <strong style={{ display: 'block' }}>{m.issues.today}</strong> <span lang="en">{item.text}</span>{' '}
+                      {j === 0 && <strong style={{ display: 'block' }}>{m.issues.today}</strong>} <span lang="en">{item.text}</span>{' '}
                       {item.sources.map((s) => (
                         <Link key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" lang="en" sx={{ color: colors.goldDark, fontSize: '0.8125rem', me: 0.5 }}>
                           [{s.title}]
@@ -302,6 +304,26 @@ function AssistantChat() {
                           <Link href={msg.guide.study.url} target="_blank" rel="noopener noreferrer" lang="en" sx={{ color: colors.goldDark }}>
                             {msg.guide.study.title}
                           </Link>
+                        </Box>
+                      )}
+                      {!!msg.guide.bills?.length && (
+                        <Box sx={{ mb: 0.5 }}>
+                          <strong style={{ display: 'block' }}>{m.issues.bills}</strong>
+                          {msg.guide.bills.map((bill) => (
+                            <Box key={bill.url}>
+                              <Link href={bill.url} target="_blank" rel="noopener noreferrer" lang="en" sx={{ color: colors.goldDark }}>
+                                {bill.title}
+                              </Link>
+                              {bill.path && (
+                                <>
+                                  {' · '}
+                                  <Link component={RouterLink} to={bill.path} sx={{ color: colors.goldDark }}>
+                                    {t.openHere}
+                                  </Link>
+                                </>
+                              )}
+                            </Box>
+                          ))}
                         </Box>
                       )}
                       <strong>{t.guide}</strong>{' '}
