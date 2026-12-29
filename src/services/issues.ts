@@ -22,8 +22,9 @@ export interface Issue {
   bills: { id: string; label: string; title: string }[];
   short: Cited[];
   // What the policy would replace, so new costs aren't shown alone. "beside" is
-  // for the assistant: the kind of claim this figure must appear next to.
-  today?: (Cited & { title: string; beside?: { about: string; says: string[] } })[];
+  // for the assistant: the kind of claim this figure must appear next to, and
+  // a shorter wording to show there.
+  today?: (Cited & { title: string; beside?: { about: string; says: string[]; remind?: string; text?: string } })[];
   how: (Cited & { title: string })[];
   findings: { question: string; items: { study: string; text: string }[] }[];
   differ: Cited & { points: string[] };

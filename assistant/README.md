@@ -28,8 +28,8 @@ advice.
    the figure under the answer, word for word from the guide ("beside" in
    `issues.json` says which figure goes with which claims).
 6. **Link the guide**: an answer on an Issues topic links its page, plus one
-   study when the answer didn't cite any. A declined opinion question gets the
-   link too.
+   study when the answer didn't cite any, and the issue's bills that it didn't
+   cite. A declined opinion question gets the link too.
 
 The website shows its own translated message for anything that isn't a
 sourced answer (declined, not found, resting, slow down).

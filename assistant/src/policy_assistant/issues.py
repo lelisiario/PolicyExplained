@@ -29,6 +29,8 @@ REMINDERS = {
             "spends today and the year, from source [{n}].",
     "waits": "If your answer mentions waits or delays, it must also have a sentence with how many people could not get "
              "an appointment and the doctor shortage expected today, with the years, from source [{n}].",
+    "training": "If your answer mentions waits or delays, it must also have a sentence saying the government already helps "
+                "pay to train new doctors, with what Medicare paid and the year, from source [{n}].",
 }
 
 _kept: dict[str, Any] = {"data": None, "at": 0.0}
@@ -103,9 +105,10 @@ def today_parts(data: dict, issue: dict) -> list[dict]:
         if cited:
             part = {"title": f"Today: {item['title']} ({'; '.join(s['short'] for s in cited)})", "url": cited[0]["url"],
                     "text": item["text"], "path": f"{path(issue)}#today"}
-            about = (item.get("beside") or {}).get("about")
-            if about in REMINDERS:
-                part["reminder"] = REMINDERS[about]
+            beside = item.get("beside") or {}
+            reminder = beside.get("remind") or beside.get("about")
+            if reminder in REMINDERS:
+                part["reminder"] = REMINDERS[reminder]
             parts.append(part)
     return parts
 
@@ -134,21 +137,27 @@ def missing_today(data: dict, issue: dict | None, asked_about: list[str], answer
         said = any(re.search(rf"(?<![\w.]){re.escape(word)}(?![\w]|\.\d)", plain) for word in beside["says"])
         if said or beside["about"] in asked_about:
             cited = [data["sources"][i] for i in item["cites"] if i in data["sources"]]
-            result.append({"text": item["text"], "sources": [{"title": s["short"], "url": s["url"]} for s in cited]})
+            result.append({"text": beside.get("text") or item["text"], "sources": [{"title": s["short"], "url": s["url"]} for s in cited]})
     return result
 
 
 def side_parts(data: dict, issue: dict) -> list[dict]:
-    """What supporters and opponents say, one source each, crediting who said it."""
-    parts = []
-    for key, name in (("supporters", "Supporters"), ("opponents", "Opponents")):
-        claims = (issue.get("sides") or {}).get(key) or []
-        if not claims:
-            continue
-        lines = [f"- {c['who']}: {c['title']}. {c['text']}" for c in claims]
-        parts.append({"title": f"{name}’ arguments on {issue['title']}", "url": f"{SITE_URL}{path(issue)}#sides",
-                      "text": f"{name}’ own arguments (claims, not findings). Each line belongs only to the person or group it names:\n" + "\n".join(lines)})
-    return parts
+    """What supporters and opponents say, crediting who said it.
+
+    Both sides are one source, because the model sometimes cited an opponent's
+    argument with the number of the supporters' list. With one list, which is
+    also one section of the page, the link is right whoever is quoted.
+    """
+    lines = [
+        f"- {side}: {c['who']}: {c['title']}. {c['text']}"
+        for key, side in (("supporters", "For it"), ("opponents", "Against it"))
+        for c in (issue.get("sides") or {}).get(key) or []
+    ]
+    if not lines:
+        return []
+    return [{"title": f"What each side says: {issue['title']}", "url": f"{SITE_URL}{path(issue)}#sides",
+             "text": "Supporters’ and opponents’ own arguments (claims, not findings). Each line starts with its side and "
+                     "belongs only to the person or group it names:\n" + "\n".join(lines)}]
 
 
 def guide(data: dict, issue: dict | None, cited_kinds: list[str] = []) -> dict | None:
